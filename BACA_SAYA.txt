@@ -1,0 +1,35 @@
+SPK ZAKAT AL MUHAJIRIN - PETUNJUK PEMAKAIAN
+===========================================
+
+MENYALAKAN
+1. Klik dua kali berkas "Mulai.bat".
+2. Jendela hitam akan terbuka dan browser akan menampilkan aplikasi.
+   JANGAN menutup jendela hitam itu selama aplikasi dipakai.
+3. Pertama kali dipakai, aplikasi meminta Anda membuat KATA SANDI.
+   Catat dan simpan kata sandi itu baik-baik.
+
+MENUTUP
+Tutup tab browser, lalu tutup jendela hitam.
+
+DI MANA DATA DISIMPAN
+Semua data ada dalam satu berkas: database\database.sqlite
+Aplikasi hanya bisa dibuka dari komputer ini (alamat 127.0.0.1).
+
+MENYIMPAN CADANGAN (WAJIB DILAKUKAN BERKALA)
+Menu "Cadangan" > "Unduh cadangan". Simpan berkas hasilnya di flashdisk.
+Berkas cadangan berisi data pribadi mustahik: jangan dibagikan.
+
+MEMULIHKAN DATA
+Menu "Cadangan" > pilih berkas cadangan > "Pulihkan data".
+Data yang sekarang digantikan. Salinan otomatis data sekarang
+disimpan di folder storage\backup.
+
+LUPA KATA SANDI
+Buka jendela Command Prompt di folder ini, lalu ketik:
+    php\php.exe artisan zakat:reset-password
+dan ikuti petunjuknya.
+
+JIKA APLIKASI TIDAK MAU TERBUKA
+- Pastikan tidak ada jendela Mulai.bat lain yang masih terbuka (port 8000 terpakai).
+- Coba restart komputer, lalu klik Mulai.bat lagi.
+- Pesan galat tercatat di storage\logs.
