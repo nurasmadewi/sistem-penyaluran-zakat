@@ -16,12 +16,6 @@
                 <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0f5132"/><circle cx="18" cy="20" r="10" fill="#fff"/><circle cx="22" cy="20" r="8.5" fill="#0f5132"/><path d="M28.5 12.5l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.7 1.4.6-3-2.2-2.1 3-.4z" fill="#fff"/></svg>
                 <span>SPK Zakat Al Muhajirin</span>
             </a>
-            <div class="sizes" role="group" aria-label="Ukuran huruf">
-                <span>Ukuran huruf:</span>
-                <button type="button" class="btn secondary" data-size-btn="normal" aria-pressed="true">Normal</button>
-                <button type="button" class="btn secondary" data-size-btn="besar" aria-pressed="false">Besar</button>
-                <button type="button" class="btn secondary" data-size-btn="terbesar" aria-pressed="false">Terbesar</button>
-            </div>
         </div>
         @if(auth()->check())
         <nav class="nav" aria-label="Menu utama">

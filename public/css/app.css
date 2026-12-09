@@ -6,12 +6,10 @@
   --green:#0f5132; --green-dark:#093a24; --green-tint:#e1efe6;
   --danger:#a01616; --danger-dark:#780f0f; --danger-tint:#fde8e8;
   --gold:#8a5a00; --gold-tint:#fff3d1;
-  --fs:1.0625rem; --fs-sm:.9375rem; --fs-h2:1.3125rem; --fs-h1:1.6875rem;
-  --radius:9px; --tap:2.75rem;
+  --fs:1rem; --fs-sm:.875rem; --fs-h2:1.25rem; --fs-h1:1.5rem;
+  --radius:9px; --tap:2.5rem;
 }
 html{font-size:100%}
-html[data-size="besar"]{font-size:115%}
-html[data-size="terbesar"]{font-size:130%}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:var(--fs);line-height:1.55;color:var(--ink);background:var(--bg)}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -32,7 +30,6 @@ code{font-family:Consolas,monospace;font-size:var(--fs-sm);background:var(--gree
 .topbar-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:.75rem;font-size:var(--fs-h2);font-weight:700;color:var(--green);text-decoration:none}
 .brand svg{flex:none}
-.sizes{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:var(--fs-sm)}
 .nav{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.9rem}
 .nav form{margin:0}
 
