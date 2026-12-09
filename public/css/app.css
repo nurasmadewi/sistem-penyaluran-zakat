@@ -141,3 +141,9 @@ td.aksi{white-space:nowrap}
 .affix span:first-child + input{border-radius:0 var(--radius) var(--radius) 0}
 .affix input:not(:last-child){border-radius:var(--radius) 0 0 var(--radius)}
 @media (max-width:860px){.form-grid,.form-grid.three{grid-template-columns:1fr}}
+
+.calc{background:var(--green-tint);border:2px solid var(--green);border-radius:var(--radius);padding:1rem 1.25rem;margin-top:1.25rem}
+.calc h3{font-size:var(--fs);margin:0 0 .25rem}
+.calc select{background:var(--paper)}
+.calc-hasil{margin:.9rem 0 0;font-weight:700;color:var(--green-dark)}
+.calc-hasil:empty{display:none}

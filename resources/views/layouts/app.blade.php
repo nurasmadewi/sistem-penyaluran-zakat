@@ -6,6 +6,7 @@
     <title>@yield('title', 'Beranda') - SPK Zakat Al Muhajirin</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <script src="{{ asset('js/app.js') }}" defer></script>
+    <script src="{{ asset('js/skor.js') }}" defer></script>
 </head>
 <body>
 <a class="skip" href="#isi">Lewati ke isi halaman</a>

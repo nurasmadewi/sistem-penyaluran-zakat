@@ -54,6 +54,27 @@
                     </div>
                     <p class="hint">0 = sangat buruk, 100 = sangat baik. Dinilai dari kondisi bangunan, status kepemilikan, dan kelayakan.</p>
                 </div>
+                <div class="field wide">
+                    <div class="calc" data-skor-otomatis data-target="skor_tempat_tinggal">
+                        <h3>Bantuan menghitung skor tempat tinggal</h3>
+                        <p class="hint">Pilih tiga penilaian di bawah, kolom "Skor tempat tinggal" di atas terisi otomatis. Skor tetap bisa diubah langsung.</p>
+                        <div class="form-grid three">
+                            @foreach(config('zakat.skor_rumah') as $kunci => $u)
+                                <div class="field">
+                                    <label for="calc_{{ $kunci }}">{{ $u['label'] }} ({{ $u['bobot'] }}%)</label>
+                                    <select id="calc_{{ $kunci }}" data-bobot="{{ $u['bobot'] }}">
+                                        <option value="">Pilih</option>
+                                        @foreach($u['pilihan'] as $nama => $nilai)
+                                            <option value="{{ $nilai }}">{{ $nama }}</option>
+                                        @endforeach
+                                    </select>
+                                    <p class="hint">{{ $u['bantuan'] }}</p>
+                                </div>
+                            @endforeach
+                        </div>
+                        <p class="calc-hasil" data-hasil aria-live="polite"></p>
+                    </div>
+                </div>
             </div>
         </fieldset>
 
