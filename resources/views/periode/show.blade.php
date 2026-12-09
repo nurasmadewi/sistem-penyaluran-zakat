@@ -3,7 +3,8 @@
 @section('content')
     <h1>Peringkat prioritas: {{ $periode->nama }}</h1>
     <p class="muted">Peringkat ini hanya saran; keputusan akhir ada pada pengurus.</p>
-    <div class="actions">
+    <div class="toolbar">
+        <div class="toolbar-main">
         @if($periode->terkunci())
             <span class="badge">Periode dikunci {{ $periode->dikunci_at->format('d/m/Y H:i') }}</span>
         @else
@@ -17,9 +18,12 @@
                 </form>
             @endif
         @endif
+        </div>
+        <div class="toolbar-tools">
         <a class="btn secondary" href="{{ url('/periode/'.$periode->id.'/kesesuaian') }}">Laporan kesesuaian</a>
         <a class="btn secondary" href="{{ url('/periode/'.$periode->id.'/cetak') }}" target="_blank" rel="noopener">Cetak</a>
         <a class="btn secondary" href="{{ url('/periode/'.$periode->id.'/ekspor.csv') }}">Ekspor CSV</a>
+        </div>
     </div>
 
     @if($peringkat->isEmpty())
@@ -46,7 +50,7 @@
                         <td class="num">{{ number_format($p->z, 2, ',', '.') }}</td>
                         <td><span class="badge {{ $p->kategori }}">{{ ucfirst($p->kategori) }}</span></td>
                         <td class="aksi">
-                            <div class="cell-actions stack">
+                            <div class="cell-actions">
                                 <a class="btn secondary" href="{{ url('/penilaian/'.$p->id) }}">Rincian</a>
                                 <form method="POST" action="{{ url('/penilaian/'.$p->id.'/tetapkan') }}" class="table-form">
                                     @csrf

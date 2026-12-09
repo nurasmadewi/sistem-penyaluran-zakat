@@ -1,8 +1,12 @@
 #!/bin/sh
 set -e
 
-mkdir -p /data/backup
+mkdir -p /data/backup /data/sessions
 [ -f /data/database.sqlite ] || touch /data/database.sqlite
+
+# sesi login disimpan di volume data, supaya tidak hilang saat container dibuat ulang
+rm -rf /app/storage/framework/sessions
+ln -s /data/sessions /app/storage/framework/sessions
 
 # kunci aplikasi dibuat sekali lalu disimpan di volume data
 if [ ! -s /data/app.key ]; then

@@ -7,8 +7,10 @@
         <form method="POST" action="{{ url('/periode') }}" class="stack">
             @csrf
             <label for="nama" style="margin-top:0">Nama periode baru</label>
-            <input type="text" id="nama" name="nama" value="{{ old('nama') }}" required maxlength="100" placeholder="Contoh: Ramadan 1447 H">
-            <div class="actions"><button class="btn" type="submit">Buat periode</button></div>
+            <div class="inline-form">
+                <input type="text" id="nama" name="nama" value="{{ old('nama') }}" required maxlength="100" placeholder="Contoh: Ramadan 1447 H">
+                <button class="btn" type="submit">Buat periode</button>
+            </div>
         </form>
     </div>
 
@@ -18,14 +20,14 @@
     @else
         <div class="table-wrap" tabindex="0">
             <table>
-                <thead><tr><th>Periode</th><th class="num">Mustahik dinilai</th><th>Status</th><th>Tindakan</th></tr></thead>
+                <thead><tr><th>Periode</th><th class="num">Mustahik dinilai</th><th>Status</th><th class="aksi-col">Tindakan</th></tr></thead>
                 <tbody>
                 @foreach($daftar as $p)
                     <tr>
                         <td><strong>{{ $p->nama }}</strong></td>
                         <td class="num">{{ $p->penilaians_count }}</td>
-                        <td>{{ $p->terkunci() ? 'Dikunci' : 'Terbuka' }}</td>
-                        <td><a class="btn" href="{{ url('/periode/'.$p->id) }}">Buka</a></td>
+                        <td><span class="badge {{ $p->terkunci() ? '' : 'rendah' }}">{{ $p->terkunci() ? 'Dikunci' : 'Terbuka' }}</span></td>
+                        <td class="aksi-col"><a class="btn secondary" href="{{ url('/periode/'.$p->id) }}">Buka</a></td>
                     </tr>
                 @endforeach
                 </tbody>

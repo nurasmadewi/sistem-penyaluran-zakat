@@ -79,22 +79,26 @@
         </fieldset>
 
         <fieldset class="panel">
-            <legend>Tambahan (boleh dikosongkan)</legend>
+            <legend>Pembanding untuk uji kesesuaian (boleh dikosongkan)</legend>
             <div class="form-grid">
                 <div class="field">
-                    <label for="penilaian_pengurus">Penilaian prioritas oleh pengurus</label>
+                    <label for="penilaian_pengurus">Menurut pengurus, tingkat prioritasnya</label>
                     <select id="penilaian_pengurus" name="penilaian_pengurus">
-                        <option value="">Belum dinilai</option>
+                        <option value="">Tidak diisi</option>
                         @foreach(['rendah' => 'Rendah', 'sedang' => 'Sedang', 'tinggi' => 'Tinggi'] as $v => $l)
                             <option value="{{ $v }}" @selected(old('penilaian_pengurus', $mustahik->penilaian_pengurus) === $v)>{{ $l }}</option>
                         @endforeach
                     </select>
-                    <p class="hint">Hanya untuk laporan kesesuaian antara hasil sistem dan penilaian pengurus.</p>
+                    <p class="hint">Tidak memengaruhi skor maupun peringkat. Hanya dibandingkan dengan hasil sistem di Laporan kesesuaian. Kosongkan bila tidak ingin diuji.</p>
                 </div>
-                <div class="field">
-                    <label for="catatan">Catatan</label>
-                    <textarea id="catatan" name="catatan" rows="2">{{ old('catatan', $mustahik->catatan) }}</textarea>
-                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="panel">
+            <legend>Catatan (boleh dikosongkan)</legend>
+            <div class="field">
+                <label for="catatan">Catatan</label>
+                <textarea id="catatan" name="catatan" rows="2">{{ old('catatan', $mustahik->catatan) }}</textarea>
             </div>
         </fieldset>
 

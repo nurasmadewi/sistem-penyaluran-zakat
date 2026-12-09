@@ -16,7 +16,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{line-height:1.25;margin:0 0 1rem}
 h1{font-size:var(--fs-h1)}
 h2{font-size:var(--fs-h2);margin-top:2rem}
-p{margin:0 0 1rem;max-width:68ch}
+p{margin:0 0 1rem}
 a{color:var(--green);text-underline-offset:3px}
 code{font-family:Consolas,monospace;font-size:var(--fs-sm);background:var(--green-tint);padding:.1rem .4rem;border-radius:4px;word-break:break-all}
 :focus-visible{outline:4px solid var(--gold);outline-offset:3px}
@@ -117,6 +117,12 @@ td.aksi{white-space:nowrap}
 .has-side .topbar-in{padding:1rem .8rem}
 .has-side .nav{flex-direction:column;flex-wrap:nowrap;margin-top:1.2rem}
 .has-side .nav .btn,.has-side .nav form,.has-side .nav form .btn{width:100%;box-sizing:border-box;justify-content:flex-start;text-align:left}
+/* Menu sidebar dibuat tenang: tanpa bingkai tebal/bayangan, hanya penanda halus pada menu aktif */
+.has-side .topbar{border-right:1px solid var(--line-soft)}
+.has-side .nav{gap:.2rem}
+.has-side .nav .btn.secondary{background:transparent;border:0;border-left:3px solid transparent;border-radius:6px;box-shadow:none;transform:none;color:var(--ink);font-weight:500;padding:.4rem .8rem}
+.has-side .nav .btn.secondary:hover{background:var(--bg);color:var(--green-dark);box-shadow:none;transform:none}
+.has-side .nav .btn.secondary[aria-current="page"]{background:var(--green-tint);color:var(--green-dark);border-left-color:var(--green);font-weight:700;box-shadow:none}
 .main-col{flex:1;min-width:0}
 @media (max-width:760px){.has-side{display:block}.has-side .topbar{width:auto;height:auto;position:static;border-right:0;border-bottom:5px solid var(--green)}.has-side .nav{flex-direction:row;flex-wrap:wrap}.has-side .nav .btn,.has-side .nav form,.has-side .nav form .btn{width:auto}}
 @media (max-width:640px){.topbar-row{align-items:flex-start}.btn{width:auto}}
@@ -154,3 +160,15 @@ td.aksi{white-space:nowrap}
 .calc select{background:var(--paper)}
 .calc-hasil{margin:.9rem 0 0;font-weight:700;color:var(--green-dark)}
 .calc-hasil:empty{display:none}
+
+/* tata letak halaman periode */
+.inline-form{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+.inline-form input{flex:1 1 16rem;width:auto}
+.aksi-col{width:1%;white-space:nowrap;text-align:right}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:.75rem 1.5rem;flex-wrap:wrap;margin:1.25rem 0;padding:.75rem 1rem;background:var(--paper);border:2px solid var(--line-soft);border-radius:var(--radius)}
+.toolbar-main,.toolbar-tools{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.toolbar-main form,.toolbar-tools form{margin:0}
+.toolbar-tools{margin-left:auto}
+.cell-actions{display:flex;gap:.5rem;flex-wrap:nowrap;align-items:center;justify-content:flex-end}
+.cell-actions form{margin:0}
+.cell-actions .btn{white-space:nowrap}

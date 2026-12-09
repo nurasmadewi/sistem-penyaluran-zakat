@@ -1,19 +1,22 @@
 SPK ZAKAT AL MUHAJIRIN - PETUNJUK PEMAKAIAN
 ===========================================
 
-MENYALAKAN
-1. Klik dua kali berkas "Mulai.bat".
-2. Jendela hitam akan terbuka dan browser akan menampilkan aplikasi.
-   JANGAN menutup jendela hitam itu selama aplikasi dipakai.
-3. Pertama kali dipakai, aplikasi meminta Anda membuat KATA SANDI.
-   Catat dan simpan kata sandi itu baik-baik.
+Syarat: Docker Desktop terpasang dan sedang berjalan.
 
-MENUTUP
-Tutup tab browser, lalu tutup jendela hitam.
+MENYALAKAN
+- Buka folder "docker", klik dua kali "Mulai-Docker.bat" (pertama kali butuh internet untuk mengunduh bahan,
+  setelah itu bisa tanpa internet). Aplikasi terbuka di http://127.0.0.1:8000
+- Pertama kali dipakai, aplikasi meminta Anda membuat KATA SANDI.
+  Catat dan simpan kata sandi itu baik-baik.
+
+MEMATIKAN
+- Di folder "docker", klik dua kali "Berhenti-Docker.bat". Data TETAP tersimpan.
+- Aplikasi menyala otomatis lagi setiap Docker Desktop dibuka.
 
 DI MANA DATA DISIMPAN
-Semua data ada dalam satu berkas: database\database.sqlite
-Aplikasi hanya bisa dibuka dari komputer ini (alamat 127.0.0.1).
+- Data disimpan di "volume" Docker bernama spk-zakat_zakat-data (bukan di folder ini).
+- JANGAN menjalankan "docker compose down -v" atau menghapus volume: itu menghapus semua data.
+- Aplikasi hanya bisa dibuka dari komputer ini (alamat 127.0.0.1).
 
 MENYIMPAN CADANGAN (WAJIB DILAKUKAN BERKALA)
 Menu "Cadangan" > "Unduh cadangan". Simpan berkas hasilnya di flashdisk.
@@ -22,28 +25,14 @@ Berkas cadangan berisi data pribadi mustahik: jangan dibagikan.
 MEMULIHKAN DATA
 Menu "Cadangan" > pilih berkas cadangan > "Pulihkan data".
 Data yang sekarang digantikan. Salinan otomatis data sekarang
-disimpan di folder storage\backup.
+disimpan lebih dulu.
 
 LUPA KATA SANDI
-Buka jendela Command Prompt di folder ini, lalu ketik:
-    php\php.exe artisan zakat:reset-password
+Buka Command Prompt di folder "docker", lalu ketik:
+    docker compose exec web php artisan zakat:reset-password
 dan ikuti petunjuknya.
 
 JIKA APLIKASI TIDAK MAU TERBUKA
-- Pastikan tidak ada jendela Mulai.bat lain yang masih terbuka (port 8000 terpakai).
-- Coba restart komputer, lalu klik Mulai.bat lagi.
-- Pesan galat tercatat di storage\logs.
-
-
-CARA KEDUA: MEMAKAI DOCKER (OPSIONAL)
-=====================================
-Syarat: Docker Desktop terpasang dan sedang berjalan.
-- Menyalakan : klik dua kali "Mulai-Docker.bat" (pertama kali butuh internet untuk mengunduh bahan,
-               setelah itu bisa tanpa internet). Aplikasi terbuka di http://127.0.0.1:8000
-- Mematikan  : klik dua kali "Berhenti-Docker.bat". Data TETAP tersimpan.
-- Aplikasi menyala otomatis lagi setiap Docker Desktop dibuka.
-- Data disimpan di "volume" Docker bernama spk-zakat_zakat-data (bukan di folder ini).
-  Karena itu, cadangan lewat menu "Cadangan" di aplikasi tetap WAJIB dilakukan berkala.
-- JANGAN menjalankan "docker compose down -v" atau menghapus volume: itu menghapus semua data.
-- Lupa kata sandi:  docker compose exec web php artisan zakat:reset-password
-- Jangan pakai Mulai.bat dan Mulai-Docker.bat bersamaan (keduanya memakai port 8000).
+- Pastikan Docker Desktop sudah berjalan.
+- Coba restart komputer, lalu klik docker\Mulai-Docker.bat lagi.
+- Di folder "docker", pesan galat bisa dilihat dengan: docker compose logs web
