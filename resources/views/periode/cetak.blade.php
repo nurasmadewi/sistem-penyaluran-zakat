@@ -5,10 +5,10 @@
     <title>Peringkat {{ $periode->nama }}</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
-<body>
+<body class="cetak">
 <main class="container">
     <p class="actions no-print">
-        <button class="btn" onclick="window.print()">Cetak</button>
+        <button class="btn" type="button" id="tombol-cetak">Cetak</button>
         <a class="btn secondary" href="{{ url('/periode/'.$periode->id) }}">Kembali</a>
     </p>
     <h1>Peringkat Prioritas Penyaluran Zakat</h1>
@@ -17,7 +17,7 @@
     @if($peringkat->isEmpty())
         <p>Belum ada penilaian pada periode ini.</p>
     @else
-        <table>
+        <div class="table-wrap"><table>
             <thead><tr>
                 <th class="num">No</th><th>Nama</th><th>Alamat</th><th class="num">Penghasilan (Rp)</th>
                 <th class="num">Tanggungan</th><th class="num">Tempat tinggal</th><th class="num">Skor</th><th>Kategori</th><th>Penerima</th>
@@ -33,8 +33,9 @@
                 </tr>
             @endforeach
             </tbody>
-        </table>
+        </table></div>
     @endif
 </main>
+<script>document.getElementById('tombol-cetak').addEventListener('click',function(){window.print();});</script>
 </body>
 </html>

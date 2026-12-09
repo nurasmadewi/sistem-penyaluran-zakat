@@ -6,6 +6,8 @@ use App\Http\Controllers\EksporController;
 use App\Http\Controllers\MustahikController;
 use App\Http\Controllers\PenilaianController;
 use App\Http\Controllers\PeriodeController;
+use App\Models\Mustahik;
+use App\Models\Periode;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/setup', [AuthController::class, 'setupForm']);
@@ -14,7 +16,10 @@ Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
 Route::middleware('pengurus')->group(function () {
-    Route::view('/', 'beranda');
+    Route::get('/', fn () => view('beranda', [
+        'jumlahMustahik' => Mustahik::count(),
+        'periodeTerakhir' => Periode::latest('id')->first(),
+    ]));
     Route::resource('mustahik', MustahikController::class)->except('show');
     Route::get('/periode', [PeriodeController::class, 'index']);
     Route::post('/periode', [PeriodeController::class, 'store']);
