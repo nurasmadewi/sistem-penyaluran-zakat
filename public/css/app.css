@@ -112,6 +112,13 @@ td.aksi{white-space:nowrap}
 
 .chart{max-width:100%;height:auto;background:var(--paper);border:2px solid var(--line-soft);border-radius:var(--radius)}
 
+.has-side{display:flex;align-items:flex-start;min-height:100vh}
+.has-side .topbar{flex:none;width:240px;height:100vh;position:sticky;top:0;overflow-y:auto;border-bottom:0;border-right:5px solid var(--green)}
+.has-side .topbar-in{padding:1rem .8rem}
+.has-side .nav{flex-direction:column;flex-wrap:nowrap;margin-top:1.2rem}
+.has-side .nav .btn,.has-side .nav form,.has-side .nav form .btn{width:100%;box-sizing:border-box;justify-content:flex-start;text-align:left}
+.main-col{flex:1;min-width:0}
+@media (max-width:760px){.has-side{display:block}.has-side .topbar{width:auto;height:auto;position:static;border-right:0;border-bottom:5px solid var(--green)}.has-side .nav{flex-direction:row;flex-wrap:wrap}.has-side .nav .btn,.has-side .nav form,.has-side .nav form .btn{width:auto}}
 @media (max-width:640px){.topbar-row{align-items:flex-start}.btn{width:auto}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;transform:none!important}}
 
