@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\EksporController;
 use App\Http\Controllers\MustahikController;
 use App\Http\Controllers\PenilaianController;
 use App\Http\Controllers\PeriodeController;
@@ -19,6 +20,8 @@ Route::middleware('pengurus')->group(function () {
     Route::get('/periode/{periode}', [PeriodeController::class, 'show']);
     Route::post('/periode/{periode}/hitung', [PeriodeController::class, 'hitung']);
     Route::get('/periode/{periode}/kesesuaian', [PeriodeController::class, 'kesesuaian']);
+    Route::get('/periode/{periode}/cetak', [EksporController::class, 'cetak']);
+    Route::get('/periode/{periode}/ekspor.csv', [EksporController::class, 'csv']);
     Route::post('/periode/{periode}/kunci', [PeriodeController::class, 'kunci']);
     Route::get('/penilaian/{penilaian}', [PenilaianController::class, 'show']);
     Route::post('/penilaian/{penilaian}/tetapkan', [PenilaianController::class, 'tetapkan']);

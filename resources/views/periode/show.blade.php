@@ -18,6 +18,8 @@
             @endif
         @endif
         <a class="btn secondary" href="{{ url('/periode/'.$periode->id.'/kesesuaian') }}">Laporan kesesuaian</a>
+        <a class="btn secondary" href="{{ url('/periode/'.$periode->id.'/cetak') }}" target="_blank">Cetak</a>
+        <a class="btn secondary" href="{{ url('/periode/'.$periode->id.'/ekspor.csv') }}">Ekspor CSV</a>
     </div>
 
     @if($peringkat->isEmpty())
