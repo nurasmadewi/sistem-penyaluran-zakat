@@ -33,3 +33,17 @@ JIKA APLIKASI TIDAK MAU TERBUKA
 - Pastikan tidak ada jendela Mulai.bat lain yang masih terbuka (port 8000 terpakai).
 - Coba restart komputer, lalu klik Mulai.bat lagi.
 - Pesan galat tercatat di storage\logs.
+
+
+CARA KEDUA: MEMAKAI DOCKER (OPSIONAL)
+=====================================
+Syarat: Docker Desktop terpasang dan sedang berjalan.
+- Menyalakan : klik dua kali "Mulai-Docker.bat" (pertama kali butuh internet untuk mengunduh bahan,
+               setelah itu bisa tanpa internet). Aplikasi terbuka di http://127.0.0.1:8000
+- Mematikan  : klik dua kali "Berhenti-Docker.bat". Data TETAP tersimpan.
+- Aplikasi menyala otomatis lagi setiap Docker Desktop dibuka.
+- Data disimpan di "volume" Docker bernama spk-zakat_zakat-data (bukan di folder ini).
+  Karena itu, cadangan lewat menu "Cadangan" di aplikasi tetap WAJIB dilakukan berkala.
+- JANGAN menjalankan "docker compose down -v" atau menghapus volume: itu menghapus semua data.
+- Lupa kata sandi:  docker compose exec web php artisan zakat:reset-password
+- Jangan pakai Mulai.bat dan Mulai-Docker.bat bersamaan (keduanya memakai port 8000).
