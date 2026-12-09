@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+
+class AuthController extends Controller
+{
+    public const EMAIL = 'pengurus@masjid.local';
+
+    public function setupForm()
+    {
+        if (User::query()->exists()) {
+            return redirect('/login');
+        }
+
+        return view('auth.setup');
+    }
+
+    public function setup(Request $request)
+    {
+        if (User::query()->exists()) {
+            return redirect('/login');
+        }
+        $data = $request->validate([
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+        $user = User::create(['name' => 'Pengurus', 'email' => self::EMAIL, 'password' => $data['password']]);
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect('/');
+    }
+
+    public function loginForm()
+    {
+        if (! User::query()->exists()) {
+            return redirect('/setup');
+        }
+        if (Auth::check()) {
+            return redirect('/');
+        }
+
+        return view('auth.login');
+    }
+
+    public function login(Request $request)
+    {
+        if (! User::query()->exists()) {
+            return redirect('/setup');
+        }
+        $data = $request->validate(['password' => ['required', 'string']]);
+        if (! Auth::attempt(['email' => self::EMAIL, 'password' => $data['password']])) {
+            return back()->withErrors(['password' => 'Kata sandi salah.']);
+        }
+        $request->session()->regenerate();
+
+        return redirect('/');
+    }
+
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/login');
+    }
+
+    public function gantiForm()
+    {
+        return view('auth.ganti');
+    }
+
+    public function ganti(Request $request)
+    {
+        $data = $request->validate([
+            'password_lama' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+        $user = $request->user();
+        if (! Hash::check($data['password_lama'], $user->password)) {
+            return back()->withErrors(['password_lama' => 'Kata sandi lama salah.']);
+        }
+        $user->update(['password' => $data['password']]);
+
+        return redirect('/kata-sandi')->with('status', 'Kata sandi berhasil diganti.');
+    }
+}

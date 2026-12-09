@@ -15,6 +15,7 @@
         <a href="{{ url('/mustahik') }}">Mustahik</a>
         <a href="{{ url('/periode') }}">Periode</a>
         <a href="{{ url('/cadangan') }}">Cadangan</a>
+        <a href="{{ url('/kata-sandi') }}">Kata sandi</a>
         <form method="POST" action="{{ url('/logout') }}" class="inline">
             @csrf
             <button type="submit" class="link">Keluar</button>
