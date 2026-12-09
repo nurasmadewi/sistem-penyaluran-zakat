@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Mustahik;
 use App\Models\Periode;
+use App\Services\KesesuaianService;
 use App\Services\PenilaianService;
 use Illuminate\Http\Request;
 use LogicException;
@@ -55,5 +56,10 @@ class PeriodeController extends Controller
         }
 
         return redirect('/periode/'.$periode->id)->with('status', 'Periode dikunci. Hasil tidak akan berubah lagi.');
+    }
+
+    public function kesesuaian(Periode $periode, KesesuaianService $layanan)
+    {
+        return view('periode.kesesuaian', ['periode' => $periode, 'laporan' => $layanan->laporan($periode)]);
     }
 }

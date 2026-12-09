@@ -18,6 +18,7 @@ Route::middleware('pengurus')->group(function () {
     Route::post('/periode', [PeriodeController::class, 'store']);
     Route::get('/periode/{periode}', [PeriodeController::class, 'show']);
     Route::post('/periode/{periode}/hitung', [PeriodeController::class, 'hitung']);
+    Route::get('/periode/{periode}/kesesuaian', [PeriodeController::class, 'kesesuaian']);
     Route::post('/periode/{periode}/kunci', [PeriodeController::class, 'kunci']);
     Route::get('/penilaian/{penilaian}', [PenilaianController::class, 'show']);
     Route::post('/penilaian/{penilaian}/tetapkan', [PenilaianController::class, 'tetapkan']);

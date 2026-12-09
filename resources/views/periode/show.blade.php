@@ -17,6 +17,7 @@
                 </form>
             @endif
         @endif
+        <a class="btn secondary" href="{{ url('/periode/'.$periode->id.'/kesesuaian') }}">Laporan kesesuaian</a>
     </div>
 
     @if($peringkat->isEmpty())
