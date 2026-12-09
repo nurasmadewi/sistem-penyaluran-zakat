@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class MustahikRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $penghasilan = $this->input('penghasilan');
+        // izinkan penulisan "1.000.000"
+        if (is_string($penghasilan) && preg_match('/^\d{1,3}(\.\d{3})+$/', trim($penghasilan))) {
+            $this->merge(['penghasilan' => str_replace('.', '', trim($penghasilan))]);
+        }
+        if ($this->input('penilaian_pengurus') === '') {
+            $this->merge(['penilaian_pengurus' => null]);
+        }
+    }
+
+    public function rules(): array
+    {
+        return [
+            'nama' => ['required', 'string', 'max:150'],
+            'alamat' => ['nullable', 'string', 'max:500'],
+            'golongan' => ['required', 'in:fakir,miskin'],
+            'penghasilan' => ['required', 'integer', 'min:0', 'max:1000000000'],
+            'tanggungan' => ['required', 'integer', 'min:0', 'max:50'],
+            'skor_tempat_tinggal' => ['required', 'integer', 'min:0', 'max:100'],
+            'penilaian_pengurus' => ['nullable', 'in:rendah,sedang,tinggi'],
+            'catatan' => ['nullable', 'string', 'max:1000'],
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'nama' => 'Nama',
+            'alamat' => 'Alamat',
+            'golongan' => 'Golongan',
+            'penghasilan' => 'Penghasilan',
+            'tanggungan' => 'Jumlah tanggungan',
+            'skor_tempat_tinggal' => 'Skor tempat tinggal',
+            'penilaian_pengurus' => 'Penilaian pengurus',
+            'catatan' => 'Catatan',
+        ];
+    }
+}
