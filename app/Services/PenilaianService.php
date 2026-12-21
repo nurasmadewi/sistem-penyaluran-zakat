@@ -29,7 +29,7 @@ class PenilaianService
         return DB::transaction(function () use ($periode) {
             $jumlah = 0;
             foreach (Mustahik::query()->orderBy('id')->get() as $m) {
-                $hasil = $this->engine->evaluate($m->penghasilan_ribu, $m->tanggungan, $m->skor_tempat_tinggal);
+                $hasil = $this->engine->evaluate($m->penghasilan_ribu, $m->tanggungan, $m->skor_tempat_tinggal, $m->skor_kesehatan);
                 Penilaian::updateOrCreate(
                     ['periode_id' => $periode->id, 'mustahik_id' => $m->id],
                     [
@@ -39,6 +39,7 @@ class PenilaianService
                         'penghasilan' => $m->penghasilan,
                         'tanggungan' => $m->tanggungan,
                         'skor_tempat_tinggal' => $m->skor_tempat_tinggal,
+                        'skor_kesehatan' => $m->skor_kesehatan,
                         'penilaian_pengurus' => $m->penilaian_pengurus,
                         'detail' => $hasil->toArray(),
                         'z' => round($hasil->z, 2),

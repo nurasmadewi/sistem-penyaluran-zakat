@@ -62,4 +62,19 @@ class PeriodeController extends Controller
     {
         return view('periode.kesesuaian', ['periode' => $periode, 'laporan' => $layanan->laporan($periode)]);
     }
+
+    public function anggaran(Request $request, Periode $periode)
+    {
+        $data = $request->validate([
+            'dana_tersedia' => ['required', 'integer', 'min:0', 'max:100000000000'],
+            'besaran_bantuan' => ['required', 'integer', 'min:1', 'max:100000000000'],
+        ], [], [
+            'dana_tersedia' => 'Dana zakat tersedia',
+            'besaran_bantuan' => 'Besaran bantuan per penerima',
+        ]);
+
+        $periode->update($data);
+
+        return redirect('/periode/'.$periode->id)->with('status', 'Dana zakat dan kuota penerima diperbarui.');
+    }
 }

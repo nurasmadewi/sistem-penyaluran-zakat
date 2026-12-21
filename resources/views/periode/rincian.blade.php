@@ -3,7 +3,7 @@
 @php
     $fmt = fn ($x) => number_format((float) $x, 2, ',', '.');
     $bulat = fn ($x) => number_format((float) $x, fmod((float) $x, 1.0) == 0.0 ? 0 : 2, ',', '.');
-    $label = ['penghasilan' => 'Penghasilan (ribu Rp)', 'tanggungan' => 'Tanggungan (orang)', 'tempat_tinggal' => 'Tempat tinggal (skor)'];
+    $label = ['penghasilan' => 'Penghasilan (ribu Rp)', 'tanggungan' => 'Tanggungan (orang)', 'tempat_tinggal' => 'Tempat tinggal (skor)', 'kesehatan' => 'Kesehatan (skor)'];
     $titik = $p->kurvaKomposisi();
     $poly = collect($titik)->map(fn ($t) => round(20 + $t[0] * 5.6, 1).','.round(190 - $t[1] * 160, 1))->implode(' ');
 @endphp
@@ -17,6 +17,9 @@
         <tr><th>Penghasilan</th><td>Rp{{ number_format($p->penghasilan, 0, ',', '.') }} per bulan ({{ $bulat($d['input']['penghasilan']) }} ribu)</td></tr>
         <tr><th>Tanggungan</th><td>{{ $bulat($d['input']['tanggungan']) }} orang</td></tr>
         <tr><th>Skor tempat tinggal</th><td>{{ $bulat($d['input']['tempat_tinggal']) }}</td></tr>
+        @if(isset($d['input']['kesehatan']))
+            <tr><th>Skor kondisi kesehatan</th><td>{{ $bulat($d['input']['kesehatan']) }}</td></tr>
+        @endif
     </table></div>
 
     <h2>2. Fuzzifikasi (derajat keanggotaan)</h2>
@@ -33,7 +36,7 @@
 
     <h2>3. Aturan aktif dan α-predikat (Min)</h2>
     <div class="table-wrap" tabindex="0"><table>
-        <thead><tr><th>Aturan</th><th>Penghasilan</th><th>Tanggungan</th><th>Tempat tinggal</th><th class="num">α</th><th>Prioritas</th></tr></thead>
+        <thead><tr><th>Aturan</th><th>Penghasilan</th><th>Tanggungan</th><th>Tempat tinggal</th><th>Kesehatan</th><th class="num">α</th><th>Prioritas</th></tr></thead>
         <tbody>
         @foreach($d['aturan_aktif'] as $a)
             <tr>
@@ -41,6 +44,7 @@
                 <td>{{ ucfirst($a['kondisi']['penghasilan']) }}</td>
                 <td>{{ ucfirst($a['kondisi']['tanggungan']) }}</td>
                 <td>{{ ucfirst($a['kondisi']['tempat_tinggal']) }}</td>
+                <td>{{ ucfirst($a['kondisi']['kesehatan'] ?? '-') }}</td>
                 <td class="num">{{ $fmt($a['alpha']) }}</td>
                 <td>{{ ucfirst($a['prioritas']) }}</td>
             </tr>

@@ -16,7 +16,7 @@
             <table>
                 <thead><tr>
                     <th>Nama</th><th>Golongan</th>
-                    <th class="num">Penghasilan (Rp/bulan)</th><th class="num">Tanggungan</th><th class="num">Skor rumah</th><th>Tindakan</th>
+                    <th class="num">Penghasilan (Rp/bulan)</th><th class="num">Tanggungan</th><th class="num">Skor rumah</th><th class="num">Kesehatan</th><th>Tindakan</th>
                 </tr></thead>
                 <tbody>
                 @foreach($daftar as $m)
@@ -26,6 +26,7 @@
                         <td class="num">{{ number_format($m->penghasilan, 0, ',', '.') }}</td>
                         <td class="num">{{ $m->tanggungan }}</td>
                         <td class="num">{{ $m->skor_tempat_tinggal }}</td>
+                        <td class="num">{{ $m->skor_kesehatan }}</td>
                         <td class="aksi">
                             <div class="cell-actions">
                                 <a class="btn secondary" href="{{ url('/mustahik/'.$m->id.'/edit') }}">Ubah</a>

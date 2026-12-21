@@ -23,7 +23,7 @@ class EksporController extends Controller
 
         return response()->streamDownload(function () use ($peringkat) {
             echo "\xEF\xBB\xBF"; // BOM agar Excel membaca UTF-8
-            $baris = [['Peringkat', 'Nama', 'Alamat', 'Golongan', 'Penghasilan', 'Tanggungan', 'Skor Tempat Tinggal', 'Skor Prioritas', 'Kategori', 'Ditetapkan']];
+            $baris = [['Peringkat', 'Nama', 'Alamat', 'Golongan', 'Penghasilan', 'Tanggungan', 'Skor Tempat Tinggal', 'Skor Kesehatan', 'Skor Prioritas', 'Kategori', 'Ditetapkan', 'Tersalurkan']];
             foreach ($peringkat as $i => $p) {
                 $baris[] = [
                     $i + 1,
@@ -33,9 +33,11 @@ class EksporController extends Controller
                     $p->penghasilan,
                     $p->tanggungan,
                     $p->skor_tempat_tinggal,
+                    $p->skor_kesehatan,
                     number_format($p->z, 2, ',', ''),
                     ucfirst($p->kategori),
                     $p->ditetapkan ? 'Ya' : 'Tidak',
+                    $p->tersalurkan() ? 'Sudah' : 'Belum',
                 ];
             }
             echo implode("\r\n", array_map([$this, 'baris'], $baris))."\r\n";

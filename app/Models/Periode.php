@@ -6,14 +6,27 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['nama', 'dikunci_at'])]
+#[Fillable(['nama', 'dana_tersedia', 'besaran_bantuan', 'dikunci_at'])]
 class Periode extends Model
 {
     protected $table = 'periodes';
 
     protected function casts(): array
     {
-        return ['dikunci_at' => 'datetime'];
+        return [
+            'dana_tersedia' => 'integer',
+            'besaran_bantuan' => 'integer',
+            'dikunci_at' => 'datetime',
+        ];
+    }
+
+    public function kuotaPenerima(): ?int
+    {
+        if (! $this->dana_tersedia || ! $this->besaran_bantuan || $this->besaran_bantuan <= 0) {
+            return null;
+        }
+
+        return intdiv($this->dana_tersedia, $this->besaran_bantuan);
     }
 
     public function penilaians(): HasMany

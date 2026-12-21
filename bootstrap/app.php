@@ -12,7 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['pengurus' => \App\Http\Middleware\Pengurus::class]);
+        $middleware->alias([
+            'pengurus' => \App\Http\Middleware\Pengurus::class,
+            'peran' => \App\Http\Middleware\Peran::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

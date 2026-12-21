@@ -13,9 +13,9 @@ class MamdaniEngineTest extends TestCase
         return new MamdaniEngine();
     }
 
-    public function test_contoh_bab_3_4_2(): void
+    public function test_contoh_bab_3_4_4(): void
     {
-        $r = $this->engine()->evaluate(1000, 4, 40);
+        $r = $this->engine()->evaluate(1000, 4, 40, 30);
 
         $f = $r->fuzzifikasi;
         $this->assertEqualsWithDelta(0.5, $f['penghasilan']['rendah'], 1e-9);
@@ -27,11 +27,17 @@ class MamdaniEngineTest extends TestCase
         $this->assertEqualsWithDelta(0.4, $f['tempat_tinggal']['buruk'], 1e-9);
         $this->assertEqualsWithDelta(0.6, $f['tempat_tinggal']['cukup'], 1e-9);
         $this->assertEqualsWithDelta(0.0, $f['tempat_tinggal']['baik'], 1e-9);
+        $this->assertEqualsWithDelta(0.8, $f['kesehatan']['buruk'], 1e-9);
+        $this->assertEqualsWithDelta(0.2, $f['kesehatan']['cukup'], 1e-9);
+        $this->assertEqualsWithDelta(0.0, $f['kesehatan']['baik'], 1e-9);
 
         $kode = array_column($r->aturanAktif, 'kode');
-        $this->assertSame(['R4', 'R5', 'R7', 'R8', 'R13', 'R14', 'R16', 'R17'], $kode);
+        $this->assertSame([
+            'R10', 'R11', 'R13', 'R14', 'R19', 'R20', 'R22', 'R23',
+            'R37', 'R38', 'R40', 'R41', 'R46', 'R47', 'R49', 'R50',
+        ], $kode);
         $alpha = array_column($r->aturanAktif, 'alpha');
-        foreach ([0.4, 0.5, 0.4, 0.5, 0.4, 0.5, 0.4, 0.5] as $i => $a) {
+        foreach ([0.4, 0.2, 0.5, 0.2, 0.4, 0.2, 0.5, 0.2, 0.4, 0.2, 0.5, 0.2, 0.4, 0.2, 0.5, 0.2] as $i => $a) {
             $this->assertEqualsWithDelta($a, $alpha[$i], 1e-9);
         }
 
@@ -43,9 +49,9 @@ class MamdaniEngineTest extends TestCase
         $this->assertSame('sedang', $r->kategori);
     }
 
-    public function test_nol_nol_nol_tidak_error_dan_dalam_rentang(): void
+    public function test_nol_nol_nol_nol_tidak_error_dan_dalam_rentang(): void
     {
-        $r = $this->engine()->evaluate(0, 0, 0);
+        $r = $this->engine()->evaluate(0, 0, 0, 0);
         $this->assertGreaterThanOrEqual(0, $r->z);
         $this->assertLessThanOrEqual(100, $r->z);
         $this->assertFalse(is_nan($r->z));
@@ -53,26 +59,28 @@ class MamdaniEngineTest extends TestCase
 
     public function test_batas_atas_dan_penjepitan(): void
     {
-        $batas = $this->engine()->evaluate(4000, 10, 100);
-        $this->assertSame($batas->z, $this->engine()->evaluate(9999, 99, 500)->z);
+        $batas = $this->engine()->evaluate(4000, 10, 100, 100);
+        $this->assertSame($batas->z, $this->engine()->evaluate(9999, 99, 500, 500)->z);
         $this->assertSame(
-            $this->engine()->evaluate(0, 0, 0)->z,
-            $this->engine()->evaluate(-5, -1, -9)->z
+            $this->engine()->evaluate(0, 0, 0, 0)->z,
+            $this->engine()->evaluate(-5, -1, -9, -1)->z
         );
-        $this->assertSame(['penghasilan' => 4000.0, 'tanggungan' => 10.0, 'tempat_tinggal' => 100.0],
-            $this->engine()->evaluate(9999, 99, 500)->input);
+        $this->assertSame(['penghasilan' => 4000.0, 'tanggungan' => 10.0, 'tempat_tinggal' => 100.0, 'kesehatan' => 100.0],
+            $this->engine()->evaluate(9999, 99, 500, 500)->input);
     }
 
     public function test_sapuan_grid_selalu_valid(): void
     {
         $e = $this->engine();
-        for ($p = 0; $p <= 4000; $p += 250) {
-            for ($t = 0; $t <= 10; $t++) {
-                for ($h = 0; $h <= 100; $h += 10) {
-                    $z = $e->evaluate($p, $t, $h)->z;
-                    $this->assertFalse(is_nan($z), "NaN di $p,$t,$h");
-                    $this->assertGreaterThanOrEqual(0, $z);
-                    $this->assertLessThanOrEqual(100, $z);
+        for ($p = 0; $p <= 4000; $p += 500) {
+            for ($t = 0; $t <= 10; $t += 2) {
+                for ($h = 0; $h <= 100; $h += 25) {
+                    for ($k = 0; $k <= 100; $k += 25) {
+                        $z = $e->evaluate($p, $t, $h, $k)->z;
+                        $this->assertFalse(is_nan($z), "NaN di $p,$t,$h,$k");
+                        $this->assertGreaterThanOrEqual(0, $z);
+                        $this->assertLessThanOrEqual(100, $z);
+                    }
                 }
             }
         }
@@ -80,8 +88,8 @@ class MamdaniEngineTest extends TestCase
 
     public function test_deterministik_dan_bisa_diserialisasi(): void
     {
-        $a = $this->engine()->evaluate(1000, 4, 40);
-        $b = $this->engine()->evaluate(1000, 4, 40);
+        $a = $this->engine()->evaluate(1000, 4, 40, 30);
+        $b = $this->engine()->evaluate(1000, 4, 40, 30);
         $this->assertEquals($a, $b);
         $this->assertEquals($a, FuzzyResult::fromArray($a->toArray()));
         $this->assertEquals($a, FuzzyResult::fromArray(json_decode(json_encode($a->toArray()), true)));
@@ -89,8 +97,8 @@ class MamdaniEngineTest extends TestCase
 
     public function test_kondisi_terburuk_lebih_tinggi_daripada_terbaik(): void
     {
-        $miskin = $this->engine()->evaluate(0, 8, 0);
-        $mampu = $this->engine()->evaluate(4000, 0, 100);
+        $miskin = $this->engine()->evaluate(0, 8, 0, 0);
+        $mampu = $this->engine()->evaluate(4000, 0, 100, 100);
         $this->assertGreaterThan($mampu->z, $miskin->z);
         $this->assertSame('tinggi', $miskin->kategori);
         $this->assertSame('rendah', $mampu->kategori);

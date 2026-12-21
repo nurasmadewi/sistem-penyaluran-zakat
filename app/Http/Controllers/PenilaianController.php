@@ -13,10 +13,29 @@ class PenilaianController extends Controller
 
     public function tetapkan(Penilaian $penilaian)
     {
-        $penilaian->update(['ditetapkan' => ! $penilaian->ditetapkan]);
+        $ditetapkan = ! $penilaian->ditetapkan;
+        $penilaian->update([
+            'ditetapkan' => $ditetapkan,
+            'tersalurkan_at' => $ditetapkan ? $penilaian->tersalurkan_at : null,
+        ]);
 
         return back()->with('status', $penilaian->ditetapkan
             ? $penilaian->nama.' ditandai sebagai penerima.'
             : 'Tanda penerima untuk '.$penilaian->nama.' dicabut.');
+    }
+
+    public function salurkan(Penilaian $penilaian)
+    {
+        if (! $penilaian->ditetapkan) {
+            return back()->withErrors(['penilaian' => 'Mustahik harus ditetapkan sebagai penerima terlebih dahulu sebelum dicatat penyalurannya.']);
+        }
+
+        $penilaian->update([
+            'tersalurkan_at' => $penilaian->tersalurkan() ? null : now(),
+        ]);
+
+        return back()->with('status', $penilaian->tersalurkan()
+            ? 'Penyaluran untuk '.$penilaian->nama.' dicatat.'
+            : 'Status penyaluran untuk '.$penilaian->nama.' dibatalkan.');
     }
 }

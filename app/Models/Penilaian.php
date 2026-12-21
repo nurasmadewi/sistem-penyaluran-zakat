@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable(['periode_id', 'mustahik_id', 'nama', 'alamat', 'golongan', 'penghasilan', 'tanggungan', 'skor_tempat_tinggal',
-    'penilaian_pengurus', 'detail', 'z', 'kategori', 'ditetapkan'])]
+    'skor_kesehatan', 'penilaian_pengurus', 'detail', 'z', 'kategori', 'ditetapkan', 'tersalurkan_at'])]
 class Penilaian extends Model
 {
     protected $table = 'penilaians';
@@ -21,8 +21,15 @@ class Penilaian extends Model
             'penghasilan' => 'integer',
             'tanggungan' => 'integer',
             'skor_tempat_tinggal' => 'integer',
+            'skor_kesehatan' => 'integer',
             'ditetapkan' => 'boolean',
+            'tersalurkan_at' => 'datetime',
         ];
+    }
+
+    public function tersalurkan(): bool
+    {
+        return $this->tersalurkan_at !== null;
     }
 
     public function periode(): BelongsTo

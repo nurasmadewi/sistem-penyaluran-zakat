@@ -1,21 +1,34 @@
 @extends('layouts.app')
 @section('title', 'Beranda')
 @section('content')
-    <h1>Selamat datang</h1>
-    <p>Aplikasi ini membantu pengurus menentukan siapa yang didahulukan menerima zakat. Hasilnya berupa saran urutan. Keputusan akhir tetap ada pada pengurus.</p>
+    <h1>Selamat datang, {{ auth()->user()->name }}</h1>
+    <p>Aplikasi ini membantu pengurus menentukan prioritas penyaluran zakat menggunakan metode <strong>Fuzzy Mamdani</strong>. Hasil perhitungan berupa saran peringkat; keputusan akhir tetap pada pengurus.</p>
 
-    <div class="alert ok" role="status">
-        <p>Data mustahik tersimpan: <strong>{{ $jumlahMustahik }} orang</strong>.
-        @if($periodeTerakhir)
-            Periode terakhir: <strong>{{ $periodeTerakhir->nama }}</strong>.
-        @endif
-        </p>
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-label">Peran aktif</div>
+            <div class="stat-val" style="font-size:1.15rem">{{ auth()->user()->roleLabel() }}</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Data mustahik</div>
+            <div class="stat-val">{{ $jumlahMustahik }} orang</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Periode terakhir</div>
+            <div class="stat-val" style="font-size:1.15rem">{{ $periodeTerakhir ? $periodeTerakhir->nama : 'Belum ada' }}</div>
+        </div>
     </div>
 
     <div class="tiles">
-        <a class="tile" href="{{ url('/mustahik') }}"><strong>Data mustahik</strong>Tambah, ubah, atau cari data penerima zakat.</a>
-        <a class="tile" href="{{ url('/periode') }}"><strong>Periode dan peringkat</strong>Hitung prioritas dan lihat urutan penerima.</a>
-        <a class="tile" href="{{ url('/cadangan') }}"><strong>Cadangan data</strong>Simpan salinan data atau pulihkan.</a>
+        @if(auth()->user()->hasRole('sekretaris', 'bidang_sosial'))
+            <a class="tile" href="{{ url('/mustahik') }}"><strong>Data mustahik</strong>Tambah, ubah, atau cari data calon penerima zakat.</a>
+        @endif
+        <a class="tile" href="{{ url('/periode') }}"><strong>Periode dan peringkat</strong>Hitung prioritas, atur dana, dan tetapkan penerima.</a>
+        @if(auth()->user()->hasRole('sekretaris'))
+            <a class="tile" href="{{ url('/aturan') }}"><strong>Aturan Fuzzy (81)</strong>Lihat atau sesuaikan basis aturan Mamdani.</a>
+            <a class="tile" href="{{ url('/pengguna') }}"><strong>Kelola pengguna</strong>Tambah atau atur akun pengurus per peran.</a>
+            <a class="tile" href="{{ url('/cadangan') }}"><strong>Cadangan data</strong>Simpan salinan data atau pulihkan.</a>
+        @endif
     </div>
 
     <div class="panel">

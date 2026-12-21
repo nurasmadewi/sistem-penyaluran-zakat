@@ -57,11 +57,11 @@ class AuthTest extends TestCase
     public function test_sandi_salah_ditolak_dan_sandi_benar_masuk(): void
     {
         $this->buatPengurus();
-        $this->post('/login', ['password' => 'salah'])
+        $this->post('/login', ['email' => 'pengurus@masjid.local', 'password' => 'salah'])
             ->assertSessionHasErrors('password');
         $this->assertGuest();
 
-        $this->post('/login', ['password' => 'rahasia123'])->assertRedirect('/');
+        $this->post('/login', ['email' => 'pengurus@masjid.local', 'password' => 'rahasia123'])->assertRedirect('/');
         $this->assertAuthenticated();
         $this->get('/')->assertOk();
     }
@@ -70,9 +70,9 @@ class AuthTest extends TestCase
     {
         $this->buatPengurus();
         for ($i = 0; $i < 5; $i++) {
-            $this->post('/login', ['password' => 'salah']);
+            $this->post('/login', ['email' => 'pengurus@masjid.local', 'password' => 'salah']);
         }
-        $this->post('/login', ['password' => 'rahasia123'])->assertStatus(429);
+        $this->post('/login', ['email' => 'pengurus@masjid.local', 'password' => 'rahasia123'])->assertStatus(429);
         $this->assertGuest();
     }
 

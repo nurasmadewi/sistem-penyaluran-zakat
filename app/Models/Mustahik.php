@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['nama', 'alamat', 'golongan', 'penghasilan', 'tanggungan', 'skor_tempat_tinggal', 'penilaian_pengurus', 'catatan'])]
+#[Fillable(['nama', 'alamat', 'golongan', 'penghasilan', 'tanggungan', 'skor_tempat_tinggal', 'skor_kesehatan', 'penilaian_pengurus', 'catatan'])]
 class Mustahik extends Model
 {
     /** @use HasFactory<MustahikFactory> */
@@ -21,6 +21,7 @@ class Mustahik extends Model
             'penghasilan' => 'integer',
             'tanggungan' => 'integer',
             'skor_tempat_tinggal' => 'integer',
+            'skor_kesehatan' => 'integer',
         ];
     }
 

@@ -4,7 +4,7 @@ namespace App\Fuzzy;
 
 use InvalidArgumentException;
 
-/** Variabel dan himpunan fuzzy: Tabel 3.2 dan Tabel 3.3 proposal. */
+/** Variabel dan himpunan fuzzy: Tabel 3.5 dan Tabel 3.6 proposal. */
 final class Variables
 {
     /** Semesta pembicaraan [min, max] tiap variabel masukan. */
@@ -12,6 +12,7 @@ final class Variables
         'penghasilan' => [0.0, 4000.0],
         'tanggungan' => [0.0, 10.0],
         'tempat_tinggal' => [0.0, 100.0],
+        'kesehatan' => [0.0, 100.0],
     ];
 
     /** kurva: 'trap' [a,b,c,d] atau 'tri' [a,b,c] */
@@ -27,6 +28,11 @@ final class Variables
             'banyak' => ['trap', [3, 5, 10, 10]],
         ],
         'tempat_tinggal' => [
+            'buruk' => ['trap', [0, 0, 25, 50]],
+            'cukup' => ['tri', [25, 50, 75]],
+            'baik' => ['trap', [50, 75, 100, 100]],
+        ],
+        'kesehatan' => [
             'buruk' => ['trap', [0, 0, 25, 50]],
             'cukup' => ['tri', [25, 50, 75]],
             'baik' => ['trap', [50, 75, 100, 100]],

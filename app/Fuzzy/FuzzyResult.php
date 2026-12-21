@@ -6,7 +6,7 @@ namespace App\Fuzzy;
 final readonly class FuzzyResult
 {
     /**
-     * @param  array{penghasilan:float,tanggungan:float,tempat_tinggal:float}  $input  setelah dijepit
+     * @param  array{penghasilan:float,tanggungan:float,tempat_tinggal:float,kesehatan:float}  $input  setelah dijepit
      * @param  array<string,array<string,float>>  $fuzzifikasi
      * @param  list<array{kode:string,kondisi:array<string,string>,alpha:float,prioritas:string}>  $aturanAktif
      * @param  array{rendah:float,sedang:float,tinggi:float}  $agregasi

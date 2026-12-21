@@ -28,6 +28,7 @@ class MustahikTest extends TestCase
             'penghasilan' => 1000000,
             'tanggungan' => 4,
             'skor_tempat_tinggal' => 40,
+            'skor_kesehatan' => 30,
             'penilaian_pengurus' => '',
             'catatan' => '',
         ], $override);
@@ -72,6 +73,8 @@ class MustahikTest extends TestCase
             'tanggungan negatif' => [['tanggungan' => -1], 'tanggungan'],
             'skor di atas 100' => [['skor_tempat_tinggal' => 101], 'skor_tempat_tinggal'],
             'skor negatif' => [['skor_tempat_tinggal' => -1], 'skor_tempat_tinggal'],
+            'kesehatan di atas 100' => [['skor_kesehatan' => 101], 'skor_kesehatan'],
+            'kesehatan negatif' => [['skor_kesehatan' => -1], 'skor_kesehatan'],
             'golongan salah' => [['golongan' => 'kaya'], 'golongan'],
             'penilaian pengurus salah' => [['penilaian_pengurus' => 'x'], 'penilaian_pengurus'],
         ];

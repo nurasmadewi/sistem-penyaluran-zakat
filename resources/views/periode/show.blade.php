@@ -8,10 +8,12 @@
         @if($periode->terkunci())
             <span class="badge">Periode dikunci {{ $periode->dikunci_at->format('d/m/Y H:i') }}</span>
         @else
+            @if(auth()->user()->hasRole('sekretaris', 'bidang_sosial'))
             <form method="POST" action="{{ url('/periode/'.$periode->id.'/hitung') }}" class="inline">
                 @csrf <button class="btn" type="submit">Hitung prioritas</button>
             </form>
-            @if($peringkat->isNotEmpty())
+            @endif
+            @if($peringkat->isNotEmpty() && auth()->user()->hasRole('sekretaris', 'ketua'))
                 <form method="POST" action="{{ url('/periode/'.$periode->id.'/kunci') }}" class="inline"
                       data-confirm="Kunci periode ini? Hasil tidak bisa dihitung ulang.">
                     @csrf <button class="btn secondary" type="submit">Kunci periode</button>
@@ -21,9 +23,47 @@
         </div>
         <div class="toolbar-tools">
         <a class="btn secondary" href="{{ url('/periode/'.$periode->id.'/kesesuaian') }}">Laporan kesesuaian</a>
+        @if(auth()->user()->hasRole('sekretaris', 'ketua'))
         <a class="btn secondary" href="{{ url('/periode/'.$periode->id.'/cetak') }}" target="_blank" rel="noopener">Cetak</a>
         <a class="btn secondary" href="{{ url('/periode/'.$periode->id.'/ekspor.csv') }}">Ekspor CSV</a>
+        @endif
         </div>
+    </div>
+
+    @php
+        $kuota = $periode->kuotaPenerima();
+        $jumlahDitetapkan = $peringkat->where('ditetapkan', true)->count();
+        $jumlahTersalurkan = $peringkat->filter(fn ($x) => $x->tersalurkan())->count();
+    @endphp
+    <div class="panel" style="margin-bottom:1rem">
+        <h2 style="margin-top:0">Dana zakat &amp; kuota penerima</h2>
+        @if(auth()->user()->hasRole('sekretaris', 'bendahara'))
+        <form method="POST" action="{{ url('/periode/'.$periode->id.'/anggaran') }}" class="stack">
+            @csrf
+            <div class="form-grid">
+                <div class="field">
+                    <label for="dana_tersedia">Dana zakat tersedia (Rp)</label>
+                    <input type="number" id="dana_tersedia" name="dana_tersedia" min="0" value="{{ old('dana_tersedia', $periode->dana_tersedia) }}" required placeholder="Contoh: 15000000">
+                </div>
+                <div class="field">
+                    <label for="besaran_bantuan">Besaran bantuan per penerima (Rp)</label>
+                    <input type="number" id="besaran_bantuan" name="besaran_bantuan" min="1" value="{{ old('besaran_bantuan', $periode->besaran_bantuan) }}" required placeholder="Contoh: 500000">
+                </div>
+            </div>
+            <div class="actions"><button class="btn secondary" type="submit">Simpan anggaran</button></div>
+        </form>
+        @endif
+        @if($kuota !== null)
+            <p style="margin:0.75rem 0 0">
+                Dana tersedia: <strong>Rp{{ number_format($periode->dana_tersedia, 0, ',', '.') }}</strong> ·
+                Besaran/penerima: <strong>Rp{{ number_format($periode->besaran_bantuan, 0, ',', '.') }}</strong> ·
+                Kuota penerima: <strong>{{ $kuota }} orang</strong> ·
+                Ditetapkan: <strong>{{ $jumlahDitetapkan }}</strong> ·
+                Tersalurkan: <strong>{{ $jumlahTersalurkan }}</strong>
+            </p>
+        @else
+            <p class="muted" style="margin:0.5rem 0 0">Dana zakat tersedia dan besaran bantuan belum diisi oleh Bendahara.</p>
+        @endif
     </div>
 
     @if($peringkat->isEmpty())
@@ -31,31 +71,48 @@
             {{ $adaMustahik ? 'Belum dihitung. Klik "Hitung prioritas".' : 'Belum ada mustahik untuk dinilai. Tambahkan data di menu Mustahik.' }}
         </div>
     @else
-        <p class="hint">Penghasilan dalam Rupiah per bulan. Rumah = skor kondisi tempat tinggal (0 sampai 100). Skor = skor prioritas (makin tinggi, makin didahulukan).</p>
+        <p class="hint">Penghasilan dalam Rupiah per bulan. Rumah &amp; Kesehatan = skor kondisi (0 sampai 100). Skor = skor prioritas (makin tinggi, makin didahulukan).</p>
         <div class="table-wrap" tabindex="0">
             <table>
                 <thead><tr>
                     <th class="num">No</th><th>Nama</th>
-                    <th class="num">Penghasilan</th><th class="num">Tanggungan</th><th class="num">Rumah</th>
+                    <th class="num">Penghasilan</th><th class="num">Tanggungan</th><th class="num">Rumah</th><th class="num">Kesehatan</th>
                     <th class="num">Skor</th><th>Kategori</th><th>Tindakan</th>
                 </tr></thead>
                 <tbody>
                 @foreach($peringkat as $i => $p)
                     <tr>
                         <td class="num">{{ $i + 1 }}</td>
-                        <td class="nama"><strong>{{ $p->nama }}</strong>@if($p->alamat)<small>{{ $p->alamat }}</small>@endif</td>
+                        <td class="nama">
+                            <strong>{{ $p->nama }}</strong>
+                            @if($kuota !== null && $i < $kuota)<span class="badge sedang">Masuk kuota</span>@endif
+                            @if($p->alamat)<small>{{ $p->alamat }}</small>@endif
+                        </td>
                         <td class="num">{{ number_format($p->penghasilan, 0, ',', '.') }}</td>
                         <td class="num">{{ $p->tanggungan }}</td>
                         <td class="num">{{ $p->skor_tempat_tinggal }}</td>
+                        <td class="num">{{ $p->skor_kesehatan }}</td>
                         <td class="num">{{ number_format($p->z, 2, ',', '.') }}</td>
                         <td><span class="badge {{ $p->kategori }}">{{ ucfirst($p->kategori) }}</span></td>
                         <td class="aksi">
                             <div class="cell-actions">
                                 <a class="btn secondary" href="{{ url('/penilaian/'.$p->id) }}">Rincian</a>
+                                @if(auth()->user()->hasRole('sekretaris', 'ketua'))
                                 <form method="POST" action="{{ url('/penilaian/'.$p->id.'/tetapkan') }}" class="table-form">
                                     @csrf
                                     <button class="btn {{ $p->ditetapkan ? '' : 'secondary' }}" type="submit">{{ $p->ditetapkan ? '✔ Penerima' : 'Tetapkan' }}</button>
                                 </form>
+                                @elseif($p->ditetapkan)
+                                    <span class="badge rendah">✔ Penerima</span>
+                                @endif
+                                @if($p->ditetapkan && auth()->user()->hasRole('sekretaris', 'bidang_sosial'))
+                                <form method="POST" action="{{ url('/penilaian/'.$p->id.'/salurkan') }}" class="table-form">
+                                    @csrf
+                                    <button class="btn {{ $p->tersalurkan() ? '' : 'secondary' }}" type="submit">{{ $p->tersalurkan() ? '✔ Tersalurkan' : 'Catat salurkan' }}</button>
+                                </form>
+                                @elseif($p->tersalurkan())
+                                    <span class="badge rendah">✔ Tersalurkan</span>
+                                @endif
                             </div>
                         </td>
                     </tr>

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    public const EMAIL = 'pengurus@masjid.local';
+    public const EMAIL = 'pengurus@masjidalmuhajirin.com';
 
     public function setupForm()
     {
@@ -26,9 +26,16 @@ class AuthController extends Controller
             return redirect('/login');
         }
         $data = $request->validate([
+            'name' => ['nullable', 'string', 'max:100'],
+            'email' => ['nullable', 'email', 'max:150'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
-        $user = User::create(['name' => 'Pengurus', 'email' => self::EMAIL, 'password' => $data['password']]);
+        $user = User::create([
+            'name' => $data['name'] ?: 'Sekretaris',
+            'email' => $data['email'] ?: self::EMAIL,
+            'role' => 'sekretaris',
+            'password' => $data['password'],
+        ]);
         Auth::login($user);
         $request->session()->regenerate();
 
@@ -52,9 +59,15 @@ class AuthController extends Controller
         if (! User::query()->exists()) {
             return redirect('/setup');
         }
-        $data = $request->validate(['password' => ['required', 'string']]);
-        if (! Auth::attempt(['email' => self::EMAIL, 'password' => $data['password']])) {
-            return back()->withErrors(['password' => 'Kata sandi salah.']);
+        $data = $request->validate([
+            'email' => ['required', 'string'],
+            'password' => ['required', 'string'],
+        ]);
+        if (! User::query()->where('email', $data['email'])->exists()) {
+            return back()->withErrors(['email' => 'Email tidak terdaftar pada sistem.'])->withInput();
+        }
+        if (! Auth::attempt($data)) {
+            return back()->withErrors(['password' => 'Kata sandi yang Anda masukkan salah.'])->withInput();
         }
         $request->session()->regenerate();
 

@@ -20,16 +20,16 @@
         <div class="table-wrap"><table>
             <thead><tr>
                 <th class="num">No</th><th>Nama</th><th>Alamat</th><th class="num">Penghasilan (Rp)</th>
-                <th class="num">Tanggungan</th><th class="num">Tempat tinggal</th><th class="num">Skor</th><th>Kategori</th><th>Penerima</th>
+                <th class="num">Tanggungan</th><th class="num">Tempat tinggal</th><th class="num">Kesehatan</th><th class="num">Skor</th><th>Kategori</th><th>Penerima</th><th>Penyaluran</th>
             </tr></thead>
             <tbody>
             @foreach($peringkat as $i => $p)
                 <tr>
                     <td class="num">{{ $i + 1 }}</td><td>{{ $p->nama }}</td><td>{{ $p->alamat }}</td>
                     <td class="num">{{ number_format($p->penghasilan, 0, ',', '.') }}</td>
-                    <td class="num">{{ $p->tanggungan }}</td><td class="num">{{ $p->skor_tempat_tinggal }}</td>
+                    <td class="num">{{ $p->tanggungan }}</td><td class="num">{{ $p->skor_tempat_tinggal }}</td><td class="num">{{ $p->skor_kesehatan }}</td>
                     <td class="num">{{ number_format($p->z, 2, ',', '.') }}</td>
-                    <td>{{ ucfirst($p->kategori) }}</td><td>{{ $p->ditetapkan ? 'Ya' : '' }}</td>
+                    <td>{{ ucfirst($p->kategori) }}</td><td>{{ $p->ditetapkan ? 'Ya' : '' }}</td><td>{{ $p->tersalurkan() ? 'Sudah' : '' }}</td>
                 </tr>
             @endforeach
             </tbody>

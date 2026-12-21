@@ -13,7 +13,7 @@ class EksporTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const HEADER = ['Peringkat', 'Nama', 'Alamat', 'Golongan', 'Penghasilan', 'Tanggungan', 'Skor Tempat Tinggal', 'Skor Prioritas', 'Kategori', 'Ditetapkan'];
+    private const HEADER = ['Peringkat', 'Nama', 'Alamat', 'Golongan', 'Penghasilan', 'Tanggungan', 'Skor Tempat Tinggal', 'Skor Kesehatan', 'Skor Prioritas', 'Kategori', 'Ditetapkan', 'Tersalurkan'];
 
     private function masuk(): static
     {
@@ -31,8 +31,8 @@ class EksporTest extends TestCase
 
     public function test_csv_punya_bom_header_dan_urutan_peringkat(): void
     {
-        Mustahik::factory()->create(['nama' => 'Tengah', 'penghasilan' => 1000000, 'tanggungan' => 4, 'skor_tempat_tinggal' => 40]);
-        Mustahik::factory()->create(['nama' => 'Paling Butuh', 'penghasilan' => 0, 'tanggungan' => 8, 'skor_tempat_tinggal' => 0]);
+        Mustahik::factory()->create(['nama' => 'Tengah', 'penghasilan' => 1000000, 'tanggungan' => 4, 'skor_tempat_tinggal' => 40, 'skor_kesehatan' => 30]);
+        Mustahik::factory()->create(['nama' => 'Paling Butuh', 'penghasilan' => 0, 'tanggungan' => 8, 'skor_tempat_tinggal' => 0, 'skor_kesehatan' => 0]);
         $p = Periode::create(['nama' => 'Ramadan 1447 H']);
         app(PenilaianService::class)->hitung($p);
 
@@ -43,7 +43,7 @@ class EksporTest extends TestCase
         $this->assertSame('1', $rows[1][0]);
         $this->assertSame('Paling Butuh', $rows[1][1]);
         $this->assertSame('Tengah', $rows[2][1]);
-        $this->assertSame('63,85', $rows[2][7]);
+        $this->assertSame('63,85', $rows[2][8]);
         $this->assertSame('1000000', $rows[2][4]);
     }
 

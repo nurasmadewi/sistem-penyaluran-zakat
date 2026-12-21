@@ -3,6 +3,7 @@
 @section('content')
     <h1>Periode penilaian</h1>
     <p class="muted">Satu periode adalah satu kali penilaian, misalnya satu bulan Ramadan.</p>
+    @if(auth()->user()->hasRole('sekretaris', 'bidang_sosial'))
     <div class="panel">
         <form method="POST" action="{{ url('/periode') }}" class="stack">
             @csrf
@@ -13,6 +14,7 @@
             </div>
         </form>
     </div>
+    @endif
 
     <h2>Daftar periode</h2>
     @if($daftar->isEmpty())

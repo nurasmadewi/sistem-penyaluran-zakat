@@ -19,6 +19,7 @@ class MustahikFactory extends Factory
             'penghasilan' => fake()->numberBetween(0, 4000) * 1000,
             'tanggungan' => fake()->numberBetween(0, 10),
             'skor_tempat_tinggal' => fake()->numberBetween(0, 100),
+            'skor_kesehatan' => fake()->numberBetween(0, 100),
             'penilaian_pengurus' => null,
             'catatan' => null,
         ];

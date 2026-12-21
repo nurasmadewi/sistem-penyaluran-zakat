@@ -32,6 +32,7 @@ class MustahikRequest extends FormRequest
             'penghasilan' => ['required', 'integer', 'min:0', 'max:1000000000'],
             'tanggungan' => ['required', 'integer', 'min:0', 'max:50'],
             'skor_tempat_tinggal' => ['required', 'integer', 'min:0', 'max:100'],
+            'skor_kesehatan' => ['required', 'integer', 'min:0', 'max:100'],
             'penilaian_pengurus' => ['nullable', 'in:rendah,sedang,tinggi'],
             'catatan' => ['nullable', 'string', 'max:1000'],
         ];
@@ -46,6 +47,7 @@ class MustahikRequest extends FormRequest
             'penghasilan' => 'Penghasilan',
             'tanggungan' => 'Jumlah tanggungan',
             'skor_tempat_tinggal' => 'Skor tempat tinggal',
+            'skor_kesehatan' => 'Skor kondisi kesehatan',
             'penilaian_pengurus' => 'Penilaian pengurus',
             'catatan' => 'Catatan',
         ];

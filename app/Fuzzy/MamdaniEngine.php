@@ -10,12 +10,13 @@ final class MamdaniEngine
 {
     private const URUTAN_KATEGORI = ['tinggi', 'sedang', 'rendah']; // seri: prioritas lebih tinggi menang
 
-    public function evaluate(float $penghasilanRibu, float $tanggungan, float $tempatTinggal): FuzzyResult
+    public function evaluate(float $penghasilanRibu, float $tanggungan, float $tempatTinggal, float $kesehatan = 100.0): FuzzyResult
     {
         $input = [
             'penghasilan' => Variables::jepit('penghasilan', $penghasilanRibu),
             'tanggungan' => Variables::jepit('tanggungan', $tanggungan),
             'tempat_tinggal' => Variables::jepit('tempat_tinggal', $tempatTinggal),
+            'kesehatan' => Variables::jepit('kesehatan', $kesehatan),
         ];
 
         $fuzzifikasi = [];
@@ -30,6 +31,7 @@ final class MamdaniEngine
                 $fuzzifikasi['penghasilan'][$aturan['penghasilan']],
                 $fuzzifikasi['tanggungan'][$aturan['tanggungan']],
                 $fuzzifikasi['tempat_tinggal'][$aturan['tempat_tinggal']],
+                $fuzzifikasi['kesehatan'][$aturan['kesehatan']],
             );
             if ($alpha <= 0.0) {
                 continue;
@@ -40,6 +42,7 @@ final class MamdaniEngine
                     'penghasilan' => $aturan['penghasilan'],
                     'tanggungan' => $aturan['tanggungan'],
                     'tempat_tinggal' => $aturan['tempat_tinggal'],
+                    'kesehatan' => $aturan['kesehatan'],
                 ],
                 'alpha' => $alpha,
                 'prioritas' => $aturan['prioritas'],
