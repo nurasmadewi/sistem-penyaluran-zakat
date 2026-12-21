@@ -517,6 +517,12 @@ td.skor.hijau>i>i{background:#2b9a73}
 .judul-tabel p{margin:.2rem 0 0;font-size:.8125rem;color:var(--muted)}
 .judul-tabel select{width:12rem;min-height:2.25rem}
 
+.kelompok{margin:1rem 0}
+.kelompok summary{cursor:pointer;padding:.75rem 1rem;border:1px solid var(--line);border-radius:8px;font-weight:600}
+.kelompok summary small{font-weight:400;color:var(--muted);margin-left:.5rem}
+.kelompok .table-wrap{margin-top:.5rem}
+.dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem;align-items:start}
+
 /* cetak */
 .cetak .container{max-width:1100px}
 .tanda-tangan{display:flex;justify-content:space-between;gap:2rem;margin-top:3rem;text-align:center}

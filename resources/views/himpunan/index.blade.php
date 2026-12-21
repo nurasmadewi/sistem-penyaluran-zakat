@@ -2,38 +2,48 @@
 @section('title', 'Himpunan Fuzzy')
 @section('content')
     @php
-        $label = ['penghasilan' => 'Penghasilan (ribu rupiah)', 'tanggungan' => 'Jumlah tanggungan (orang)', 'tempat_tinggal' => 'Kondisi tempat tinggal (skor)', 'kesehatan' => 'Kondisi kesehatan (skor)', 'prioritas' => 'Prioritas penyaluran (keluaran)'];
+        $label = ['penghasilan' => 'Penghasilan (ribu rupiah)', 'tanggungan' => 'Jumlah tanggungan (orang)', 'tempat_tinggal' => 'Kondisi tempat tinggal (skor 0-100)', 'kesehatan' => 'Kondisi kesehatan (skor 0-100)', 'prioritas' => 'Prioritas penyaluran (hasil)'];
+        $n = fn ($x) => (float) $x;
     @endphp
-    <h1>Kriteria dan himpunan fuzzy</h1>
-    <p class="muted">Ubah batas tiap himpunan sesuai kesepakatan pengurus. Segitiga memakai batas a, b, c. Trapesium memakai a, b, c, d. Periode yang sudah dihitung tidak berubah sebelum dihitung ulang.</p>
+    <h1>Himpunan fuzzy</h1>
+    <p class="muted">Batas angka untuk tiap tingkat, misalnya berapa rupiah yang disebut penghasilan rendah.</p>
 
-    <form method="POST" action="{{ url('/himpunan') }}" class="stack">
+    <section class="card">
+        <p style="margin:0">Huruf <strong>a, b, c, d</strong> adalah titik batas. Kolom <strong>Artinya</strong> membacakan batas itu.
+        "Penuh" berarti nilai tersebut pasti masuk tingkat itu; di luar rentang penuh hanya masuk sebagian.</p>
+    </section>
+
+    <form method="POST" action="{{ url('/himpunan') }}">
         @csrf
         @foreach($sets as $variabel => $himpunan)
             <h2>{{ $label[$variabel] }}</h2>
-            @isset(\App\Fuzzy\Variables::SEMESTA[$variabel])
-                <p class="hint">Rentang {{ (float) \App\Fuzzy\Variables::SEMESTA[$variabel][0] }} sampai {{ (float) \App\Fuzzy\Variables::SEMESTA[$variabel][1] }}</p>
-            @endisset
             <div class="table-wrap" tabindex="0"><table class="sets">
-                <thead><tr><th>Himpunan</th><th>Kurva</th><th>a</th><th>b</th><th>c</th><th>d</th></tr></thead>
+                <thead><tr><th>Tingkat</th><th>a</th><th>b</th><th>c</th><th>d</th><th>Artinya</th></tr></thead>
                 <tbody>
                 @foreach($himpunan as $nama => [$jenis, $p])
                     <tr>
                         <td><strong>{{ ucfirst($nama) }}</strong></td>
-                        <td>{{ $jenis === 'tri' ? 'Segitiga' : 'Trapesium' }}</td>
                         @foreach(['a', 'b', 'c', 'd'] as $i => $huruf)
                             <td>
                                 @isset($p[$i])
                                     <input type="number" step="any" required name="p[{{ $variabel }}][{{ $nama }}][{{ $i }}]"
-                                           value="{{ old("p.$variabel.$nama.$i", (float) $p[$i]) }}" aria-label="{{ $label[$variabel] }} {{ $nama }} {{ $huruf }}">
+                                           value="{{ old("p.$variabel.$nama.$i", $n($p[$i])) }}" aria-label="{{ $label[$variabel] }} {{ $nama }} {{ $huruf }}">
                                 @endisset
                             </td>
                         @endforeach
+                        <td>
+                            @if($jenis === 'tri')
+                                Penuh di {{ $n($p[1]) }}, berlaku {{ $n($p[0]) }} sampai {{ $n($p[2]) }}
+                            @else
+                                Penuh {{ $n($p[1]) }}-{{ $n($p[2]) }}, berlaku {{ $n($p[0]) }} sampai {{ $n($p[3]) }}
+                            @endif
+                        </td>
                     </tr>
                 @endforeach
                 </tbody>
             </table></div>
         @endforeach
+        <p class="hint">Periode yang sudah dihitung baru berubah setelah dihitung ulang.</p>
         <div class="actions"><button class="btn" type="submit">Simpan himpunan</button></div>
     </form>
     <form method="POST" action="{{ url('/himpunan/reset') }}" data-confirm="Kembalikan semua himpunan ke nilai proposal?">
