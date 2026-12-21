@@ -12,7 +12,7 @@ class KalkulatorSkorTest extends TestCase
 
     private function masuk(): void
     {
-        $this->actingAs(User::create(['name' => 'P', 'email' => 'pengurus@masjid.local', 'password' => 'rahasia123']));
+        $this->actingAs(User::create(['name' => 'P', 'email' => 'pengurus@masjid.local', 'password' => 'rahasia123', 'role' => 'bidang_sosial']));
     }
 
     public function test_bobot_default_berjumlah_seratus_persen(): void

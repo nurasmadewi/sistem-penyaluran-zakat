@@ -92,4 +92,40 @@ class FiturProposalTest extends TestCase
         $this->sebagai('ketua')->get("/periode/{$periode->id}/laporan")->assertOk()
             ->assertSee('Rp400.000')->assertSee('Rp600.000');
     }
+
+    public function test_hak_akses_mengikuti_tabel_proposal(): void
+    {
+        $this->contoh();
+        $periode = Periode::create(['nama' => 'P']);
+        app(PenilaianService::class)->hitung($periode);
+        $id = $periode->penilaians()->first()->id;
+
+        $this->sebagai('sekretaris')->post("/penilaian/$id/tetapkan")->assertForbidden();
+        $this->post("/periode/{$periode->id}/anggaran")->assertForbidden();
+        $this->get('/mustahik')->assertForbidden();
+        $this->post("/periode/{$periode->id}/hitung")->assertForbidden();
+        $this->get("/periode/{$periode->id}")->assertOk()->assertDontSee('Simpan anggaran');
+        $this->sebagai('bidang_sosial')->get('/mustahik')->assertOk();
+        $this->get('/himpunan')->assertForbidden();
+    }
+
+    public function test_periode_terkunci_dan_kuota(): void
+    {
+        $this->contoh();
+        $periode = Periode::create(['nama' => 'P', 'dana_tersedia' => 100, 'besaran_bantuan' => 500]);
+        app(PenilaianService::class)->hitung($periode);
+        $p = $periode->penilaians()->first();
+
+        $this->sebagai('ketua')->post("/penilaian/{$p->id}/tetapkan");
+        $this->assertStringContainsString('melebihi kuota', session('status'));
+        $p->update(['tersalurkan_at' => now()]);
+        $this->post("/penilaian/{$p->id}/tetapkan")->assertSessionHasErrors();
+        $this->assertTrue($p->fresh()->ditetapkan);
+
+        $periode->update(['dikunci_at' => now()]);
+        $this->sebagai('bendahara')->post("/periode/{$periode->id}/anggaran", ['dana_tersedia' => 1, 'besaran_bantuan' => 1])
+            ->assertSessionHasErrors();
+        $this->sebagai('bidang_sosial')->post("/penilaian/{$p->id}/salurkan")->assertSessionHasErrors();
+        $this->assertTrue($p->fresh()->tersalurkan());
+    }
 }

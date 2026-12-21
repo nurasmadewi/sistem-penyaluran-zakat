@@ -15,9 +15,9 @@ class PenilaianTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function masuk(): static
+    private function masuk(string $role = 'bidang_sosial'): static
     {
-        $user = User::create(['name' => 'Pengurus', 'email' => 'pengurus@masjid.local', 'password' => 'rahasia123']);
+        $user = User::factory()->create(['role' => $role]);
 
         return $this->actingAs($user);
     }
@@ -121,7 +121,7 @@ class PenilaianTest extends TestCase
         $p = $periode->penilaians()->first();
         $this->assertSame('tinggi', $p->penilaian_pengurus);
 
-        $this->masuk()->post("/penilaian/{$p->id}/tetapkan")->assertRedirect();
+        $this->masuk('ketua')->post("/penilaian/{$p->id}/tetapkan")->assertRedirect();
         $this->assertTrue($p->fresh()->ditetapkan);
 
         $this->layanan()->hitung($periode);
@@ -138,10 +138,10 @@ class PenilaianTest extends TestCase
         $periode = Periode::create(['nama' => 'P']);
         $this->layanan()->hitung($periode);
 
-        $this->masuk()->post("/periode/{$periode->id}/kunci")->assertRedirect("/periode/{$periode->id}");
+        $this->masuk('ketua')->post("/periode/{$periode->id}/kunci")->assertRedirect("/periode/{$periode->id}");
         $this->assertNotNull($periode->fresh()->dikunci_at);
 
-        $this->post("/periode/{$periode->id}/hitung")->assertSessionHasErrors();
+        $this->masuk()->post("/periode/{$periode->id}/hitung")->assertSessionHasErrors();
         $this->expectException(LogicException::class);
         try {
             $this->layanan()->hitung($periode->fresh());

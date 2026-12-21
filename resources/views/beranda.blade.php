@@ -20,7 +20,7 @@
     </div>
 
     <div class="tiles">
-        @if(auth()->user()->hasRole('sekretaris', 'bidang_sosial'))
+        @if(auth()->user()->hasRole('bidang_sosial'))
             <a class="tile" href="{{ url('/mustahik') }}"><strong>Data mustahik</strong>Tambah, ubah, atau cari data calon penerima zakat.</a>
         @endif
         <a class="tile" href="{{ url('/periode') }}"><strong>Periode dan peringkat</strong>Hitung prioritas, atur dana, dan tetapkan penerima.</a>

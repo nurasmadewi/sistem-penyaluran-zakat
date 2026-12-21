@@ -63,11 +63,9 @@ class AuthController extends Controller
             'email' => ['required', 'string'],
             'password' => ['required', 'string'],
         ]);
-        if (! User::query()->where('email', $data['email'])->exists()) {
-            return back()->withErrors(['email' => 'Email tidak terdaftar pada sistem.'])->withInput();
-        }
         if (! Auth::attempt($data)) {
-            return back()->withErrors(['password' => 'Kata sandi yang Anda masukkan salah.'])->withInput();
+            // satu pesan untuk email maupun sandi salah, agar email terdaftar tidak bisa ditebak
+            return back()->withErrors(['password' => 'Email atau kata sandi salah.'])->withInput();
         }
         $request->session()->regenerate();
 

@@ -85,6 +85,9 @@ class PeriodeController extends Controller
 
     public function anggaran(Request $request, Periode $periode)
     {
+        if ($periode->terkunci()) {
+            return back()->withErrors(['periode' => 'Periode sudah dikunci. Anggaran tidak bisa diubah.']);
+        }
         $data = $request->validate([
             'dana_tersedia' => ['required', 'integer', 'min:0', 'max:100000000000'],
             'besaran_bantuan' => ['required', 'integer', 'min:1', 'max:100000000000'],

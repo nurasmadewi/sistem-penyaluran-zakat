@@ -22,12 +22,13 @@
         </div>
         <nav class="nav" aria-label="Menu utama">
             <a class="btn secondary" href="{{ url('/') }}" @if(request()->is('/')) aria-current="page" @endif>Beranda</a>
-            @if(auth()->user()->hasRole('sekretaris', 'bidang_sosial'))
+            @if(auth()->user()->hasRole('bidang_sosial'))
                 <a class="btn secondary" href="{{ url('/mustahik') }}" @if(request()->is('mustahik*')) aria-current="page" @endif>Mustahik</a>
             @endif
             <a class="btn secondary" href="{{ url('/periode') }}" @if(request()->is('periode*', 'penilaian*')) aria-current="page" @endif>Periode</a>
             @if(auth()->user()->hasRole('sekretaris'))
                 <a class="btn secondary" href="{{ url('/aturan') }}" @if(request()->is('aturan*')) aria-current="page" @endif>Aturan Fuzzy</a>
+                <a class="btn secondary" href="{{ url('/himpunan') }}" @if(request()->is('himpunan*')) aria-current="page" @endif>Himpunan Fuzzy</a>
                 <a class="btn secondary" href="{{ url('/pengguna') }}" @if(request()->is('pengguna*')) aria-current="page" @endif>Pengguna</a>
                 <a class="btn secondary" href="{{ url('/cadangan') }}" @if(request()->is('cadangan*')) aria-current="page" @endif>Cadangan</a>
             @endif

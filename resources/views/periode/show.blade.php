@@ -8,14 +8,14 @@
         @if($periode->terkunci())
             <span class="badge">Periode dikunci {{ $periode->dikunci_at->format('d/m/Y H:i') }}</span>
         @else
-            @if(auth()->user()->hasRole('sekretaris', 'bidang_sosial'))
+            @if(auth()->user()->hasRole('bidang_sosial'))
             <form method="POST" action="{{ url('/periode/'.$periode->id.'/hitung') }}" class="inline">
                 @csrf <button class="btn" type="submit">Hitung prioritas</button>
             </form>
             @endif
             @if($peringkat->isNotEmpty() && auth()->user()->hasRole('sekretaris', 'ketua'))
                 <form method="POST" action="{{ url('/periode/'.$periode->id.'/kunci') }}" class="inline"
-                      data-confirm="Kunci periode ini? Hasil tidak bisa dihitung ulang.">
+                      data-confirm="Kunci periode ini? Penerima dan anggaran tidak bisa diubah lagi.">
                     @csrf <button class="btn secondary" type="submit">Kunci periode</button>
                 </form>
             @endif
@@ -39,7 +39,7 @@
     @endphp
     <div class="panel" style="margin-bottom:1rem">
         <h2 style="margin-top:0">Dana zakat &amp; kuota penerima</h2>
-        @if(auth()->user()->hasRole('sekretaris', 'bendahara'))
+        @if(auth()->user()->hasRole('bendahara') && ! $periode->terkunci())
         <form method="POST" action="{{ url('/periode/'.$periode->id.'/anggaran') }}" class="stack">
             @csrf
             <div class="form-grid">
@@ -99,7 +99,7 @@
                         <td class="aksi">
                             <div class="cell-actions">
                                 <a class="btn secondary" href="{{ url('/penilaian/'.$p->id) }}">Rincian</a>
-                                @if(auth()->user()->hasRole('sekretaris', 'ketua'))
+                                @if(auth()->user()->hasRole('ketua') && ! $periode->terkunci())
                                 <form method="POST" action="{{ url('/penilaian/'.$p->id.'/tetapkan') }}" class="table-form">
                                     @csrf
                                     <button class="btn {{ $p->ditetapkan ? '' : 'secondary' }}" type="submit">{{ $p->ditetapkan ? '✔ Penerima' : 'Tetapkan' }}</button>
@@ -107,7 +107,7 @@
                                 @elseif($p->ditetapkan)
                                     <span class="badge rendah">✔ Penerima</span>
                                 @endif
-                                @if($p->ditetapkan && auth()->user()->hasRole('sekretaris', 'bidang_sosial'))
+                                @if($p->ditetapkan && auth()->user()->hasRole('bidang_sosial') && ! ($periode->terkunci() && $p->tersalurkan()))
                                 <form method="POST" action="{{ url('/penilaian/'.$p->id.'/salurkan') }}" class="table-form">
                                     @csrf
                                     <button class="btn {{ $p->tersalurkan() ? '' : 'secondary' }}" type="submit">{{ $p->tersalurkan() ? '✔ Tersalurkan' : 'Catat salurkan' }}</button>

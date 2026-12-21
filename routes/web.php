@@ -24,15 +24,15 @@ Route::middleware('pengurus')->group(function () {
         'periodeTerakhir' => Periode::latest('id')->first(),
     ]));
 
-    Route::middleware('peran:sekretaris,bidang_sosial')->group(function () {
+    Route::middleware('peran:bidang_sosial')->group(function () {
         Route::resource('mustahik', MustahikController::class)->except('show');
         Route::post('/periode', [PeriodeController::class, 'store']);
         Route::post('/periode/{periode}/hitung', [PeriodeController::class, 'hitung']);
         Route::post('/penilaian/{penilaian}/salurkan', [PenilaianController::class, 'salurkan']);
     });
 
-    Route::post('/periode/{periode}/anggaran', [PeriodeController::class, 'anggaran'])
-        ->middleware('peran:sekretaris,bendahara');
+    Route::post('/periode/{periode}/anggaran', [PeriodeController::class, 'anggaran'])->middleware('peran:bendahara');
+    Route::post('/penilaian/{penilaian}/tetapkan', [PenilaianController::class, 'tetapkan'])->middleware('peran:ketua');
 
     Route::get('/periode', [PeriodeController::class, 'index']);
     Route::get('/periode/{periode}', [PeriodeController::class, 'show']);
@@ -42,7 +42,6 @@ Route::middleware('pengurus')->group(function () {
 
     Route::middleware('peran:sekretaris,ketua')->group(function () {
         Route::post('/periode/{periode}/kunci', [PeriodeController::class, 'kunci']);
-        Route::post('/penilaian/{penilaian}/tetapkan', [PenilaianController::class, 'tetapkan']);
         Route::get('/periode/{periode}/cetak', [EksporController::class, 'cetak']);
         Route::get('/periode/{periode}/laporan', [PeriodeController::class, 'laporan']);
         Route::get('/periode/{periode}/ekspor.csv', [EksporController::class, 'csv']);
