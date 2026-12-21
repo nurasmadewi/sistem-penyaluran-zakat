@@ -8,12 +8,11 @@
 <body class="cetak">
 <main class="container">
     <p class="actions no-print">
+        <a class="btn secondary" href="{{ url('/periode/'.$periode->id) }}">&larr; Kembali</a>
         <button class="btn" type="button" id="tombol-cetak">Cetak</button>
-        <a class="btn secondary" href="{{ url('/periode/'.$periode->id) }}">Kembali</a>
     </p>
     <h1>Peringkat Prioritas Penyaluran Zakat</h1>
-    <p>Jenis zakat: {{ $periode->jenisLabel() }}.</p>
-    <p>Masjid Al Muhajirin Cibubur · Periode: <strong>{{ $periode->nama }}</strong> · Dicetak {{ now()->format('d/m/Y') }}</p>
+    <p>Masjid Al Muhajirin Cibubur. Periode <strong>{{ $periode->nama }}</strong>, {{ $periode->jenisLabel() }}. Dicetak {{ now()->format('d/m/Y') }}.</p>
     <p class="muted">Peringkat ini hanya saran; keputusan akhir ada pada pengurus.</p>
     @if($peringkat->isEmpty())
         <p>Belum ada penilaian pada periode ini.</p>
@@ -21,7 +20,7 @@
         <div class="table-wrap"><table>
             <thead><tr>
                 <th class="num">No</th><th>Nama</th><th>Alamat</th><th class="num">Penghasilan (Rp)</th>
-                <th class="num">Tanggungan</th><th class="num">Tempat tinggal</th><th class="num">Kesehatan</th><th class="num">Skor</th><th>Kategori</th><th>Penerima</th><th>Penyaluran</th>
+                <th class="num">Tanggungan</th><th class="num">Rumah (1-5)</th><th class="num">Kesehatan (1-5)</th><th class="num">Skor</th><th>Kategori</th><th>Penerima</th><th>Penyaluran</th>
             </tr></thead>
             <tbody>
             @foreach($peringkat as $i => $p)

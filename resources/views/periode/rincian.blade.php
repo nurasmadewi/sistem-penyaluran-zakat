@@ -8,17 +8,9 @@
     $poly = collect($titik)->map(fn ($t) => round(20 + $t[0] * 5.6, 1).','.round(190 - $t[1] * 160, 1))->implode(' ');
 @endphp
 @section('content')
+    <p class="kembali"><a class="btn secondary" href="{{ url('/periode/'.$p->periode_id) }}">&larr; Kembali</a></p>
     <h1>Rincian perhitungan: {{ $p->nama }}</h1>
-    <p class="muted">Periode {{ $p->periode->nama }}. Halaman ini menunjukkan langkah perhitungan Fuzzy Mamdani dari awal sampai skor akhir.</p>
-    <div class="actions"><a class="btn secondary" href="{{ url('/periode/'.$p->periode_id) }}">Kembali ke peringkat</a></div>
-
-    @include('periode._panduan', ['judul' => 'Cara membaca perhitungan', 'butir' => [
-        ['Masukan', 'Data mustahik yang dinilai.'],
-        ['Fuzzifikasi', 'Tiap data diubah menjadi derajat 0 sampai 1 pada tiap himpunan.'],
-        ['Aturan aktif', 'Aturan yang cocok, diambil nilai terkecilnya (Min).'],
-        ['Komposisi', 'Nilai terbesar tiap prioritas digabung (Max).'],
-        ['Skor akhir', 'Titik tengah daerah gabungan (centroid), 0 sampai 100.'],
-    ]])
+    <p class="muted">{{ $p->periode->nama }}. Skor akhir {{ $fmt($p->z) }}, prioritas {{ $p->kategori }}.</p>
 
     <h2>1. Masukan</h2>
     <div class="table-wrap" tabindex="0"><table>

@@ -13,12 +13,11 @@
 @endphp
 <main class="container">
     <p class="actions no-print">
+        <a class="btn secondary" href="{{ url('/periode/'.$periode->id) }}">&larr; Kembali</a>
         <button class="btn" type="button" id="tombol-cetak">Cetak</button>
-        <a class="btn secondary" href="{{ url('/periode/'.$periode->id) }}">Kembali</a>
     </p>
     <h1>Laporan Penyaluran Zakat</h1>
-    <p>Masjid Al Muhajirin Cibubur. Periode <strong>{{ $periode->nama }}</strong>. Dicetak {{ now()->format('d/m/Y') }}.</p>
-    <p>Jenis zakat: {{ $periode->jenisLabel() }}.</p>
+    <p>Masjid Al Muhajirin Cibubur. Periode <strong>{{ $periode->nama }}</strong>, {{ $periode->jenisLabel() }}. Dicetak {{ now()->format('d/m/Y') }}.</p>
     <div class="table-wrap"><table>
         <thead><tr><th class="num">No</th><th>Nama</th><th>Tujuan</th><th class="num">Besaran</th><th>Tanggal salur</th><th>Tanda tangan</th></tr></thead>
         <tbody>
