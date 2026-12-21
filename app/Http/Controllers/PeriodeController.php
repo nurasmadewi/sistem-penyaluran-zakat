@@ -7,6 +7,8 @@ use App\Models\Periode;
 use App\Services\KesesuaianService;
 use App\Services\PenilaianService;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Validation\Rule;
 use LogicException;
 
@@ -33,11 +35,24 @@ class PeriodeController extends Controller
         return redirect('/periode/'.$periode->id)->with('status', 'Periode dibuat. Klik "Hitung prioritas" untuk menilai mustahik.');
     }
 
-    public function show(Periode $periode, PenilaianService $layanan)
+    public function show(Request $request, Periode $periode, PenilaianService $layanan)
     {
+        $peringkat = $layanan->peringkat($periode);
+        // kunci koleksi dipertahankan supaya nomor urut tetap nomor peringkat
+        $lihat = (string) $request->query('lihat', '');
+        $tampil = match ($lihat) {
+            'penerima' => $peringkat->where('ditetapkan', true),
+            'belum' => $peringkat->where('ditetapkan', false),
+            default => $peringkat,
+        };
+        $hal = Paginator::resolveCurrentPage();
+
         return view('periode.show', [
             'periode' => $periode,
-            'peringkat' => $layanan->peringkat($periode),
+            'peringkat' => $peringkat,
+            'lihat' => $lihat,
+            'daftar' => new LengthAwarePaginator($tampil->forPage($hal, 10), $tampil->count(), 10, $hal,
+                ['path' => $request->url(), 'query' => $request->query()]),
             'adaMustahik' => Mustahik::query()->exists(),
         ]);
     }

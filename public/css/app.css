@@ -496,6 +496,9 @@ td.skor.hijau>i>i{background:#2b9a73}
 
 .terima:has(option[value=""]:checked) .nomor{display:none}
 
+.alur.empat{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:620px){.alur.empat{grid-template-columns:1fr}}
+
 /* cetak */
 .cetak .container{max-width:1100px}
 .tanda-tangan{display:flex;justify-content:space-between;gap:2rem;margin-top:3rem;text-align:center}

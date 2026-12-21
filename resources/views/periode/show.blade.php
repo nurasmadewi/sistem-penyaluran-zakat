@@ -1,34 +1,31 @@
 @extends('layouts.app')
 @section('title', $periode->nama)
 @section('content')
-    <h1>Peringkat prioritas: {{ $periode->nama }}</h1>
-    <p><span class="badge rendah">{{ $periode->jenisLabel() }}</span></p>
-    <p class="muted">Peringkat ini hanya saran; keputusan akhir ada pada pengurus.</p>
+    <h1>{{ $periode->nama }}</h1>
+    <p><span class="badge rendah">{{ $periode->jenisLabel() }}</span>@if($periode->terkunci()) <span class="badge">Dikunci {{ $periode->dikunci_at->format('d/m/Y') }}</span>@endif</p>
     @php
         $penerimaSaja = $peringkat->where('ditetapkan', true);
-        $selesai = [
-            $periode->dana_tersedia !== null,
-            $peringkat->isNotEmpty(),
-            $penerimaSaja->isNotEmpty(),
-            $penerimaSaja->isNotEmpty() && $penerimaSaja->every(fn ($x) => $x->tersalurkan()),
+        $langkah = [
+            ['Isi zakat', 'Bendahara', $periode->dana_tersedia !== null],
+            ['Hitung prioritas', 'Sekretaris', $peringkat->isNotEmpty()],
+            ['Tetapkan penerima', 'Sekretaris', $penerimaSaja->isNotEmpty()],
+            ['Salurkan', 'Sekretaris', $penerimaSaja->isNotEmpty() && $penerimaSaja->every(fn ($x) => $x->tersalurkan())],
         ];
-        $berikut = array_search(false, $selesai, true);
-        $butir = [];
-        foreach ([
-            ['Isi zakat', 'Bendahara mengisi zakat tersedia dan besaran per orang.', 'bendahara'],
-            ['Hitung prioritas', 'Sekretaris menekan "Hitung prioritas". Penerima yang sudah ditetapkan tidak berubah.', 'sekretaris'],
-            ['Tetapkan penerima', 'Sekretaris menekan "Tetapkan otomatis", memeriksa hasilnya, lalu mengunci periode.', 'sekretaris'],
-            ['Catat penyaluran', 'Tekan "Catat salurkan" setelah zakat diterima.', 'sekretaris'],
-        ] as $i => [$j, $k, $peran]) {
-            $butir[] = [$j, $k, $selesai[$i] ? 'selesai' : ($i === $berikut && ! $periode->terkunci() && auth()->user()->hasRole($peran) ? 'kini' : '')];
-        }
+        $berikut = collect($langkah)->search(fn ($l) => ! $l[2]);
     @endphp
-    @include('periode._panduan', ['judul' => 'Langkah di periode ini', 'butir' => $butir])
+    <section class="card">
+        <ol class="alur empat">
+            @foreach($langkah as $i => [$judul, $oleh, $selesai])
+                <li class="{{ $selesai ? 'selesai' : ($i === $berikut ? 'kini' : '') }}">
+                    <span class="titik" aria-hidden="true">{{ $selesai ? '✓' : $i + 1 }}</span>
+                    <strong>{{ $judul }}</strong><small>{{ $oleh }}</small>
+                </li>
+            @endforeach
+        </ol>
+    </section>
     <div class="toolbar">
         <div class="toolbar-main">
-        @if($periode->terkunci())
-            <span class="badge">Periode dikunci {{ $periode->dikunci_at->format('d/m/Y H:i') }}</span>
-        @else
+        @if(! $periode->terkunci())
             @if(auth()->user()->hasRole('sekretaris'))
             <form method="POST" action="{{ url('/periode/'.$periode->id.'/hitung') }}" class="inline">
                 @csrf <button class="btn" type="submit">Hitung prioritas</button>
@@ -64,8 +61,7 @@
         $jumlahTersalurkan = $peringkat->filter(fn ($x) => $x->tersalurkan())->count();
     @endphp
     <div class="panel" style="margin-bottom:1rem">
-        <h2 style="margin-top:0">Zakat tersedia &amp; kuota penerima</h2>
-        <p class="hint">Kuota = zakat tersedia dibagi besaran per orang. {{ $periode->beras() ? 'Zakat fitrah dihitung dalam kilogram beras, contoh: 150 kg dibagi 5 kg = 30 orang.' : 'Contoh: Rp15.000.000 dibagi Rp500.000 = 30 orang.' }}</p>
+        <h2 style="margin-top:0">Zakat dan kuota</h2>
         @if(auth()->user()->hasRole('bendahara') && ! $periode->terkunci())
         <form method="POST" action="{{ url('/periode/'.$periode->id.'/anggaran') }}" class="stack">
             @csrf
@@ -109,28 +105,34 @@
             {{ $adaMustahik ? 'Belum dihitung. Klik "Hitung prioritas".' : 'Belum ada mustahik untuk dinilai. Mustahik mendaftar lewat formulir pendaftaran.' }}
         </div>
     @else
-        <h2>Cara membaca tabel</h2>
-        <ul class="legenda">
-            <li><b>Penghasilan</b> rupiah per bulan</li>
-            <li><b>Rumah dan Kesehatan</b> skala 1 sampai 5, makin kecil makin buruk</li>
-            <li><b>Skor</b> makin tinggi makin didahulukan</li>
-            <li><b>Masuk kuota</b> urutan yang masih tercukupi dana</li>
-        </ul>
+        <h2>Urutan penerima</h2>
+        <p class="hint">Skor tertinggi didahulukan. Rumah dan kesehatan memakai skala 1 sampai 5.</p>
+        <p class="hint">Peringkat ini hanya saran; keputusan akhir ada pada pengurus.</p>
+        <form method="GET" action="{{ url('/periode/'.$periode->id) }}" class="filter">
+            <div>
+                <label for="lihat">Tampilkan</label>
+                <select id="lihat" name="lihat">
+                    @foreach(['' => 'Semua', 'penerima' => 'Sudah ditetapkan', 'belum' => 'Belum ditetapkan'] as $v => $l)
+                        <option value="{{ $v }}" @selected($lihat === $v)>{{ $l }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <button class="btn secondary" type="submit">Terapkan</button>
+        </form>
         <div class="table-wrap" tabindex="0">
-            <table>
+            <table class="mustahik">
                 <thead><tr>
                     <th class="num">No</th><th>Nama</th>
                     <th class="num">Penghasilan</th><th class="num">Tanggungan</th><th class="num">Rumah</th><th class="num">Kesehatan</th>
-                    <th class="num">Skor</th><th>Kategori</th><th>Tindakan</th>
+                    <th class="num">Skor</th><th>Prioritas</th><th>Tindakan</th>
                 </tr></thead>
                 <tbody>
-                @foreach($peringkat as $i => $p)
+                @foreach($daftar as $i => $p)
                     <tr>
                         <td class="num">{{ $i + 1 }}</td>
                         <td class="nama">
                             <strong>{{ $p->nama }}</strong>
-                            @if($p->alamat)<small>{{ $p->alamat }}</small>@endif
-                            @if($kuota !== null && $i < $kuota)<span class="badge sedang">Masuk kuota</span>@endif
+                                                        @if($kuota !== null && $i < $kuota)<span class="badge sedang">Masuk kuota</span>@endif
                         </td>
                         <td class="num">{{ number_format($p->penghasilan, 0, ',', '.') }}</td>
                         <td class="num">{{ $p->tanggungan }}</td>
@@ -164,5 +166,10 @@
                 </tbody>
             </table>
         </div>
+        @if($daftar->total())
+            @include('_halaman')
+        @else
+            <p class="muted">Tidak ada data pada pilihan ini.</p>
+        @endif
     @endif
 @endsection

@@ -33,6 +33,19 @@ class PenilaianTest extends TestCase
             ['nama' => 'Contoh', 'penghasilan' => 1000000, 'tanggungan' => 4, 'skor_tempat_tinggal' => 40, 'skor_kesehatan' => 30], $o));
     }
 
+    public function test_peringkat_dibagi_halaman_dan_nomor_tetap(): void
+    {
+        foreach (range(1, 12) as $i) {
+            $this->contoh(['nama' => "Orang $i"]);
+        }
+        $periode = Periode::create(['nama' => 'P']);
+        app(\App\Services\PenilaianService::class)->hitung($periode);
+        $periode->penilaians()->first()->update(['ditetapkan' => true]);
+
+        $this->masuk()->get("/periode/{$periode->id}?page=2")->assertOk()->assertSee('11-12 dari 12 data');
+        $this->get("/periode/{$periode->id}?lihat=penerima")->assertSee('1-1 dari 1 data');
+    }
+
     public function test_hitung_membuat_penilaian_sesuai_mesin_dan_contoh_proposal(): void
     {
         $this->contoh();
