@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -81,23 +82,32 @@ class AuthController extends Controller
         return redirect('/login');
     }
 
-    public function gantiForm()
+    public function profilForm(Request $request)
     {
-        return view('auth.ganti');
+        return view('auth.profil', ['user' => $request->user()]);
     }
 
-    public function ganti(Request $request)
+    public function profil(Request $request)
     {
-        $data = $request->validate([
-            'password_lama' => ['required', 'string'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
         $user = $request->user();
-        if (! Hash::check($data['password_lama'], $user->password)) {
-            return back()->withErrors(['password_lama' => 'Kata sandi lama salah.']);
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:150', Rule::unique('users')->ignore($user->id)],
+            'password_lama' => ['nullable', 'string'],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+        ], [], ['name' => 'Nama', 'password' => 'Kata sandi baru']);
+        // email dan kata sandi adalah kunci masuk: harus dibuktikan dengan kata sandi lama
+        $perluBukti = ($data['password'] ?? null) || $data['email'] !== $user->email;
+        if ($perluBukti && ! Hash::check($data['password_lama'] ?? '', $user->password)) {
+            return back()->withErrors(['password_lama' => 'Kata sandi lama salah.'])->onlyInput('name', 'email');
         }
-        $user->update(['password' => $data['password']]);
+        // peran sengaja tidak diambil dari formulir
+        $user->update(array_filter([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => $data['password'] ?? null,
+        ]));
 
-        return redirect('/kata-sandi')->with('status', 'Kata sandi berhasil diganti.');
+        return redirect('/profil')->with('status', 'Profil disimpan.');
     }
 }

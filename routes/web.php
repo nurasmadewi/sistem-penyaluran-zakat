@@ -68,6 +68,6 @@ Route::middleware('pengurus')->group(function () {
     });
 
     Route::post('/logout', [AuthController::class, 'logout']);
-    Route::get('/kata-sandi', [AuthController::class, 'gantiForm']);
-    Route::post('/kata-sandi', [AuthController::class, 'ganti']);
+    Route::get('/profil', [AuthController::class, 'profilForm']);
+    Route::post('/profil', [AuthController::class, 'profil']);
 });

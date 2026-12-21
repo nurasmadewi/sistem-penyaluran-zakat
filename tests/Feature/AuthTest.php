@@ -86,17 +86,17 @@ class AuthTest extends TestCase
     public function test_ganti_kata_sandi_butuh_sandi_lama(): void
     {
         $user = $this->buatPengurus();
-        $this->actingAs($user)->post('/kata-sandi', [
+        $this->actingAs($user)->post('/profil', ['name' => $user->name, 'email' => $user->email,
             'password_lama' => 'keliru',
             'password' => 'sandibaru99',
             'password_confirmation' => 'sandibaru99',
         ])->assertSessionHasErrors('password_lama');
 
-        $this->actingAs($user)->post('/kata-sandi', [
+        $this->actingAs($user)->post('/profil', ['name' => $user->name, 'email' => $user->email,
             'password_lama' => 'rahasia123',
             'password' => 'sandibaru99',
             'password_confirmation' => 'sandibaru99',
-        ])->assertRedirect('/kata-sandi');
+        ])->assertRedirect('/profil');
         $this->assertTrue(Hash::check('sandibaru99', $user->fresh()->password));
     }
 
@@ -112,5 +112,18 @@ class AuthTest extends TestCase
         $this->buatPengurus();
         $this->artisan('zakat:reset-password', ['--password' => 'pendek'])->assertFailed();
         $this->assertTrue(Hash::check('rahasia123', User::first()->password));
+    }
+
+    public function test_profil_mengubah_nama_dan_email_tetapi_bukan_peran(): void
+    {
+        $user = \App\Models\User::factory()->create(['role' => 'bendahara', 'password' => 'rahasia123']);
+        $kirim = ['name' => 'Nama Baru', 'email' => 'baru@contoh.test', 'role' => 'sekretaris'];
+
+        $this->actingAs($user)->post('/profil', $kirim)->assertSessionHasErrors('password_lama');
+        $this->post('/profil', $kirim + ['password_lama' => 'rahasia123'])->assertRedirect('/profil');
+
+        $user->refresh();
+        $this->assertSame(['Nama Baru', 'baru@contoh.test', 'bendahara'], [$user->name, $user->email, $user->role]);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('rahasia123', $user->password));
     }
 }
