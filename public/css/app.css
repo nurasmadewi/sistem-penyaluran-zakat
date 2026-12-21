@@ -486,8 +486,8 @@ td.skor.hijau>i>i{background:#2b9a73}
 .auth-page table.mustahik td small{display:block;color:var(--muted)}
 .auth-page table.mustahik tr>:nth-child(-n+2){position:sticky;z-index:1;background:#fff}
 .auth-page table.mustahik thead tr>:nth-child(-n+2){z-index:2;background:#fafafa}
-.auth-page table.mustahik tr>:nth-child(1){left:0;box-sizing:border-box;width:4.5rem;min-width:4.5rem;max-width:4.5rem}
-.auth-page table.mustahik tr>:nth-child(2){left:4.5rem;box-shadow:inset -1px 0 0 var(--line),6px 0 8px -6px #0003}
+.auth-page table.mustahik tr>:nth-child(1){left:0;box-sizing:border-box;width:3.5rem;min-width:3.5rem;max-width:3.5rem}
+.auth-page table.mustahik tr>:nth-child(2){left:3.5rem;box-shadow:inset -1px 0 0 var(--line),6px 0 8px -6px #0003}
 
 .pilih.tiga{grid-template-columns:repeat(3,minmax(0,1fr))}
 .data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.5rem;margin:0}
@@ -542,6 +542,13 @@ td.skor.hijau>i>i{background:#2b9a73}
 .daftar-laporan .card{display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;margin:0}
 .daftar-laporan h2{margin:0}
 .daftar-laporan p{margin:0 0 .5rem;color:var(--muted);flex:1}
+
+/* tabel dengan kolom centang: centang, nomor, dan nama tetap terlihat saat digeser */
+.auth-page table.mustahik.pilih tr>:nth-child(1){width:3rem;min-width:3rem;max-width:3rem;text-align:center}
+.auth-page table.mustahik.pilih tr>:nth-child(2){left:3rem;width:3.5rem;min-width:3.5rem;max-width:3.5rem;box-shadow:none}
+.auth-page table.mustahik.pilih tr>:nth-child(3){position:sticky;left:6.5rem;z-index:1;background:#fff;box-shadow:inset -1px 0 0 var(--line),6px 0 8px -6px #0003}
+.auth-page table.mustahik.pilih thead tr>:nth-child(3){z-index:2;background:#fafafa}
+.pilihan table.pilih .cek input{margin:0}
 
 /* cetak */
 .cetak .container{max-width:1100px}

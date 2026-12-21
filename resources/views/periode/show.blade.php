@@ -125,19 +125,19 @@
         <form id="massal" method="POST" action="{{ $url }}/tetapkan">@csrf</form>
         @endif
         <div class="table-wrap" tabindex="0">
-            <table class="mustahik">
+            <table class="mustahik {{ $bisaPilih ? 'pilih' : '' }}">
                 <thead><tr>
-                    <th class="num">@if($bisaPilih)<input type="checkbox" data-semua aria-label="Centang semua di halaman ini"> @endif No</th><th>Nama</th>
+                    @if($bisaPilih)<th class="cek"><input type="checkbox" data-semua aria-label="Centang semua di halaman ini"></th>@endif<th class="num">No</th><th>Nama</th>
                     <th class="num">Penghasilan</th><th class="num">Tanggungan</th><th class="num">Rumah</th><th class="num">Kesehatan</th>
                     <th class="num">Skor</th><th>Prioritas</th><th>Penetapan</th><th class="num">Diterima</th><th>Tindakan</th>
                 </tr></thead>
                 <tbody>
                 @foreach($daftar as $i => $p)
                     <tr>
-                        <td class="num">
-                            @if($bisaPilih && ! $p->ditetapkan)<input type="checkbox" name="ids[]" value="{{ $p->id }}" form="massal" aria-label="Pilih {{ $p->nama }}">@endif
-                            {{ $i + 1 }}
-                        </td>
+                        @if($bisaPilih)
+                        <td class="cek">@if(! $p->ditetapkan)<input type="checkbox" name="ids[]" value="{{ $p->id }}" form="massal" aria-label="Pilih {{ $p->nama }}">@endif</td>
+                        @endif
+                        <td class="num">{{ $i + 1 }}</td>
                         <td class="nama">
                             <strong>{{ $p->nama }}</strong>
                                                         @if($kuota !== null && $i < $kuota)<span class="badge sedang">Masuk kuota</span>@endif
