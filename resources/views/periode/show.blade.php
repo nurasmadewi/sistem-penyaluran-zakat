@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', $periode->nama)
 @section('content')
+    <p class="kembali"><a class="btn secondary" href="{{ url('/periode') }}">&larr; Kembali</a></p>
     <h1>{{ $periode->nama }}</h1>
     <p><span class="badge rendah">{{ $periode->jenisLabel() }}</span>@if($periode->terkunci()) <span class="badge">Dikunci {{ $periode->dikunci_at->format('d/m/Y') }}</span>@endif</p>
     @php
