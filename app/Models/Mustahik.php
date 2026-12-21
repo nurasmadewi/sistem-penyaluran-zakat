@@ -6,8 +6,9 @@ use Database\Factories\MustahikFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
-#[Fillable(['nama', 'alamat', 'golongan', 'penghasilan', 'tanggungan', 'skor_tempat_tinggal', 'skor_kesehatan', 'penilaian_pengurus', 'catatan', 'terdata', 'ada_ktp', 'ada_kk', 'ada_sktm'])]
+#[Fillable(['nama', 'alamat', 'golongan', 'penghasilan', 'tanggungan', 'skor_tempat_tinggal', 'skor_kesehatan', 'penilaian_pengurus', 'catatan', 'terdata', 'ada_ktp', 'ada_kk', 'ada_sktm', 'hp', 'nama_bank', 'no_rekening', 'atas_nama'])]
 class Mustahik extends Model
 {
     /** @use HasFactory<MustahikFactory> */
@@ -15,8 +16,20 @@ class Mustahik extends Model
 
     protected $table = 'mustahiks';
 
-    /** Syarat dasar sebelum dinilai (proposal 3.4.2). */
-    public const SYARAT = ['terdata' => 'Terdata resmi', 'ada_ktp' => 'KTP', 'ada_kk' => 'Kartu Keluarga', 'ada_sktm' => 'SKTM'];
+    /** Syarat dasar sebelum dinilai. SKTM hanya pelengkap. */
+    public const SYARAT = ['terdata' => 'Diverifikasi pengurus', 'ada_ktp' => 'KTP', 'ada_kk' => 'Kartu Keluarga'];
+
+    protected static function booted(): void
+    {
+        // kode untuk cek status; acak agar tidak bisa ditebak
+        static::creating(fn (self $m) => $m->kode ??= Str::upper(Str::random(8)));
+    }
+
+    /** Tujuan penyaluran uang. */
+    public function rekening(): string
+    {
+        return $this->no_rekening ? trim($this->nama_bank.' '.$this->no_rekening).' a.n. '.($this->atas_nama ?: $this->nama) : 'Tunai';
+    }
 
     /** @return list<string> syarat yang belum dipenuhi */
     public function kurang(): array

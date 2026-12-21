@@ -2,7 +2,8 @@
 @section('title', $mustahik->exists ? 'Ubah Mustahik' : 'Tambah Mustahik')
 @section('content')
     <h1>{{ $mustahik->exists ? 'Ubah data '.$mustahik->nama : 'Tambah mustahik' }}</h1>
-    <p class="muted">Isi bagian 1 sampai 3. Bagian 4 boleh dikosongkan.</p>
+    @php $belum = $mustahik->exists && ! $mustahik->terdata && ! $mustahik->skor_tempat_tinggal && ! $mustahik->skor_kesehatan; @endphp
+    <p class="muted">Isi bagian 1 sampai 3. Bagian 4 boleh dikosongkan.@if($mustahik->exists) Kode cek status: <strong>{{ $mustahik->kode }}</strong>@endif</p>
     <form method="POST" action="{{ $mustahik->exists ? url('/mustahik/'.$mustahik->id) : url('/mustahik') }}" class="stack isian">
         @csrf
         @if($mustahik->exists) @method('PUT') @endif
@@ -30,9 +31,9 @@
         </section>
 
         <section class="bagian" aria-labelledby="b2">
-            <header><span aria-hidden="true">2</span><div><h2 id="b2">Syarat dasar</h2><p>Centang yang sudah ada. Baru ikut dihitung bila keempatnya lengkap.</p></div></header>
+            <header><span aria-hidden="true">2</span><div><h2 id="b2">Syarat dasar</h2><p>Baru ikut dihitung bila tiga yang pertama dicentang. SKTM boleh menyusul.</p></div></header>
             <div class="pilih empat">
-                @foreach(\App\Models\Mustahik::SYARAT as $kolom => $nama)
+                @foreach(\App\Models\Mustahik::SYARAT + ['ada_sktm' => 'SKTM (bila ada)'] as $kolom => $nama)
                     <label><input type="checkbox" name="{{ $kolom }}" value="1" @checked(old('_token') ? old($kolom) : $mustahik->$kolom)><span><b>{{ $nama }}</b></span></label>
                 @endforeach
             </div>
@@ -62,7 +63,7 @@
                 <div class="field">
                     <label for="skor_tempat_tinggal">Skor tempat tinggal</label>
                     <div class="affix">
-                        <input type="number" id="skor_tempat_tinggal" name="skor_tempat_tinggal" min="0" max="100" value="{{ old('skor_tempat_tinggal', $mustahik->skor_tempat_tinggal) }}" required placeholder="0 - 100" data-arti="arti-rumah" data-batas='[[37,"Buruk","merah"],[62,"Cukup","kuning"],[100,"Baik","hijau"]]'>
+                        <input type="number" id="skor_tempat_tinggal" name="skor_tempat_tinggal" min="0" max="100" value="{{ old('skor_tempat_tinggal', $belum ? '' : $mustahik->skor_tempat_tinggal) }}" required placeholder="0 - 100" data-arti="arti-rumah" data-batas='[[37,"Buruk","merah"],[62,"Cukup","kuning"],[100,"Baik","hijau"]]'>
                         <span>dari 100</span>
                     </div>
                     <p class="arti" id="arti-rumah" aria-live="polite"></p>
@@ -93,7 +94,7 @@
                 <div class="field">
                     <label for="skor_kesehatan">Skor kondisi kesehatan</label>
                     <div class="affix">
-                        <input type="number" id="skor_kesehatan" name="skor_kesehatan" min="0" max="100" value="{{ old('skor_kesehatan', $mustahik->skor_kesehatan) }}" required placeholder="0 - 100" data-arti="arti-sehat" data-batas='[[25,"Sakit berat","merah"],[50,"Sakit menahun","kuning"],[75,"Sakit ringan","kuning"],[100,"Sehat","hijau"]]'>
+                        <input type="number" id="skor_kesehatan" name="skor_kesehatan" min="0" max="100" value="{{ old('skor_kesehatan', $belum ? '' : $mustahik->skor_kesehatan) }}" required placeholder="0 - 100" data-arti="arti-sehat" data-batas='[[25,"Sakit berat","merah"],[50,"Sakit menahun","kuning"],[75,"Sakit ringan","kuning"],[100,"Sehat","hijau"]]'>
                         <span>dari 100</span>
                     </div>
                     <p class="arti" id="arti-sehat" aria-live="polite"></p>
@@ -109,7 +110,12 @@
         </section>
 
         <section class="bagian" aria-labelledby="b4">
-            <header><span aria-hidden="true">4</span><div><h2 id="b4">Tambahan</h2><p>Boleh dikosongkan.</p></div></header>
+            <header><span aria-hidden="true">4</span><div><h2 id="b4">Kontak dan rekening</h2><p>Boleh dikosongkan. Tanpa rekening, zakat uang diterima tunai.</p></div></header>
+            <div class="field">
+                <label for="hp">Nomor HP</label>
+                <input type="text" inputmode="tel" id="hp" name="hp" value="{{ old('hp', $mustahik->hp) }}" maxlength="20">
+            </div>
+            @include('mustahik._rekening')
             <div class="form-grid">
                 <div class="field">
                     <label for="penilaian_pengurus">Menurut pengurus, tingkat prioritasnya</label>

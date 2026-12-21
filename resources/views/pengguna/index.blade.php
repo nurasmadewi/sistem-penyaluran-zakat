@@ -2,7 +2,7 @@
 @section('title', 'Kelola Pengguna')
 @section('content')
     <h1>Kelola pengguna</h1>
-    <p class="muted">Sekretaris dapat menambahkan akun pengurus sesuai perannya (Bidang Sosial, Ketua, Bendahara, atau Sekretaris).</p>
+    <p class="muted">Sekretaris dapat menambahkan akun pengurus sesuai perannya (Sekretaris atau Bendahara).</p>
 
     <div class="panel">
         <h2 style="margin-top:0">Tambah pengguna baru</h2>

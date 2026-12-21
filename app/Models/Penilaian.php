@@ -24,6 +24,7 @@ class Penilaian extends Model
             'skor_kesehatan' => 'integer',
             'ditetapkan' => 'boolean',
             'tersalurkan_at' => 'datetime',
+            'jumlah_disalurkan' => 'float',
         ];
     }
 
@@ -38,6 +39,19 @@ class Penilaian extends Model
     public function tersalurkan(): bool
     {
         return $this->tersalurkan_at !== null;
+    }
+
+    public function mustahik(): BelongsTo
+    {
+        return $this->belongsTo(Mustahik::class);
+    }
+
+    /** Ke mana zakat dikirim: alamat untuk beras, rekening atau tunai untuk uang. */
+    public function tujuan(Periode $periode): string
+    {
+        return $periode->beras()
+            ? 'Antar ke '.($this->mustahik?->alamat ?: $this->alamat ?: 'alamat belum diisi')
+            : ($this->mustahik?->rekening() ?? '-');
     }
 
     public function periode(): BelongsTo

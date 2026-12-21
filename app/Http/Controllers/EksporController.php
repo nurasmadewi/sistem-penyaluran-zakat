@@ -21,9 +21,9 @@ class EksporController extends Controller
         $nama = 'peringkat-'.Str::slug($periode->nama).'.csv';
         $peringkat = $layanan->peringkat($periode);
 
-        return response()->streamDownload(function () use ($peringkat) {
+        return response()->streamDownload(function () use ($peringkat, $periode) {
             echo "\xEF\xBB\xBF"; // BOM agar Excel membaca UTF-8
-            $baris = [['Peringkat', 'Nama', 'Alamat', 'Golongan', 'Penghasilan', 'Tanggungan', 'Skor Tempat Tinggal', 'Skor Kesehatan', 'Skor Prioritas', 'Kategori', 'Ditetapkan', 'Tersalurkan']];
+            $baris = [['Peringkat', 'Nama', 'Alamat', 'Golongan', 'Penghasilan', 'Tanggungan', 'Skor Tempat Tinggal', 'Skor Kesehatan', 'Skor Prioritas', 'Kategori', 'Ditetapkan', 'Tersalurkan', 'Tujuan penyaluran']];
             foreach ($peringkat as $i => $p) {
                 $baris[] = [
                     $i + 1,
@@ -38,6 +38,7 @@ class EksporController extends Controller
                     ucfirst($p->kategori),
                     $p->ditetapkan ? 'Ya' : 'Tidak',
                     $p->tersalurkan() ? 'Sudah' : 'Belum',
+                    $this->aman($p->ditetapkan ? $p->tujuan($periode) : ''),
                 ];
             }
             echo implode("\r\n", array_map([$this, 'baris'], $baris))."\r\n";

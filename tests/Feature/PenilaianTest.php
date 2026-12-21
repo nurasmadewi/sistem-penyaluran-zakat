@@ -15,7 +15,7 @@ class PenilaianTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function masuk(string $role = 'bidang_sosial'): static
+    private function masuk(string $role = 'sekretaris'): static
     {
         $user = User::factory()->create(['role' => $role]);
 
@@ -121,7 +121,7 @@ class PenilaianTest extends TestCase
         $p = $periode->penilaians()->first();
         $this->assertSame('tinggi', $p->penilaian_pengurus);
 
-        $this->masuk('ketua')->post("/penilaian/{$p->id}/tetapkan")->assertRedirect();
+        $this->masuk('sekretaris')->post("/penilaian/{$p->id}/tetapkan")->assertRedirect();
         $this->assertTrue($p->fresh()->ditetapkan);
 
         $this->layanan()->hitung($periode);
@@ -138,7 +138,7 @@ class PenilaianTest extends TestCase
         $periode = Periode::create(['nama' => 'P']);
         $this->layanan()->hitung($periode);
 
-        $this->masuk('ketua')->post("/periode/{$periode->id}/kunci")->assertRedirect("/periode/{$periode->id}");
+        $this->masuk('sekretaris')->post("/periode/{$periode->id}/kunci")->assertRedirect("/periode/{$periode->id}");
         $this->assertNotNull($periode->fresh()->dikunci_at);
 
         $this->masuk()->post("/periode/{$periode->id}/hitung")->assertSessionHasErrors();

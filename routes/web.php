@@ -9,6 +9,7 @@ use App\Http\Controllers\MustahikController;
 use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\PenilaianController;
 use App\Http\Controllers\PeriodeController;
+use App\Http\Controllers\PublikController;
 use App\Models\Mustahik;
 use App\Models\Periode;
 use Illuminate\Support\Facades\Route;
@@ -18,21 +19,28 @@ Route::post('/setup', [AuthController::class, 'setup']);
 Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
+// tanpa akun: calon mustahik
+Route::view('/daftar', 'publik.daftar');
+Route::post('/daftar', [PublikController::class, 'daftar'])->middleware('throttle:5,1');
+Route::match(['get', 'post'], '/cek', [PublikController::class, 'cek'])->middleware('throttle:15,1');
+
 Route::middleware('pengurus')->group(function () {
     Route::get('/', fn () => view('beranda', [
         'jumlahMustahik' => Mustahik::count(),
         'periodeTerakhir' => Periode::latest('id')->first(),
     ]));
 
-    Route::middleware('peran:bidang_sosial')->group(function () {
+    Route::middleware('peran:sekretaris')->group(function () {
         Route::resource('mustahik', MustahikController::class)->except('show');
         Route::post('/periode', [PeriodeController::class, 'store']);
         Route::post('/periode/{periode}/hitung', [PeriodeController::class, 'hitung']);
-        Route::post('/penilaian/{penilaian}/salurkan', [PenilaianController::class, 'salurkan']);
+        Route::post('/periode/{periode}/tetapkan-otomatis', [PeriodeController::class, 'tetapkanOtomatis']);
+        Route::post('/periode/{periode}/kunci', [PeriodeController::class, 'kunci']);
+        Route::post('/penilaian/{penilaian}/tetapkan', [PenilaianController::class, 'tetapkan']);
     });
 
     Route::post('/periode/{periode}/anggaran', [PeriodeController::class, 'anggaran'])->middleware('peran:bendahara');
-    Route::post('/penilaian/{penilaian}/tetapkan', [PenilaianController::class, 'tetapkan'])->middleware('peran:ketua');
+    Route::post('/penilaian/{penilaian}/salurkan', [PenilaianController::class, 'salurkan'])->middleware('peran:sekretaris,bendahara');
 
     Route::get('/periode', [PeriodeController::class, 'index']);
     Route::get('/periode/{periode}', [PeriodeController::class, 'show']);
@@ -40,8 +48,7 @@ Route::middleware('pengurus')->group(function () {
     Route::get('/penilaian/{penilaian}', [PenilaianController::class, 'show']);
     Route::get('/periode/{periode}/penerima', [PeriodeController::class, 'penerima']);
 
-    Route::middleware('peran:sekretaris,ketua')->group(function () {
-        Route::post('/periode/{periode}/kunci', [PeriodeController::class, 'kunci']);
+    Route::middleware('peran:sekretaris,bendahara')->group(function () {
         Route::get('/periode/{periode}/cetak', [EksporController::class, 'cetak']);
         Route::get('/periode/{periode}/laporan', [PeriodeController::class, 'laporan']);
         Route::get('/periode/{periode}/ekspor.csv', [EksporController::class, 'csv']);

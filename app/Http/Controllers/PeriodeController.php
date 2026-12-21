@@ -60,6 +60,21 @@ class PeriodeController extends Controller
         return redirect('/periode/'.$periode->id)->with('status', $pesan);
     }
 
+    /** Tandai peringkat teratas sebagai penerima sampai kuota terisi; yang sudah ditetapkan tetap. */
+    public function tetapkanOtomatis(Periode $periode, PenilaianService $layanan)
+    {
+        $kuota = $periode->kuotaPenerima();
+        if ($periode->terkunci() || $kuota === null) {
+            return back()->withErrors(['periode' => $periode->terkunci() ? 'Periode sudah dikunci.' : 'Bendahara belum mengisi zakat tersedia dan besaran per orang.']);
+        }
+        $peringkat = $layanan->peringkat($periode);
+        $sisa = $kuota - $peringkat->where('ditetapkan', true)->count();
+        $baru = $peringkat->where('ditetapkan', false)->filter->memenuhiSyarat()->take(max(0, $sisa));
+        $baru->each->update(['ditetapkan' => true]);
+
+        return back()->with('status', $baru->count().' penerima ditetapkan sesuai urutan dan kuota. Periksa, lalu kunci periode untuk mengesahkan.');
+    }
+
     public function penerima(Periode $periode, PenilaianService $layanan)
     {
         return view('periode.penerima', [
@@ -97,15 +112,15 @@ class PeriodeController extends Controller
         }
         $data = $request->validate([
             'jenis' => ['sometimes', 'required', Rule::in(array_keys(Periode::JENIS))],
-            'dana_tersedia' => ['required', 'integer', 'min:0', 'max:100000000000'],
-            'besaran_bantuan' => ['required', 'integer', 'min:1', 'max:100000000000'],
+            'dana_tersedia' => ['required', 'numeric', 'min:0', 'max:100000000000'],
+            'besaran_bantuan' => ['required', 'numeric', 'min:0.1', 'max:100000000000'],
         ], [], [
             'jenis' => 'Jenis zakat',
-            'dana_tersedia' => 'Dana zakat tersedia',
+            'dana_tersedia' => 'Zakat tersedia',
             'besaran_bantuan' => 'Besaran bantuan per penerima',
         ]);
 
-        if ((int) $data['besaran_bantuan'] !== (int) $periode->besaran_bantuan
+        if ((float) $data['besaran_bantuan'] !== (float) $periode->besaran_bantuan
             && $periode->penilaians()->whereNotNull('tersalurkan_at')->exists()) {
             return back()->withErrors(['besaran_bantuan' => 'Besaran tidak bisa diubah karena sudah ada zakat yang disalurkan.']);
         }

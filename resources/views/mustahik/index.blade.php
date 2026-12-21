@@ -42,8 +42,8 @@
                 @foreach($daftar as $m)
                     <tr>
                         <td class="num">{{ $loop->iteration }}</td>
-                        <td class="nama"><strong>{{ $m->nama }}</strong>@if($m->alamat)<small>{{ $m->alamat }}</small>@endif
-                            @if($m->kurang())<span class="badge sedang">Belum lengkap: {{ implode(', ', $m->kurang()) }}</span>@endif</td>
+                        <td class="nama"><strong>{{ $m->nama }}</strong>@if($m->alamat)<small>{{ $m->alamat }}</small>@endif<small>Kode: {{ $m->kode }}</small>
+                            @if($m->kurang())<span class="badge sedang">{{ $m->terdata ? 'Kurang: '.implode(', ', $m->kurang()) : 'Menunggu verifikasi' }}</span>@endif</td>
                         <td><span class="badge {{ $m->golongan === 'fakir' ? 'tinggi' : 'sedang' }}">{{ ucfirst($m->golongan) }}</span></td>
                         <td class="num">Rp{{ number_format($m->penghasilan, 0, ',', '.') }}</td>
                         <td class="num">{{ $m->tanggungan }} orang</td>

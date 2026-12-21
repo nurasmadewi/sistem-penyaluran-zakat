@@ -14,7 +14,7 @@ class MustahikTest extends TestCase
 
     private function masuk(): static
     {
-        $user = User::create(['name' => 'Pengurus', 'email' => 'pengurus@masjid.local', 'password' => 'rahasia123', 'role' => 'bidang_sosial']);
+        $user = User::create(['name' => 'Pengurus', 'email' => 'pengurus@masjid.local', 'password' => 'rahasia123', 'role' => 'sekretaris']);
 
         return $this->actingAs($user);
     }
@@ -36,7 +36,7 @@ class MustahikTest extends TestCase
 
     public function test_tamu_tidak_bisa_membuka_daftar(): void
     {
-        User::create(['name' => 'Pengurus', 'email' => 'pengurus@masjid.local', 'password' => 'rahasia123', 'role' => 'bidang_sosial']);
+        User::create(['name' => 'Pengurus', 'email' => 'pengurus@masjid.local', 'password' => 'rahasia123', 'role' => 'sekretaris']);
         $this->get('/mustahik')->assertRedirect('/login');
     }
 

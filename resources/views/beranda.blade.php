@@ -22,17 +22,17 @@
             'hati' => '<path d="M12 20s-8-4.8-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.200-8 11-8 11Z"/>',
         ];
         $svg = fn ($n) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.$ikon[$n].'</svg>';
-        $rp = fn ($x) => $x === null ? '-' : 'Rp'.number_format($x, 0, ',', '.');
+        $rp = fn ($x) => $p ? $p->format($x) : '-';
         // [judul, keterangan, peran, sudah selesai, tujuan]
         $langkah = [
-            ['Data mustahik', $jumlahMustahik.' orang terdata', 'bidang_sosial', $jumlahMustahik > 0, $u->hasRole('bidang_sosial') ? '/mustahik' : null],
-            ['Dana zakat', $p?->dana_tersedia === null ? 'Belum diisi' : 'Rp'.number_format($p->dana_tersedia, 0, ',', '.'), 'bendahara', $p?->dana_tersedia !== null, $halaman],
-            ['Hitung prioritas', $penilaian->count().' mustahik dinilai', 'bidang_sosial', $penilaian->isNotEmpty(), $halaman],
-            ['Tetapkan penerima', $penerima->count().' penerima', 'ketua', $penerima->isNotEmpty(), $halaman],
-            ['Penyaluran', $tersalur.' dari '.$penerima->count().' tersalurkan', 'bidang_sosial', $penerima->isNotEmpty() && $tersalur === $penerima->count(), $halaman],
+            ['Data mustahik', $jumlahMustahik.' orang terdata', 'sekretaris', $jumlahMustahik > 0, $u->hasRole('sekretaris') ? '/mustahik' : null],
+            ['Zakat tersedia', $p?->dana_tersedia === null ? 'Belum diisi' : $p->format($p->dana_tersedia), 'bendahara', $p?->dana_tersedia !== null, $halaman],
+            ['Hitung prioritas', $penilaian->count().' mustahik dinilai', 'sekretaris', $penilaian->isNotEmpty(), $halaman],
+            ['Tetapkan penerima', $penerima->count().' penerima', 'sekretaris', $penerima->isNotEmpty(), $halaman],
+            ['Penyaluran', $tersalur.' dari '.$penerima->count().' tersalurkan', 'sekretaris', $penerima->isNotEmpty() && $tersalur === $penerima->count(), $halaman],
         ];
         $berikut = collect($langkah)->first(fn ($l) => ! $l[3]);
-        $peran = ['bidang_sosial' => 'Bidang Sosial', 'bendahara' => 'Bendahara', 'ketua' => 'Ketua'];
+        $peran = ['sekretaris' => 'Sekretaris', 'bendahara' => 'Bendahara'];
     @endphp
 
     <section class="banner">
@@ -56,10 +56,10 @@
 
     <div class="kpi">
         @foreach([
-            ['orang', 'hijau', 'Data mustahik', $jumlahMustahik, $belumLengkap ? $belumLengkap.' berkas belum lengkap' : 'Berkas lengkap semua'],
+            ['orang', 'hijau', 'Data mustahik', $jumlahMustahik, $belumLengkap ? $belumLengkap.' belum siap dinilai' : 'Siap dinilai semua'],
             ['cek', 'biru', 'Penerima ditetapkan', $penerima->count(), 'Kuota: '.($p?->kuotaPenerima() ?? '-')],
             ['kirim', 'emas', 'Sudah disalurkan', $tersalur, $rp($penerima->sum('jumlah_disalurkan'))],
-            ['dompet', 'ungu', 'Dana tersedia', $rp($p?->dana_tersedia), 'Sisa: '.$rp($sisa)],
+            ['dompet', 'ungu', 'Zakat tersedia', $rp($p?->dana_tersedia), 'Sisa: '.$rp($sisa)],
         ] as [$i, $warna, $label, $nilai, $ket])
             <div>
                 <i class="ikon {{ $warna }}">{!! $svg($i) !!}</i>
@@ -103,8 +103,8 @@
         </section>
 
         <section class="card dana">
-            <div class="card-head"><h2>Penggunaan dana</h2></div>
-            <div class="donat" style="--persen:{{ $persen }}" role="img" aria-label="{{ $persen }} persen dana sudah disalurkan"><span><strong>{{ $persen }}%</strong>tersalurkan</span></div>
+            <div class="card-head"><h2>Penggunaan zakat</h2></div>
+            <div class="donat" style="--persen:{{ $persen }}" role="img" aria-label="{{ $persen }} persen zakat sudah disalurkan"><span><strong>{{ $persen }}%</strong>tersalurkan</span></div>
             <dl>
                 <div><dt class="d-salur">Disalurkan</dt><dd>{{ $rp($penerima->sum('jumlah_disalurkan')) }}</dd></div>
                 <div><dt class="d-sisa">Sisa</dt><dd>{{ $rp($sisa) }}</dd></div>
@@ -115,8 +115,8 @@
     <h2 class="sub-judul">Panduan singkat</h2>
     <div class="panduan">
         @foreach([
-            ['beras', 'hijau', 'Zakat fitrah', 'Wajib tiap jiwa di bulan Ramadan, berupa beras atau uang.'],
-            ['harta', 'emas', 'Zakat maal', 'Zakat harta yang sudah mencapai batas wajib (nisab).'],
+            ['beras', 'hijau', 'Zakat fitrah', 'Wajib tiap jiwa di bulan Ramadan. Disalurkan berupa beras ke alamat.'],
+            ['harta', 'emas', 'Zakat maal', 'Zakat harta yang mencapai nisab. Disalurkan berupa uang.'],
             ['hati', 'biru', 'Fakir', 'Tidak punya harta dan penghasilan yang layak.'],
             ['rumah', 'ungu', 'Miskin', 'Punya penghasilan, tetapi belum mencukupi kebutuhan.'],
         ] as [$i, $warna, $judul, $ket])

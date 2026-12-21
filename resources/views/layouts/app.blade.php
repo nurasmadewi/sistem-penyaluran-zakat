@@ -9,7 +9,7 @@
     <script src="{{ asset('js/app.js') }}" defer></script>
     <script src="{{ asset('js/skor.js') }}" defer></script>
 </head>
-<body class="{{ auth()->check() ? 'auth-page' : 'guest-page' }}">
+<body class="{{ auth()->check() || request()->is('daftar', 'cek') ? 'auth-page' : 'guest-page' }}">
 <a class="skip" href="#isi">Lewati ke isi halaman</a>
 <div class="shell{{ auth()->check() ? ' has-side' : '' }}">
 @if(auth()->check())
@@ -18,7 +18,7 @@
     // [judul, url, pola aktif, peran (null = semua), ikon]
     $menu = [
         ['Beranda', '/', '/', null, '<path d="M3 11 12 4l9 7M5 10v10h14V10"/>'],
-        ['Mustahik', '/mustahik', 'mustahik*', ['bidang_sosial'], '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3 3 0 0 1 0 6M17 14c2.4.6 4 2.8 4 6"/>'],
+        ['Mustahik', '/mustahik', 'mustahik*', ['sekretaris'], '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3 3 0 0 1 0 6M17 14c2.4.6 4 2.8 4 6"/>'],
         ['Periode', '/periode', ['periode*', 'penilaian*'], null, '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'],
         ['Aturan Fuzzy', '/aturan', 'aturan*', ['sekretaris'], '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'],
         ['Himpunan Fuzzy', '/himpunan', 'himpunan*', ['sekretaris'], '<path d="M3 19h18M3 17 8 7l4 10 4-10 5 10"/>'],

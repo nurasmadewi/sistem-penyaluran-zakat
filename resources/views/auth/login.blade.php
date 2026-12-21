@@ -29,6 +29,7 @@
                 </div>
                 <button class="auth-submit" type="submit" data-login-submit>Masuk</button>
             </form>
+            <p class="auth-publik">Calon penerima zakat: <a href="{{ url('/daftar') }}">Daftar</a> atau <a href="{{ url('/cek') }}">Cek status</a></p>
             <p class="auth-note">&copy; {{ date('Y') }} Masjid Al Muhajirin Cibubur. Hak cipta dilindungi.</p>
         </div>
         <div class="auth-visual" aria-hidden="true">

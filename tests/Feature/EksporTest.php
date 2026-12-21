@@ -13,7 +13,7 @@ class EksporTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const HEADER = ['Peringkat', 'Nama', 'Alamat', 'Golongan', 'Penghasilan', 'Tanggungan', 'Skor Tempat Tinggal', 'Skor Kesehatan', 'Skor Prioritas', 'Kategori', 'Ditetapkan', 'Tersalurkan'];
+    private const HEADER = ['Peringkat', 'Nama', 'Alamat', 'Golongan', 'Penghasilan', 'Tanggungan', 'Skor Tempat Tinggal', 'Skor Kesehatan', 'Skor Prioritas', 'Kategori', 'Ditetapkan', 'Tersalurkan', 'Tujuan penyaluran'];
 
     private function masuk(): static
     {

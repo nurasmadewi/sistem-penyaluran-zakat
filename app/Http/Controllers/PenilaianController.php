@@ -28,7 +28,7 @@ class PenilaianController extends Controller
         $pesan = $ditetapkan
             ? $penilaian->nama.' ditandai sebagai penerima.'
             : 'Tanda penerima untuk '.$penilaian->nama.' dicabut.';
-        // Ketua boleh melebihi kuota (proposal: keputusan akhir pada Ketua), tetapi diberi tahu
+        // pengurus boleh melebihi kuota (keputusan akhir pada pengurus), tetapi diberi tahu
         $kuota = $penilaian->periode->kuotaPenerima();
         $jumlah = $penilaian->periode->penilaians()->where('ditetapkan', true)->count();
         if ($ditetapkan && $kuota !== null && $jumlah > $kuota) {
@@ -54,7 +54,7 @@ class PenilaianController extends Controller
                 return back()->withErrors(['penilaian' => 'Syarat dasar mustahik ini belum lengkap atau datanya sudah dihapus.']);
             }
             if (! $besaran) {
-                return back()->withErrors(['penilaian' => 'Bendahara belum mengisi besaran bantuan periode ini.']);
+                return back()->withErrors(['penilaian' => 'Bendahara belum mengisi besaran per orang pada periode ini.']);
             }
         }
 

@@ -32,6 +32,8 @@ class MustahikRequest extends FormRequest
             $data[$kolom] = $this->boolean($kolom);
         }
 
+        $data['ada_sktm'] = $this->boolean('ada_sktm');
+
         return data_get($data, $key, $default);
     }
 
@@ -47,6 +49,17 @@ class MustahikRequest extends FormRequest
             'skor_kesehatan' => ['required', 'integer', 'min:0', 'max:100'],
             'penilaian_pengurus' => ['nullable', 'in:rendah,sedang,tinggi'],
             'catatan' => ['nullable', 'string', 'max:1000'],
+        ] + self::kontak();
+    }
+
+    /** Dipakai juga oleh formulir pendaftaran publik. */
+    public static function kontak(): array
+    {
+        return [
+            'hp' => ['nullable', 'string', 'max:20'],
+            'nama_bank' => ['nullable', 'string', 'max:50', 'required_with:no_rekening'],
+            'no_rekening' => ['nullable', 'regex:/^[0-9 .-]{5,30}$/'],
+            'atas_nama' => ['nullable', 'string', 'max:150'],
         ];
     }
 
@@ -62,6 +75,10 @@ class MustahikRequest extends FormRequest
             'skor_kesehatan' => 'Skor kondisi kesehatan',
             'penilaian_pengurus' => 'Penilaian pengurus',
             'catatan' => 'Catatan',
+            'hp' => 'Nomor HP',
+            'nama_bank' => 'Nama bank',
+            'no_rekening' => 'Nomor rekening',
+            'atas_nama' => 'Atas nama',
         ];
     }
 }

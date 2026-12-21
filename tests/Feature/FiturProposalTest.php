@@ -39,7 +39,9 @@ class FiturProposalTest extends TestCase
         $this->assertSame(2, $layanan->hitung($periode));
 
         $m->update(['ada_sktm' => false]);
-        $this->assertSame(['SKTM'], $m->kurang());
+        $this->assertSame([], $m->kurang());
+        $m->update(['ada_kk' => false]);
+        $this->assertSame(['Kartu Keluarga'], $m->kurang());
         $this->assertSame(1, $layanan->hitung($periode));
         $this->assertSame(['Lengkap'], $periode->penilaians()->pluck('nama')->all());
     }
@@ -89,24 +91,58 @@ class FiturProposalTest extends TestCase
         $periode->penilaians()->first()->update(['ditetapkan' => true, 'tersalurkan_at' => now(), 'jumlah_disalurkan' => 400000]);
 
         $this->sebagai('bendahara')->get("/periode/{$periode->id}/penerima")->assertOk()->assertSee('Contoh');
-        $this->sebagai('ketua')->get("/periode/{$periode->id}/laporan")->assertOk()
+        $this->sebagai('sekretaris')->get("/periode/{$periode->id}/laporan")->assertOk()
             ->assertSee('Rp400.000')->assertSee('Rp600.000');
     }
 
-    public function test_hak_akses_mengikuti_tabel_proposal(): void
+    public function test_hak_akses_dua_akun(): void
     {
         $this->contoh();
         $periode = Periode::create(['nama' => 'P']);
         app(PenilaianService::class)->hitung($periode);
         $id = $periode->penilaians()->first()->id;
 
-        $this->sebagai('sekretaris')->post("/penilaian/$id/tetapkan")->assertForbidden();
-        $this->post("/periode/{$periode->id}/anggaran")->assertForbidden();
-        $this->get('/mustahik')->assertForbidden();
+        $this->sebagai('bendahara')->post("/penilaian/$id/tetapkan")->assertForbidden();
+        $this->post("/periode/{$periode->id}/tetapkan-otomatis")->assertForbidden();
         $this->post("/periode/{$periode->id}/hitung")->assertForbidden();
-        $this->get("/periode/{$periode->id}")->assertOk()->assertDontSee('Simpan anggaran');
-        $this->sebagai('bidang_sosial')->get('/mustahik')->assertOk();
+        $this->get('/mustahik')->assertForbidden();
         $this->get('/himpunan')->assertForbidden();
+        $this->get("/periode/{$periode->id}/laporan")->assertOk();
+        $this->sebagai('sekretaris')->post("/periode/{$periode->id}/anggaran")->assertForbidden();
+        $this->get('/mustahik')->assertOk();
+    }
+
+    public function test_tetapkan_otomatis_mengisi_sampai_kuota(): void
+    {
+        $this->contoh(['nama' => 'A', 'penghasilan' => 0]);
+        $this->contoh(['nama' => 'B', 'penghasilan' => 500000]);
+        $this->contoh(['nama' => 'C', 'penghasilan' => 3000000, 'tanggungan' => 1, 'skor_tempat_tinggal' => 90, 'skor_kesehatan' => 90]);
+        // fitrah: beras dalam kg, boleh pecahan
+        $periode = Periode::create(['nama' => 'P', 'jenis' => 'fitrah', 'dana_tersedia' => 5.0, 'besaran_bantuan' => 2.5]);
+        app(PenilaianService::class)->hitung($periode);
+
+        $this->assertSame(2, $periode->kuotaPenerima());
+        $this->sebagai('sekretaris')->post("/periode/{$periode->id}/tetapkan-otomatis")->assertSessionHasNoErrors();
+        $this->assertEqualsCanonicalizing(['A', 'B'], $periode->penilaians()->where('ditetapkan', true)->pluck('nama')->all());
+        $this->assertSame('2,5 kg', $periode->format(2.5));
+    }
+
+    public function test_pendaftaran_publik_menunggu_verifikasi_dan_bisa_dicek(): void
+    {
+        User::factory()->create();
+        $this->get('/daftar')->assertOk();
+        $this->post('/daftar', ['nama' => 'Warga', 'alamat' => 'Jl. A', 'penghasilan' => '500.000', 'tanggungan' => 2,
+            'nama_bank' => 'BSI', 'no_rekening' => '1234567890', 'terdata' => 1, 'skor_kesehatan' => 90])->assertRedirect('/cek');
+
+        $m = Mustahik::where('nama', 'Warga')->firstOrFail();
+        $this->assertFalse((bool) $m->terdata);
+        $this->assertSame(0, (int) $m->skor_kesehatan);
+        $this->assertSame(8, strlen($m->kode));
+        $this->assertSame(0, app(PenilaianService::class)->hitung(Periode::create(['nama' => 'P'])));
+
+        $this->post('/cek', ['kode' => strtolower($m->kode)])->assertOk()->assertSee('Menunggu verifikasi')->assertDontSee('1234567890');
+        $this->post('/cek', ['kode' => 'SALAH123'])->assertSee('Kode tidak ditemukan');
+        $this->get('/mustahik')->assertRedirect('/login');
     }
 
     public function test_periode_terkunci_dan_kuota(): void
@@ -116,7 +152,7 @@ class FiturProposalTest extends TestCase
         app(PenilaianService::class)->hitung($periode);
         $p = $periode->penilaians()->first();
 
-        $this->sebagai('ketua')->post("/penilaian/{$p->id}/tetapkan");
+        $this->sebagai('sekretaris')->post("/penilaian/{$p->id}/tetapkan");
         $this->assertStringContainsString('melebihi kuota', session('status'));
         $p->update(['tersalurkan_at' => now()]);
         $this->post("/penilaian/{$p->id}/tetapkan")->assertSessionHasErrors();
@@ -125,7 +161,7 @@ class FiturProposalTest extends TestCase
         $periode->update(['dikunci_at' => now()]);
         $this->sebagai('bendahara')->post("/periode/{$periode->id}/anggaran", ['dana_tersedia' => 1, 'besaran_bantuan' => 1])
             ->assertSessionHasErrors();
-        $this->sebagai('bidang_sosial')->post("/penilaian/{$p->id}/salurkan")->assertSessionHasErrors();
+        $this->sebagai('sekretaris')->post("/penilaian/{$p->id}/salurkan")->assertSessionHasErrors();
         $this->assertTrue($p->fresh()->tersalurkan());
     }
 
@@ -137,10 +173,10 @@ class FiturProposalTest extends TestCase
         $p = $periode->penilaians()->first();
 
         $m->update(['ada_kk' => false]);
-        $this->sebagai('ketua')->post("/penilaian/{$p->id}/tetapkan")->assertSessionHasErrors();
+        $this->sebagai('sekretaris')->post("/penilaian/{$p->id}/tetapkan")->assertSessionHasErrors();
         $m->update(['ada_kk' => true]);
         $this->post("/penilaian/{$p->id}/tetapkan");
-        $this->sebagai('bidang_sosial')->post("/penilaian/{$p->id}/salurkan");
+        $this->sebagai('sekretaris')->post("/penilaian/{$p->id}/salurkan");
         $this->assertSame(400000, (int) $p->fresh()->jumlah_disalurkan);
 
         $this->sebagai('bendahara')->post("/periode/{$periode->id}/anggaran", ['dana_tersedia' => 1000000, 'besaran_bantuan' => 999])

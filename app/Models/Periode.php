@@ -21,8 +21,8 @@ class Periode extends Model
     protected function casts(): array
     {
         return [
-            'dana_tersedia' => 'integer',
-            'besaran_bantuan' => 'integer',
+            'dana_tersedia' => 'float',
+            'besaran_bantuan' => 'float',
             'dikunci_at' => 'datetime',
         ];
     }
@@ -33,7 +33,29 @@ class Periode extends Model
             return null;
         }
 
-        return intdiv($this->dana_tersedia, $this->besaran_bantuan);
+        return (int) floor($this->dana_tersedia / $this->besaran_bantuan + 1e-9);
+    }
+
+    /** Zakat fitrah disalurkan sebagai beras (kg), zakat maal sebagai uang. */
+    public function beras(): bool
+    {
+        return $this->jenis === 'fitrah';
+    }
+
+    public function satuan(): string
+    {
+        return $this->beras() ? 'kg beras' : 'Rp';
+    }
+
+    public function format(int|float|string|null $x): string
+    {
+        if ($x === null) {
+            return '-';
+        }
+
+        return $this->beras()
+            ? rtrim(rtrim(number_format((float) $x, 2, ',', '.'), '0'), ',').' kg'
+            : 'Rp'.number_format((float) $x, 0, ',', '.');
     }
 
     public function penilaians(): HasMany
