@@ -82,17 +82,8 @@
                 <input type="text" inputmode="tel" id="hp" name="hp" value="{{ old('hp', $mustahik->hp) }}" maxlength="20">
             </div>
             @include('mustahik._rekening')
+            @include('mustahik._prioritas')
             <div class="form-grid">
-                <div class="field">
-                    <label for="penilaian_pengurus">Menurut pengurus, tingkat prioritasnya</label>
-                    <select id="penilaian_pengurus" name="penilaian_pengurus">
-                        <option value="">Tidak diisi</option>
-                        @foreach(['rendah' => 'Rendah', 'sedang' => 'Sedang', 'tinggi' => 'Tinggi'] as $v => $l)
-                            <option value="{{ $v }}" @selected(old('penilaian_pengurus', $mustahik->penilaian_pengurus) === $v)>{{ $l }}</option>
-                        @endforeach
-                    </select>
-                    <p class="hint">Hanya pembanding di Laporan kesesuaian, tidak memengaruhi skor.</p>
-                </div>
                 <div class="field">
                     <label for="catatan">Catatan</label>
                     <textarea id="catatan" name="catatan" rows="2">{{ old('catatan', $mustahik->catatan) }}</textarea>

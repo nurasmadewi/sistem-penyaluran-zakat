@@ -44,6 +44,16 @@ class KesesuaianTest extends TestCase
         $this->assertCount(4, $laporan['baris']);
     }
 
+    public function test_skala_lima_dipadankan_ke_tiga_kategori(): void
+    {
+        $p = Periode::create(['nama' => 'P']);
+        foreach (['1' => 'rendah', '2' => 'rendah', '3' => 'sedang', '4' => 'tinggi', '5' => 'tinggi'] as $nilai => $sistem) {
+            $this->baris($p, 'N'.$nilai, $sistem, (string) $nilai);
+        }
+
+        $this->assertSame(5, app(KesesuaianService::class)->laporan($p)['sesuai']);
+    }
+
     public function test_tanpa_data_uji_akurasi_nol(): void
     {
         $p = Periode::create(['nama' => 'P']);

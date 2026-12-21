@@ -61,16 +61,8 @@
                 </div>
             </fieldset>
             @include('mustahik._status_rumah')
-            <div class="form-grid likert">
-                <div class="field">
-                    <label for="penilaian_pengurus">Tingkat prioritas menurut pengurus (boleh kosong)</label>
-                    <select id="penilaian_pengurus" name="penilaian_pengurus">
-                        <option value="">Tidak diisi</option>
-                        @foreach(['rendah' => 'Rendah', 'sedang' => 'Sedang', 'tinggi' => 'Tinggi'] as $v => $l)
-                            <option value="{{ $v }}" @selected(old('penilaian_pengurus', $mustahik->penilaian_pengurus) === $v)>{{ $l }}</option>
-                        @endforeach
-                    </select>
-                </div>
+            @include('mustahik._prioritas')
+            <div class="likert">
                 <div class="field">
                     <label for="catatan">Catatan (boleh kosong)</label>
                     <textarea id="catatan" name="catatan" rows="2">{{ old('catatan', $mustahik->catatan) }}</textarea>

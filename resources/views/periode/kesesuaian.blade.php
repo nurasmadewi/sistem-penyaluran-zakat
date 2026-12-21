@@ -6,7 +6,7 @@
     @include('periode._panduan', ['judul' => 'Cara memakai laporan ini', 'butir' => [
         ['Isi penilaian pengurus', 'Di data mustahik, pilih prioritas menurut pengurus sebelum melihat hasil sistem.'],
         ['Hitung periode', 'Sistem memberi kategori rendah, sedang, atau tinggi.'],
-        ['Bandingkan', 'Akurasi adalah persentase hasil sistem yang sama dengan penilaian pengurus.'],
+        ['Bandingkan', 'Penilaian 1-2 dihitung rendah, 3 sedang, 4-5 tinggi, lalu dibandingkan dengan hasil sistem.'],
     ]])
     @if($laporan['total'] === 0)
         <div class="alert warn">Belum ada data uji. Isi kolom "Penilaian prioritas oleh pengurus" pada data mustahik, lalu hitung periode ini.</div>
@@ -26,7 +26,7 @@
                         <td><strong>{{ $b->nama }}</strong></td>
                         <td class="num">{{ number_format($b->z, 2, ',', '.') }}</td>
                         <td>{{ ucfirst($b->kategori) }}</td>
-                        <td>{{ ucfirst($b->penilaian_pengurus) }}</td>
+                        <td>{{ is_numeric($b->penilaian_pengurus) ? $b->penilaian_pengurus.'. '.(\App\Models\Mustahik::PRIORITAS[$b->penilaian_pengurus] ?? '') : ucfirst($b->penilaian_pengurus) }}</td>
                         <td>{{ $b->sesuai ? 'Sesuai' : 'Tidak sesuai' }}</td>
                     </tr>
                 @endforeach

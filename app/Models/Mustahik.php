@@ -34,6 +34,9 @@ class Mustahik extends Model
         'E-wallet' => ['DANA', 'GoPay', 'OVO', 'ShopeePay', 'LinkAja'],
     ];
 
+    /** Skala Likert 1-5 untuk pembanding dari pengurus; 5 paling didahulukan. */
+    public const PRIORITAS = [1 => 'Sangat rendah', 2 => 'Rendah', 3 => 'Sedang', 4 => 'Tinggi', 5 => 'Sangat tinggi'];
+
     /** Catatan kepemilikan; tidak masuk hitungan. */
     public const STATUS_RUMAH = ['menumpang' => 'Menumpang', 'kontrak' => 'Mengontrak', 'milik' => 'Milik sendiri'];
 

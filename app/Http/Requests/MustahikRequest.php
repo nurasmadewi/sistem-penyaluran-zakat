@@ -63,7 +63,7 @@ class MustahikRequest extends FormRequest
             'tanggungan' => ['required', 'integer', 'min:0', 'max:50'],
             'skor_tempat_tinggal' => ['required', 'integer', 'min:0', 'max:100'],
             'skor_kesehatan' => ['required', 'integer', 'min:0', 'max:100'],
-            'penilaian_pengurus' => ['nullable', 'in:rendah,sedang,tinggi'],
+            'penilaian_pengurus' => ['nullable', 'in:'.implode(',', array_keys(Mustahik::PRIORITAS))],
             'catatan' => ['nullable', 'string', 'max:1000'],
         ] + self::kontak();
     }
