@@ -1,9 +1,9 @@
 @extends('layouts.app')
-@section('title', $mustahik->exists ? 'Ubah Mustahik' : 'Tambah Mustahik')
+@section('title', ! $mustahik->exists ? 'Tambah Mustahik' : ($mustahik->terdata ? 'Ubah Mustahik' : 'Verifikasi Mustahik'))
 @section('content')
-    <h1>{{ $mustahik->exists ? 'Ubah data '.$mustahik->nama : 'Tambah mustahik' }}</h1>
-    @php $belum = $mustahik->exists && ! $mustahik->terdata && ! $mustahik->skor_tempat_tinggal && ! $mustahik->skor_kesehatan; @endphp
-    <p class="muted">Isi bagian 1 sampai 3. Bagian 4 boleh dikosongkan.@if($mustahik->exists) Kode cek status: <strong>{{ $mustahik->kode }}</strong>@endif</p>
+    <h1>{{ ! $mustahik->exists ? 'Tambah mustahik' : ($mustahik->terdata ? 'Ubah data '.$mustahik->nama : 'Verifikasi: '.$mustahik->nama) }}</h1>
+    <p class="muted">{{ $mustahik->exists && ! $mustahik->terdata ? 'Periksa berkas, isi penilaian, centang "Data sudah diperiksa", lalu simpan.' : 'Bagian 4 boleh dikosongkan.' }}</p>
+    @php $unggahan = $mustahik->exists ? $mustahik->berkasAda() : []; @endphp
     <form method="POST" action="{{ $mustahik->exists ? url('/mustahik/'.$mustahik->id) : url('/mustahik') }}" class="stack isian">
         @csrf
         @if($mustahik->exists) @method('PUT') @endif
@@ -23,6 +23,10 @@
                         @endforeach
                     </div>
                 </fieldset>
+                <div class="field">
+                    <label for="tanggal_lahir">Tanggal lahir</label>
+                    <input type="date" id="tanggal_lahir" name="tanggal_lahir" value="{{ old('tanggal_lahir', $mustahik->tanggal_lahir?->toDateString()) }}" max="{{ now()->toDateString() }}">
+                </div>
                 <div class="field wide">
                     <label for="alamat">Alamat</label>
                     <textarea id="alamat" name="alamat" rows="2" placeholder="Jalan, nomor rumah, RT/RW">{{ old('alamat', $mustahik->alamat) }}</textarea>
@@ -31,19 +35,20 @@
         </section>
 
         <section class="bagian" aria-labelledby="b2">
-            <header><span aria-hidden="true">2</span><div><h2 id="b2">Syarat dasar</h2><p>Baru ikut dihitung bila tiga yang pertama dicentang. SKTM boleh menyusul.</p></div></header>
-            <div class="pilih empat">
-                @foreach(\App\Models\Mustahik::SYARAT + ['ada_sktm' => 'SKTM (bila ada)'] as $kolom => $nama)
-                    <label><input type="checkbox" name="{{ $kolom }}" value="1" @checked(old('_token') ? old($kolom) : $mustahik->$kolom)><span><b>{{ $nama }}</b></span></label>
+            <header><span aria-hidden="true">2</span><div><h2 id="b2">Verifikasi berkas</h2><p>Centang berkas yang sudah cocok. SKTM boleh menyusul.</p></div></header>
+            <ul class="periksa">
+                @foreach(['ada_ktp' => ['KTP', 'ktp'], 'ada_kk' => ['Kartu Keluarga', 'kk'], 'ada_sktm' => ['SKTM (bila ada)', 'sktm']] as $kolom => [$nama, $jenis])
+                    <li>
+                        <label><input type="checkbox" name="{{ $kolom }}" value="1" @checked(old('_token') ? old($kolom) : $mustahik->$kolom)> {{ $nama }}</label>
+                        @if(in_array($jenis, $unggahan))
+                            <a class="btn secondary" href="{{ url('/mustahik/'.$mustahik->id.'/berkas/'.$jenis) }}" target="_blank" rel="noopener">Lihat {{ $nama }}</a>
+                        @else
+                            <small>Tidak diunggah</small>
+                        @endif
+                    </li>
                 @endforeach
-            </div>
-            @if($mustahik->exists && ($unggahan = $mustahik->berkasAda()))
-                <p class="actions unggahan">Berkas yang diunggah:
-                    @foreach($unggahan as $jenis)
-                        <a class="btn secondary" href="{{ url('/mustahik/'.$mustahik->id.'/berkas/'.$jenis) }}" target="_blank" rel="noopener">Lihat {{ \App\Models\Mustahik::BERKAS[$jenis] }}</a>
-                    @endforeach
-                </p>
-            @endif
+                <li class="akhir"><label><input type="checkbox" name="terdata" value="1" @checked(old('_token') ? old('terdata') : $mustahik->terdata)> <b>Data sudah diperiksa</b></label></li>
+            </ul>
         </section>
 
         <section class="bagian" aria-labelledby="b3">
@@ -66,54 +71,20 @@
                 </div>
             </div>
 
-            <div class="skor-blok">
-                <div class="field">
-                    <label for="skor_tempat_tinggal">Skor tempat tinggal</label>
-                    <div class="affix">
-                        <input type="number" id="skor_tempat_tinggal" name="skor_tempat_tinggal" min="0" max="100" value="{{ old('skor_tempat_tinggal', $belum ? '' : $mustahik->skor_tempat_tinggal) }}" required placeholder="0 - 100" data-arti="arti-rumah" data-batas='[[37,"Buruk","merah"],[62,"Cukup","kuning"],[100,"Baik","hijau"]]'>
-                        <span>dari 100</span>
-                    </div>
-                    <p class="arti" id="arti-rumah" aria-live="polite"></p>
-                    <p class="hint">Makin kecil, makin buruk. Bisa diisi otomatis lewat bantuan di samping.</p>
-                </div>
-                <div class="calc" data-skor-otomatis data-target="skor_tempat_tinggal">
-                    <h3>Bantuan menghitung skor rumah</h3>
-                    <p class="hint">Pilih ketiganya, skor terisi sendiri.</p>
-                    <div class="form-grid three">
-                        @foreach(config('zakat.skor_rumah') as $kunci => $u)
-                            <div class="field">
-                                <label for="calc_{{ $kunci }}">{{ $u['label'] }} ({{ $u['bobot'] }}%)</label>
-                                <select id="calc_{{ $kunci }}" data-bobot="{{ $u['bobot'] }}">
-                                    <option value="">Pilih</option>
-                                    @foreach($u['pilihan'] as $nama => $nilai)
-                                        <option value="{{ $nilai }}">{{ $nama }}</option>
-                                    @endforeach
-                                </select>
-                                <p class="hint">{{ $u['bantuan'] }}</p>
-                            </div>
+            @foreach(['skor_tempat_tinggal' => 'Kondisi rumah', 'skor_kesehatan' => 'Kesehatan'] as $kolom => $judul)
+                @php
+                    $pilih = old($kolom, $mustahik->$kolom === null || ($mustahik->exists && ! $mustahik->terdata && ! $mustahik->skor_tempat_tinggal && ! $mustahik->skor_kesehatan)
+                        ? null : (\App\Models\Mustahik::level($mustahik->$kolom) - 1) * 25);
+                @endphp
+                <fieldset class="field likert">
+                    <legend>{{ $judul }}</legend>
+                    <div class="pilih lima">
+                        @foreach(\App\Models\Mustahik::SKALA[$kolom] as $n => [$kata, $ket])
+                            <label><input type="radio" name="{{ $kolom }}" value="{{ ($n - 1) * 25 }}" required @checked($pilih !== null && (int) $pilih === ($n - 1) * 25)><span><b>{{ $n }}. {{ $kata }}</b><small>{{ $ket }}</small></span></label>
                         @endforeach
                     </div>
-                    <p class="calc-hasil" data-hasil aria-live="polite"></p>
-                </div>
-            </div>
-
-            <div class="skor-blok">
-                <div class="field">
-                    <label for="skor_kesehatan">Skor kondisi kesehatan</label>
-                    <div class="affix">
-                        <input type="number" id="skor_kesehatan" name="skor_kesehatan" min="0" max="100" value="{{ old('skor_kesehatan', $belum ? '' : $mustahik->skor_kesehatan) }}" required placeholder="0 - 100" data-arti="arti-sehat" data-batas='[[25,"Sakit berat","merah"],[50,"Sakit menahun","kuning"],[75,"Sakit ringan","kuning"],[100,"Sehat","hijau"]]'>
-                        <span>dari 100</span>
-                    </div>
-                    <p class="arti" id="arti-sehat" aria-live="polite"></p>
-                    <p class="hint">Makin kecil, makin berat sakitnya.</p>
-                </div>
-                <ul class="pedoman">
-                    <li class="merah"><b>0 - 25</b> Sakit menahun atau disabilitas, tidak dapat bekerja</li>
-                    <li class="kuning"><b>26 - 50</b> Sakit menahun, masih bekerja</li>
-                    <li class="kuning"><b>51 - 75</b> Sakit ringan sesekali</li>
-                    <li class="hijau"><b>76 - 100</b> Sehat</li>
-                </ul>
-            </div>
+                </fieldset>
+            @endforeach
         </section>
 
         <section class="bagian" aria-labelledby="b4">
@@ -143,7 +114,7 @@
 
         <div class="simpan">
             <a class="btn secondary" href="{{ url('/mustahik') }}">Batal</a>
-            <button class="btn" type="submit">Simpan data</button>
+            <button class="btn" type="submit">{{ $mustahik->exists && ! $mustahik->terdata ? 'Simpan verifikasi' : 'Simpan data' }}</button>
         </div>
     </form>
 @endsection

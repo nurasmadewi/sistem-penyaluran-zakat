@@ -17,6 +17,8 @@ class MustahikController extends Controller
                 $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%';
                 $query->where(fn ($w) => $w->where('nama', 'like', $like)->orWhere('alamat', 'like', $like));
             })
+            ->when($request->boolean('menunggu'), fn ($query) => $query->where('terdata', false))
+            ->orderBy('terdata')
             ->orderBy('nama')
             ->get();
 

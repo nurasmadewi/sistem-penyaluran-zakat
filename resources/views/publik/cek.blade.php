@@ -3,22 +3,25 @@
 @section('content')
     <div class="publik">
     <h1>Cek status penerima zakat</h1>
-    @if(session('kode'))
-        <div class="alert ok" role="status">
-            <strong>Pendaftaran terkirim.</strong> Catat atau foto kode ini:
-            <span class="kode">{{ session('kode') }}</span>
-        </div>
+    @if($kirim = session('terkirim'))
+        <div class="alert ok" role="status"><strong>Pendaftaran terkirim.</strong> Tekan "Cek" kapan saja untuk melihat status.</div>
     @endif
     <form method="POST" action="{{ url('/cek') }}" class="stack isian">
         @csrf
-        <label for="kode">Kode pendaftaran</label>
-        <div class="inline-form">
-            <input type="text" id="kode" name="kode" value="{{ $kode ?: session('kode') }}" required maxlength="8" autocomplete="off">
-            <button class="btn" type="submit">Cek</button>
+        <div class="form-grid">
+            <div class="field">
+                <label for="nama">Nama lengkap</label>
+                <input type="text" id="nama" name="nama" value="{{ $isian['nama'] ?? $kirim['nama'] ?? '' }}" required maxlength="150">
+            </div>
+            <div class="field">
+                <label for="tanggal_lahir">Tanggal lahir</label>
+                <input type="date" id="tanggal_lahir" name="tanggal_lahir" value="{{ $isian['tanggal_lahir'] ?? $kirim['tanggal_lahir'] ?? '' }}" required>
+            </div>
         </div>
+        <div class="actions"><button class="btn" type="submit">Cek</button></div>
     </form>
-    @if($kode !== '' && ! $m)
-        <div class="alert warn">Kode tidak ditemukan. Periksa lagi, atau tanyakan ke pengurus masjid.</div>
+    @if($isian && ! $m)
+        <div class="alert warn">Data tidak ditemukan. Periksa ejaan nama dan tanggal lahir, atau tanyakan ke pengurus masjid.</div>
     @elseif($m)
         <section class="bagian">
             <h2>{{ $m->nama }}</h2>

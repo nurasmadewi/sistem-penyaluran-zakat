@@ -3,7 +3,7 @@
 @section('content')
     <div class="publik">
     <h1>Pendaftaran penerima zakat</h1>
-    <p class="muted">Masjid Al Muhajirin Cibubur. Setelah mengirim, Anda mendapat kode untuk mengecek status. Pengurus akan memeriksa KTP dan Kartu Keluarga.</p>
+    <p class="muted">Masjid Al Muhajirin Cibubur. Status bisa dicek dengan nama dan tanggal lahir.</p>
     <form method="POST" action="{{ url('/daftar') }}" class="stack isian" enctype="multipart/form-data">
         @csrf
         <section class="bagian" aria-labelledby="b1">
@@ -12,6 +12,10 @@
                 <div class="field">
                     <label for="nama">Nama lengkap</label>
                     <input type="text" id="nama" name="nama" value="{{ old('nama') }}" required maxlength="150" placeholder="Sesuai KTP">
+                </div>
+                <div class="field">
+                    <label for="tanggal_lahir">Tanggal lahir</label>
+                    <input type="date" id="tanggal_lahir" name="tanggal_lahir" value="{{ old('tanggal_lahir') }}" required max="{{ now()->toDateString() }}">
                 </div>
                 <div class="field">
                     <label for="hp">Nomor HP (bila ada)</label>

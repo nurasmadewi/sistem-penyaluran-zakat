@@ -112,7 +112,7 @@
         <h2>Cara membaca tabel</h2>
         <ul class="legenda">
             <li><b>Penghasilan</b> rupiah per bulan</li>
-            <li><b>Rumah dan Kesehatan</b> skor 0 sampai 100, makin kecil makin buruk</li>
+            <li><b>Rumah dan Kesehatan</b> skala 1 sampai 5, makin kecil makin buruk</li>
             <li><b>Skor</b> makin tinggi makin didahulukan</li>
             <li><b>Masuk kuota</b> urutan yang masih tercukupi dana</li>
         </ul>
@@ -134,8 +134,8 @@
                         </td>
                         <td class="num">{{ number_format($p->penghasilan, 0, ',', '.') }}</td>
                         <td class="num">{{ $p->tanggungan }}</td>
-                        <td class="num">{{ $p->skor_tempat_tinggal }}</td>
-                        <td class="num">{{ $p->skor_kesehatan }}</td>
+                        <td class="num">{{ \App\Models\Mustahik::level($p->skor_tempat_tinggal) }}</td>
+                        <td class="num">{{ \App\Models\Mustahik::level($p->skor_kesehatan) }}</td>
                         <td class="num">{{ number_format($p->z, 2, ',', '.') }}</td>
                         <td><span class="badge {{ $p->kategori }}">{{ ucfirst($p->kategori) }}</span></td>
                         <td class="aksi">

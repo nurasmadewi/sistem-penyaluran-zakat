@@ -28,7 +28,7 @@
                 <tr>
                     <td class="num">{{ $i + 1 }}</td><td>{{ $p->nama }}</td><td>{{ $p->alamat }}</td>
                     <td class="num">{{ number_format($p->penghasilan, 0, ',', '.') }}</td>
-                    <td class="num">{{ $p->tanggungan }}</td><td class="num">{{ $p->skor_tempat_tinggal }}</td><td class="num">{{ $p->skor_kesehatan }}</td>
+                    <td class="num">{{ $p->tanggungan }}</td><td class="num">{{ \App\Models\Mustahik::level($p->skor_tempat_tinggal) }}</td><td class="num">{{ \App\Models\Mustahik::level($p->skor_kesehatan) }}</td>
                     <td class="num">{{ number_format($p->z, 2, ',', '.') }}</td>
                     <td>{{ ucfirst($p->kategori) }}</td><td>{{ $p->ditetapkan ? 'Ya' : '' }}</td><td>{{ $p->tersalurkan() ? 'Sudah' : '' }}</td>
                 </tr>

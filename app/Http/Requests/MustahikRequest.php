@@ -42,6 +42,7 @@ class MustahikRequest extends FormRequest
         return [
             'nama' => ['required', 'string', 'max:150'],
             'alamat' => ['nullable', 'string', 'max:500'],
+            'tanggal_lahir' => ['nullable', 'date', 'before:today', 'after:1900-01-01'],
             'golongan' => ['required', 'in:fakir,miskin'],
             'penghasilan' => ['required', 'integer', 'min:0', 'max:1000000000'],
             'tanggungan' => ['required', 'integer', 'min:0', 'max:50'],
@@ -68,6 +69,7 @@ class MustahikRequest extends FormRequest
         return [
             'nama' => 'Nama',
             'alamat' => 'Alamat',
+            'tanggal_lahir' => 'Tanggal lahir',
             'golongan' => 'Golongan',
             'penghasilan' => 'Penghasilan',
             'tanggungan' => 'Jumlah tanggungan',

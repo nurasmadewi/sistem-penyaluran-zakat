@@ -145,7 +145,7 @@ class FiturProposalTest extends TestCase
     public function test_pendaftaran_menolak_tanpa_berkas_atau_berkas_berbahaya(): void
     {
         User::factory()->create();
-        $data = ['nama' => 'Warga', 'alamat' => 'Jl. A', 'penghasilan' => 0, 'tanggungan' => 1];
+        $data = ['nama' => 'Warga', 'tanggal_lahir' => '1980-05-02', 'alamat' => 'Jl. A', 'penghasilan' => 0, 'tanggungan' => 1];
         $this->post('/daftar', $data)->assertSessionHasErrors(['berkas_ktp', 'berkas_kk']);
         $this->post('/daftar', $data + [
             'berkas_ktp' => UploadedFile::fake()->create('x.html', 1, 'text/html'),
@@ -158,7 +158,7 @@ class FiturProposalTest extends TestCase
     {
         User::factory()->create();
         $this->get('/daftar')->assertOk();
-        $this->post('/daftar', ['nama' => 'Warga', 'alamat' => 'Jl. A', 'penghasilan' => '500.000', 'tanggungan' => 2,
+        $this->post('/daftar', ['nama' => 'Warga', 'tanggal_lahir' => '1980-05-02', 'alamat' => 'Jl. A', 'penghasilan' => '500.000', 'tanggungan' => 2,
             'nama_bank' => 'BSI', 'no_rekening' => '1234567890', 'terdata' => 1,
             'berkas_ktp' => UploadedFile::fake()->createWithContent('ktp.pdf', "%PDF-1.4\0\xff isi"),
             'berkas_kk' => UploadedFile::fake()->create('kk.jpg', 10, 'image/jpeg'), 'skor_kesehatan' => 90])->assertRedirect('/cek');
@@ -166,11 +166,13 @@ class FiturProposalTest extends TestCase
         $m = Mustahik::where('nama', 'Warga')->firstOrFail();
         $this->assertFalse((bool) $m->terdata);
         $this->assertSame(0, (int) $m->skor_kesehatan);
-        $this->assertSame(8, strlen($m->kode));
         $this->assertSame(0, app(PenilaianService::class)->hitung(Periode::create(['nama' => 'P'])));
 
-        $this->post('/cek', ['kode' => strtolower($m->kode)])->assertOk()->assertSee('Menunggu verifikasi')->assertDontSee('1234567890');
-        $this->post('/cek', ['kode' => 'SALAH123'])->assertSee('Kode tidak ditemukan');
+        $this->post('/cek', ['nama' => ' warga ', 'tanggal_lahir' => '1980-05-02'])->assertOk()->assertSee('Menunggu verifikasi')->assertDontSee('1234567890');
+        $this->post('/cek', ['nama' => 'Warga', 'tanggal_lahir' => '1981-05-02'])->assertSee('Data tidak ditemukan');
+        $this->post('/daftar', ['nama' => 'WARGA', 'tanggal_lahir' => '1980-05-02', 'alamat' => 'Jl. B', 'penghasilan' => 0, 'tanggungan' => 1,
+            'berkas_ktp' => UploadedFile::fake()->create('a.jpg', 1, 'image/jpeg'), 'berkas_kk' => UploadedFile::fake()->create('b.jpg', 1, 'image/jpeg')])
+            ->assertSessionHasErrors('nama');
         $this->get('/mustahik')->assertRedirect('/login');
         $this->get("/mustahik/{$m->id}/berkas/ktp")->assertRedirect('/login');
 

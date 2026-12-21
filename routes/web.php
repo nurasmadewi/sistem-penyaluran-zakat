@@ -22,7 +22,7 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,
 // tanpa akun: calon mustahik
 Route::view('/daftar', 'publik.daftar');
 Route::post('/daftar', [PublikController::class, 'daftar'])->middleware('throttle:5,1');
-Route::match(['get', 'post'], '/cek', [PublikController::class, 'cek'])->middleware('throttle:15,1');
+Route::match(['get', 'post'], '/cek', [PublikController::class, 'cek'])->middleware('throttle:10,1');
 
 Route::middleware('pengurus')->group(function () {
     Route::get('/', fn () => view('beranda', [

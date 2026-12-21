@@ -20,6 +20,7 @@ class PublikController extends Controller
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:150'],
             'alamat' => ['required', 'string', 'max:500'],
+            'tanggal_lahir' => ['required', 'date', 'before:today', 'after:1900-01-01'],
             'penghasilan' => ['required', 'integer', 'min:0', 'max:1000000000'],
             'tanggungan' => ['required', 'integer', 'min:0', 'max:50'],
             'berkas_ktp' => ['required', ...$aturanBerkas],
@@ -28,7 +29,11 @@ class PublikController extends Controller
         ] + MustahikRequest::kontak(), [], (new MustahikRequest)->attributes()
             + ['berkas_ktp' => 'Foto KTP', 'berkas_kk' => 'Foto Kartu Keluarga', 'berkas_sktm' => 'SKTM']);
 
-        $m = DB::transaction(function () use ($request, $data) {
+        if ($this->cari($data['nama'], $data['tanggal_lahir'])) {
+            return back()->withInput()->withErrors(['nama' => 'Nama dan tanggal lahir ini sudah terdaftar. Gunakan Cek status.']);
+        }
+
+        DB::transaction(function () use ($request, $data) {
             $m = Mustahik::create(Arr::except($data, ['berkas_ktp', 'berkas_kk', 'berkas_sktm'])
                 + ['golongan' => (int) $data['penghasilan'] === 0 ? 'fakir' : 'miskin']);
             foreach (array_keys(Mustahik::BERKAS) as $jenis) {
@@ -37,22 +42,28 @@ class PublikController extends Controller
                         'isi' => $file->get(), 'created_at' => now(), 'updated_at' => now()]);
                 }
             }
-
-            return $m;
         });
 
-        return redirect('/cek')->with('kode', $m->kode);
+        return redirect('/cek')->with('terkirim', ['nama' => $data['nama'], 'tanggal_lahir' => $data['tanggal_lahir']]);
     }
 
     public function cek(Request $request)
     {
-        $kode = strtoupper(trim((string) $request->input('kode')));
-        $m = $kode === '' ? null : Mustahik::where('kode', $kode)->first();
+        $isian = $request->isMethod('post')
+            ? $request->validate(['nama' => ['required', 'string', 'max:150'], 'tanggal_lahir' => ['required', 'date']], [], ['nama' => 'Nama', 'tanggal_lahir' => 'Tanggal lahir'])
+            : null;
+        $m = $isian ? $this->cari($isian['nama'], $isian['tanggal_lahir']) : null;
 
         return view('publik.cek', [
-            'kode' => $kode,
+            'isian' => $isian,
             'm' => $m,
             'penerimaan' => $m ? Penilaian::with('periode')->where('mustahik_id', $m->id)->where('ditetapkan', true)->latest('periode_id')->get() : collect(),
         ]);
+    }
+
+    private function cari(string $nama, string $tanggalLahir): ?Mustahik
+    {
+        return Mustahik::whereRaw('lower(trim(nama)) = ?', [mb_strtolower(trim($nama))])
+            ->whereDate('tanggal_lahir', $tanggalLahir)->first();
     }
 }
