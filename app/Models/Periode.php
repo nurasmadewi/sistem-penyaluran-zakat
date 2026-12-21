@@ -6,10 +6,17 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['nama', 'dana_tersedia', 'besaran_bantuan', 'dikunci_at'])]
+#[Fillable(['nama', 'jenis', 'dana_tersedia', 'besaran_bantuan', 'dikunci_at'])]
 class Periode extends Model
 {
     protected $table = 'periodes';
+
+    public const JENIS = ['fitrah' => 'Zakat fitrah', 'maal' => 'Zakat maal'];
+
+    public function jenisLabel(): string
+    {
+        return self::JENIS[$this->jenis] ?? 'Jenis belum diisi';
+    }
 
     protected function casts(): array
     {

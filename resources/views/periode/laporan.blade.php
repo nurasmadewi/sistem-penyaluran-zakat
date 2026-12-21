@@ -18,7 +18,7 @@
     </p>
     <h1>Laporan Penyaluran Zakat</h1>
     <p>Masjid Al Muhajirin Cibubur. Periode <strong>{{ $periode->nama }}</strong>. Dicetak {{ now()->format('d/m/Y') }}.</p>
-    <p>{{ config('zakat.cakupan') }}.</p>
+    <p>Jenis zakat: {{ $periode->jenisLabel() }}.</p>
     <div class="table-wrap"><table>
         <thead><tr><th class="num">No</th><th>Nama</th><th>Alamat</th><th class="num">Besaran</th><th>Tanggal salur</th><th>Tanda tangan</th></tr></thead>
         <tbody>

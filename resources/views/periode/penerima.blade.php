@@ -2,7 +2,7 @@
 @section('title', 'Daftar penerima '.$periode->nama)
 @section('content')
     <h1>Daftar penerima: {{ $periode->nama }}</h1>
-    <p class="muted">{{ config('zakat.cakupan') }}.</p>
+    <p class="muted">{{ $periode->jenisLabel() }}.</p>
     <div class="actions"><a class="btn secondary" href="{{ url('/periode/'.$periode->id) }}">Kembali ke peringkat</a></div>
     @include('periode._panduan', ['judul' => 'Isi halaman ini', 'butir' => [
         ['Daftar penerima', 'Mustahik yang sudah ditetapkan Ketua pada periode ini.'],

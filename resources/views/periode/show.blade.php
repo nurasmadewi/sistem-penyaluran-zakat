@@ -2,6 +2,7 @@
 @section('title', $periode->nama)
 @section('content')
     <h1>Peringkat prioritas: {{ $periode->nama }}</h1>
+    <p><span class="badge rendah">{{ $periode->jenisLabel() }}</span></p>
     <p class="muted">Peringkat ini hanya saran; keputusan akhir ada pada pengurus.</p>
     @php
         $penerimaSaja = $peringkat->where('ditetapkan', true);
@@ -64,6 +65,15 @@
         <form method="POST" action="{{ url('/periode/'.$periode->id.'/anggaran') }}" class="stack">
             @csrf
             <div class="form-grid">
+                <div class="field wide">
+                    <label for="jenis">Jenis zakat</label>
+                    <select id="jenis" name="jenis" required>
+                        <option value="">Pilih jenis</option>
+                        @foreach(\App\Models\Periode::JENIS as $k => $l)
+                            <option value="{{ $k }}" @selected(old('jenis', $periode->jenis) === $k)>{{ $l }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <div class="field">
                     <label for="dana_tersedia">Dana zakat tersedia (Rp)</label>
                     <input type="number" id="dana_tersedia" name="dana_tersedia" min="0" value="{{ old('dana_tersedia', $periode->dana_tersedia) }}" required placeholder="Contoh: 15000000">

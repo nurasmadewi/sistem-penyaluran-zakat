@@ -43,6 +43,7 @@
         </div>
         <div class="banner-aksi">
             <strong>{{ $p ? $p->nama : 'Belum ada periode' }}</strong>
+            @if($p)<span>{{ $p->jenisLabel() }}</span>@endif
             <span>
                 @if(! $berikut) Penyaluran sudah selesai
                 @elseif($u->hasRole($berikut[2])) Giliran Anda: {{ $berikut[0] }}

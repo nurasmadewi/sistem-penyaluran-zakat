@@ -7,6 +7,7 @@ use App\Models\Periode;
 use App\Services\KesesuaianService;
 use App\Services\PenilaianService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use LogicException;
 
 class PeriodeController extends Controller
@@ -14,13 +15,19 @@ class PeriodeController extends Controller
     public function index()
     {
         return view('periode.index', [
-            'daftar' => Periode::query()->withCount('penilaians')->orderByDesc('id')->get(),
+            'daftar' => Periode::query()
+                ->withCount(['penilaians', 'penilaians as penerima_count' => fn ($q) => $q->where('ditetapkan', true)])
+                ->withSum('penilaians as disalurkan', 'jumlah_disalurkan')
+                ->orderByDesc('id')->get(),
         ]);
     }
 
     public function store(Request $request)
     {
-        $data = $request->validate(['nama' => ['required', 'string', 'max:100']], [], ['nama' => 'Nama periode']);
+        $data = $request->validate([
+            'nama' => ['required', 'string', 'max:100'],
+            'jenis' => ['required', Rule::in(array_keys(Periode::JENIS))],
+        ], [], ['nama' => 'Nama periode', 'jenis' => 'Jenis zakat']);
         $periode = Periode::create($data);
 
         return redirect('/periode/'.$periode->id)->with('status', 'Periode dibuat. Klik "Hitung prioritas" untuk menilai mustahik.');
@@ -89,9 +96,11 @@ class PeriodeController extends Controller
             return back()->withErrors(['periode' => 'Periode sudah dikunci. Anggaran tidak bisa diubah.']);
         }
         $data = $request->validate([
+            'jenis' => ['sometimes', 'required', Rule::in(array_keys(Periode::JENIS))],
             'dana_tersedia' => ['required', 'integer', 'min:0', 'max:100000000000'],
             'besaran_bantuan' => ['required', 'integer', 'min:1', 'max:100000000000'],
         ], [], [
+            'jenis' => 'Jenis zakat',
             'dana_tersedia' => 'Dana zakat tersedia',
             'besaran_bantuan' => 'Besaran bantuan per penerima',
         ]);
@@ -99,6 +108,11 @@ class PeriodeController extends Controller
         if ((int) $data['besaran_bantuan'] !== (int) $periode->besaran_bantuan
             && $periode->penilaians()->whereNotNull('tersalurkan_at')->exists()) {
             return back()->withErrors(['besaran_bantuan' => 'Besaran tidak bisa diubah karena sudah ada zakat yang disalurkan.']);
+        }
+
+        if (isset($data['jenis']) && $periode->jenis !== null && $data['jenis'] !== $periode->jenis
+            && $periode->penilaians()->whereNotNull('tersalurkan_at')->exists()) {
+            return back()->withErrors(['jenis' => 'Jenis zakat tidak bisa diubah karena sudah ada yang disalurkan.']);
         }
 
         $periode->update($data);
