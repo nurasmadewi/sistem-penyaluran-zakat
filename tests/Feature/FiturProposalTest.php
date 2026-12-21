@@ -127,6 +127,19 @@ class FiturProposalTest extends TestCase
         $this->assertSame('2,5 kg', $periode->format(2.5));
     }
 
+    public function test_tujuan_salur_tidak_berubah_setelah_periode_dikunci(): void
+    {
+        $m = $this->contoh(['nama_bank' => 'BSI', 'no_rekening' => '1111111']);
+        $periode = Periode::create(['nama' => 'P', 'jenis' => 'maal']);
+        app(PenilaianService::class)->hitung($periode);
+        $p = $periode->penilaians()->first();
+        $p->update(['ditetapkan' => true]);
+        $this->sebagai('sekretaris')->post("/periode/{$periode->id}/kunci");
+        $m->update(['no_rekening' => '9999999']);
+
+        $this->assertStringContainsString('1111111', $p->fresh()->tujuan($periode));
+    }
+
     public function test_pendaftaran_publik_menunggu_verifikasi_dan_bisa_dicek(): void
     {
         User::factory()->create();

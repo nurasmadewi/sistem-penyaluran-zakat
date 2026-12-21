@@ -59,8 +59,9 @@ class PenilaianController extends Controller
         }
 
         $penilaian->update($penilaian->tersalurkan()
-            ? ['tersalurkan_at' => null, 'jumlah_disalurkan' => null]
-            : ['tersalurkan_at' => now(), 'jumlah_disalurkan' => $besaran]);
+            // batal salur pada periode terbuka: tujuan dibaca ulang dari data mustahik
+            ? ['tersalurkan_at' => null, 'jumlah_disalurkan' => null, 'tujuan_salur' => null]
+            : ['tersalurkan_at' => now(), 'jumlah_disalurkan' => $besaran, 'tujuan_salur' => $penilaian->tujuan($penilaian->periode)]);
 
         return back()->with('status', $penilaian->tersalurkan()
             ? 'Penyaluran untuk '.$penilaian->nama.' dicatat.'

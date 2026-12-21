@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable(['periode_id', 'mustahik_id', 'nama', 'alamat', 'golongan', 'penghasilan', 'tanggungan', 'skor_tempat_tinggal',
-    'skor_kesehatan', 'penilaian_pengurus', 'detail', 'z', 'kategori', 'ditetapkan', 'tersalurkan_at', 'jumlah_disalurkan'])]
+    'skor_kesehatan', 'penilaian_pengurus', 'detail', 'z', 'kategori', 'ditetapkan', 'tersalurkan_at', 'jumlah_disalurkan', 'tujuan_salur'])]
 class Penilaian extends Model
 {
     protected $table = 'penilaians';
@@ -49,9 +49,9 @@ class Penilaian extends Model
     /** Ke mana zakat dikirim: alamat untuk beras, rekening atau tunai untuk uang. */
     public function tujuan(Periode $periode): string
     {
-        return $periode->beras()
+        return $this->tujuan_salur ?? ($periode->beras()
             ? 'Antar ke '.($this->mustahik?->alamat ?: $this->alamat ?: 'alamat belum diisi')
-            : ($this->mustahik?->rekening() ?? '-');
+            : ($this->mustahik?->rekening() ?? '-'));
     }
 
     public function periode(): BelongsTo

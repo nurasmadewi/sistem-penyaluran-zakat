@@ -94,6 +94,8 @@ class PeriodeController extends Controller
     public function kunci(Periode $periode)
     {
         if (! $periode->terkunci()) {
+            $periode->penilaians()->where('ditetapkan', true)->get()
+                ->each(fn ($p) => $p->update(['tujuan_salur' => $p->tujuan($periode)]));
             $periode->update(['dikunci_at' => now()]);
         }
 
