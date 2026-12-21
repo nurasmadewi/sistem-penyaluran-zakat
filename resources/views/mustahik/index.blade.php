@@ -15,12 +15,13 @@
         <div class="table-wrap" tabindex="0">
             <table>
                 <thead><tr>
-                    <th>Nama</th><th>Golongan</th>
+                    <th class="num">No</th><th>Nama</th><th>Golongan</th>
                     <th class="num">Penghasilan (Rp/bulan)</th><th class="num">Tanggungan</th><th class="num">Skor rumah</th><th class="num">Kesehatan</th><th>Tindakan</th>
                 </tr></thead>
                 <tbody>
                 @foreach($daftar as $m)
                     <tr>
+                        <td class="num">{{ $loop->iteration }}</td>
                         <td class="nama"><strong>{{ $m->nama }}</strong>@if($m->alamat)<small>{{ $m->alamat }}</small>@endif
                             @if($m->kurang())<span class="badge sedang">Belum lengkap: {{ implode(', ', $m->kurang()) }}</span>@endif</td>
                         <td>{{ ucfirst($m->golongan) }}</td>

@@ -37,10 +37,11 @@
     <h2>Daftar pengguna</h2>
     <div class="table-wrap" tabindex="0">
         <table>
-            <thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Tindakan</th></tr></thead>
+            <thead><tr><th class="num">No</th><th>Nama</th><th>Email</th><th>Peran</th><th>Tindakan</th></tr></thead>
             <tbody>
             @foreach($daftar as $u)
                 <tr>
+                    <td class="num">{{ $loop->iteration }}</td>
                     <td><strong>{{ $u->name }}</strong>@if($u->id === auth()->id()) <span class="badge">Anda</span>@endif</td>
                     <td>{{ $u->email }}</td>
                     <td>

@@ -39,12 +39,13 @@
         <div class="table-wrap" tabindex="0">
             <table>
                 <thead><tr>
-                    <th>Periode</th><th>Jenis zakat</th><th class="num">Dinilai</th><th class="num">Penerima / kuota</th>
+                    <th class="num">No</th><th>Periode</th><th>Jenis zakat</th><th class="num">Dinilai</th><th class="num">Penerima / kuota</th>
                     <th class="num">Dana tersedia</th><th class="num">Disalurkan</th><th class="num">Sisa</th><th>Status</th><th class="aksi-col">Tindakan</th>
                 </tr></thead>
                 <tbody>
                 @foreach($daftar as $p)
                     <tr>
+                        <td class="num">{{ $loop->iteration }}</td>
                         <td><strong>{{ $p->nama }}</strong><small>Dibuat {{ $p->created_at->format('d/m/Y') }}</small></td>
                         <td><span class="badge {{ $p->jenis === 'maal' ? 'sedang' : ($p->jenis ? 'rendah' : '') }}">{{ $p->jenisLabel() }}</span></td>
                         <td class="num">{{ $p->penilaians_count }}</td>
