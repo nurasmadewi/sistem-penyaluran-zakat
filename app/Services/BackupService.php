@@ -45,16 +45,17 @@ class BackupService
             if (! copy($sumber, $aktif)) {
                 throw new InvalidBackupException('Berkas cadangan tidak bisa disalin.');
             }
+            DB::reconnect();
+            // Cadangan lama belum punya kolom atau tabel yang ditambahkan sesudahnya.
+            Artisan::call('migrate', ['--force' => true]);
         } catch (Throwable $e) {
+            DB::disconnect();
             copy($otomatis, $aktif);
             DB::reconnect();
             throw $e instanceof InvalidBackupException
                 ? $e
                 : new InvalidBackupException('Pemulihan gagal; data semula dikembalikan.', 0, $e);
         }
-        DB::reconnect();
-        // Cadangan lama belum punya kolom atau tabel yang ditambahkan sesudahnya.
-        Artisan::call('migrate', ['--force' => true]);
     }
 
     private function pathAktif(): string
