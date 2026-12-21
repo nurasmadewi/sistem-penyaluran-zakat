@@ -544,9 +544,9 @@ td.skor.hijau>i>i{background:#2b9a73}
 .daftar-laporan p{margin:0 0 .5rem;color:var(--muted);flex:1}
 
 /* tabel dengan kolom centang: centang, nomor, dan nama tetap terlihat saat digeser */
-.auth-page table.mustahik.bercentang tr>:nth-child(1){width:3rem;min-width:3rem;max-width:3rem;text-align:center}
-.auth-page table.mustahik.bercentang tr>:nth-child(2){left:3rem;width:3.5rem;min-width:3.5rem;max-width:3.5rem;box-shadow:none}
-.auth-page table.mustahik.bercentang tr>:nth-child(3){position:sticky;left:6.5rem;z-index:1;background:#fff;box-shadow:inset -1px 0 0 var(--line),6px 0 8px -6px #0003}
+.auth-page table.mustahik.bercentang tr>:nth-child(1){width:2.5rem;min-width:2.5rem;max-width:2.5rem;padding-left:.75rem;padding-right:0;text-align:center}
+.auth-page table.mustahik.bercentang tr>:nth-child(2){left:2.5rem;width:2.75rem;min-width:2.75rem;max-width:2.75rem;padding-left:.25rem;padding-right:.25rem;text-align:center;box-shadow:none}
+.auth-page table.mustahik.bercentang tr>:nth-child(3){position:sticky;left:5.25rem;z-index:1;background:#fff;box-shadow:inset -1px 0 0 var(--line),6px 0 8px -6px #0003}
 .auth-page table.mustahik.bercentang thead tr>:nth-child(3){z-index:2;background:#fafafa}
 .pilihan table.bercentang .cek input{margin:0}
 
