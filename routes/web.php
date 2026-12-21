@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\AturanController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\CadanganController;
 use App\Http\Controllers\EksporController;
 use App\Http\Controllers\HimpunanController;
 use App\Http\Controllers\MustahikController;
@@ -66,9 +65,6 @@ Route::middleware('pengurus')->group(function () {
         Route::get('/himpunan', [HimpunanController::class, 'index']);
         Route::post('/himpunan', [HimpunanController::class, 'update']);
         Route::post('/himpunan/reset', [HimpunanController::class, 'reset']);
-        Route::get('/cadangan', [CadanganController::class, 'index']);
-        Route::get('/cadangan/unduh', [CadanganController::class, 'unduh']);
-        Route::post('/cadangan/pulihkan', [CadanganController::class, 'pulihkan']);
     });
 
     Route::post('/logout', [AuthController::class, 'logout']);
