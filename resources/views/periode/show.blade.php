@@ -88,8 +88,8 @@
                         <td class="num">{{ $i + 1 }}</td>
                         <td class="nama">
                             <strong>{{ $p->nama }}</strong>
-                            @if($kuota !== null && $i < $kuota)<span class="badge sedang">Masuk kuota</span>@endif
                             @if($p->alamat)<small>{{ $p->alamat }}</small>@endif
+                            @if($kuota !== null && $i < $kuota)<span class="badge sedang">Masuk kuota</span>@endif
                         </td>
                         <td class="num">{{ number_format($p->penghasilan, 0, ',', '.') }}</td>
                         <td class="num">{{ $p->tanggungan }}</td>

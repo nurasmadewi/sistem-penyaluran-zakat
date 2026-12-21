@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Beranda') — SPK Zakat Masjid Al Muhajirin</title>
+    <title>@yield('title', 'Beranda') SPK Zakat Masjid Al Muhajirin</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <script src="{{ asset('js/app.js') }}" defer></script>
@@ -29,7 +29,6 @@
 <header class="topbar">
     <div class="topbar-in">
         <a class="brand" href="{{ url('/') }}">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C9 5 5 7.500 5 11.500V22h5v-4a2 2 0 0 1 4 0v4h5V11.500C19 7.500 15 5 12 2Z"/></svg>
             <span>SPK Zakat<small>Al Muhajirin Cibubur</small></span>
         </a>
         <nav class="nav" aria-label="Menu utama">
