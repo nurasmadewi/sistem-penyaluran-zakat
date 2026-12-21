@@ -18,14 +18,20 @@ DI MANA DATA DISIMPAN
 - JANGAN menjalankan "docker compose down -v" atau menghapus volume: itu menghapus semua data.
 - Aplikasi hanya bisa dibuka dari komputer ini (alamat 127.0.0.1).
 
-MENYIMPAN CADANGAN (WAJIB DILAKUKAN BERKALA)
-Menu "Cadangan" > "Unduh cadangan". Simpan berkas hasilnya di flashdisk.
-Berkas cadangan berisi data pribadi mustahik: jangan dibagikan.
+AKUN DAN TUGASNYA
+- Sekretaris (admin): verifikasi mustahik, aturan dan himpunan fuzzy, pengguna, laporan.
+- Bendahara: membuat periode, mengisi zakat, menghitung, menetapkan, menyalurkan, mengunci, laporan.
+- Mustahik tanpa akun: mendaftar di /daftar dan cek status di /cek.
+- Menu "Database" menampilkan isi tabel (hanya baca).
 
-MEMULIHKAN DATA
-Menu "Cadangan" > pilih berkas cadangan > "Pulihkan data".
-Data yang sekarang digantikan. Salinan otomatis data sekarang
-disimpan lebih dulu.
+MENYIMPAN CADANGAN (WAJIB DILAKUKAN BERKALA)
+Di folder "docker", ketik di Command Prompt:
+    docker compose cp web:/data/database.sqlite cadangan.sqlite
+Simpan berkasnya di flashdisk. Isinya data pribadi mustahik: jangan dibagikan.
+
+MEMULIHKAN DATA (data sekarang akan tertimpa)
+    docker compose cp cadangan.sqlite web:/data/database.sqlite
+    docker compose restart web
 
 LUPA KATA SANDI
 Buka Command Prompt di folder "docker", lalu ketik:

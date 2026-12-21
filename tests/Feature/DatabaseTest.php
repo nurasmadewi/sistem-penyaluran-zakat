@@ -19,9 +19,11 @@ class DatabaseTest extends TestCase
         $this->get('/database?tabel=tidak_ada')->assertOk();
     }
 
-    public function test_selain_sekretaris_ditolak(): void
+    public function test_bendahara_boleh_tetapi_tamu_tidak(): void
     {
-        $this->actingAs(User::factory()->create(['role' => 'bendahara']))->get('/database')->assertForbidden();
+        $user = User::factory()->create(['role' => 'bendahara']);
+        $this->get('/database')->assertRedirect('/login');
+        $this->actingAs($user)->get('/database?tabel=users')->assertOk()->assertDontSee($user->password);
     }
 
     /** Semua halaman utama terbuka tanpa error untuk kedua akun. */
@@ -30,7 +32,7 @@ class DatabaseTest extends TestCase
         $periode = \App\Models\Periode::create(['nama' => 'P']);
         $halaman = [
             'sekretaris' => ['/', '/mustahik', '/periode', "/periode/{$periode->id}", '/laporan', '/database', '/mustahik?q[]=x&status[]=x&golongan[]=x', "/periode/{$periode->id}?lihat[]=x", '/aturan', '/himpunan', '/pengguna', '/profil'],
-            'bendahara' => ['/', '/periode', "/periode/{$periode->id}", '/laporan', '/profil'],
+            'bendahara' => ['/', '/database', '/periode', "/periode/{$periode->id}", '/laporan', '/profil'],
         ];
         foreach (['penerima', 'kesesuaian', 'laporan', 'cetak'] as $l) {
             $halaman['sekretaris'][] = "/periode/{$periode->id}/$l";

@@ -46,6 +46,7 @@ Route::middleware('pengurus')->group(function () {
         Route::post('/penilaian/{penilaian}/salurkan', [PenilaianController::class, 'salurkan']);
     });
 
+    Route::get('/database', [DatabaseController::class, 'index'])->middleware('peran:sekretaris,bendahara');
     Route::view('/laporan', 'laporan')->middleware('peran:sekretaris,bendahara');
     Route::get('/periode', [PeriodeController::class, 'index']);
     Route::get('/periode/{periode}', [PeriodeController::class, 'show']);
@@ -64,7 +65,6 @@ Route::middleware('pengurus')->group(function () {
         Route::post('/pengguna', [PenggunaController::class, 'store']);
         Route::put('/pengguna/{user}', [PenggunaController::class, 'update']);
         Route::delete('/pengguna/{user}', [PenggunaController::class, 'destroy']);
-        Route::get('/database', [DatabaseController::class, 'index']);
         Route::get('/aturan', [AturanController::class, 'index']);
         Route::post('/aturan', [AturanController::class, 'update']);
         Route::post('/aturan/reset', [AturanController::class, 'reset']);
