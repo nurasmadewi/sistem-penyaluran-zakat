@@ -8,6 +8,9 @@
         $penerima = $penilaian->where('ditetapkan', true);
         $tersalur = $penerima->filter->tersalurkan()->count();
         $halaman = $p ? '/periode/'.$p->id : '/periode';
+        $belumLengkap = \App\Models\Mustahik::all()->filter(fn ($m) => $m->kurang())->count();
+        $sisa = $p?->dana_tersedia === null ? null : $p->dana_tersedia - $penerima->sum('jumlah_disalurkan');
+        $rp = fn ($x) => $x === null ? '-' : 'Rp'.number_format($x, 0, ',', '.');
         // [judul, keterangan, peran, sudah selesai, tujuan]
         $langkah = [
             ['Data mustahik', $jumlahMustahik.' orang terdata', 'bidang_sosial', $jumlahMustahik > 0, $u->hasRole('bidang_sosial') ? '/mustahik' : null],
@@ -20,26 +23,59 @@
         $peran = ['bidang_sosial' => 'Bidang Sosial', 'bendahara' => 'Bendahara', 'ketua' => 'Ketua'];
     @endphp
 
-    <section class="hero">
-        <div>
-            <h1>Selamat datang, {{ $u->name }}</h1>
-            <p>{{ config('zakat.cakupan') }}.</p>
-            <p>{{ $p ? 'Periode berjalan: '.$p->nama : 'Belum ada periode penilaian.' }}</p>
-            <p class="hero-next">
+    <header class="intro">
+        <h1>Sistem Penyaluran Zakat</h1>
+        <p>Membantu pengurus Masjid Al Muhajirin Cibubur menentukan siapa yang didahulukan menerima <strong>zakat fitrah</strong> dan <strong>zakat maal</strong>. Peringkat dihitung dengan metode Fuzzy Mamdani; keputusan akhir tetap pada pengurus.</p>
+    </header>
+
+    <div class="next">
+        <p>
+            <strong>{{ $p ? $p->nama : 'Belum ada periode penilaian' }}</strong>
+            <span>
                 @if(! $berikut) Seluruh penyaluran periode ini sudah selesai.
                 @elseif($u->hasRole($berikut[2])) Langkah Anda berikutnya: {{ $berikut[0] }}.
                 @else Menunggu {{ $peran[$berikut[2]] }}: {{ $berikut[0] }}.
                 @endif
-            </p>
-        </div>
-        <a class="hero-btn" href="{{ url($berikut && $u->hasRole($berikut[2]) && $berikut[4] ? $berikut[4] : $halaman) }}">{{ $berikut && $u->hasRole($berikut[2]) ? 'Kerjakan sekarang' : 'Lihat periode' }}</a>
-    </section>
+            </span>
+        </p>
+        <a class="btn" href="{{ url($berikut && $u->hasRole($berikut[2]) && $berikut[4] ? $berikut[4] : $halaman) }}">{{ $berikut && $u->hasRole($berikut[2]) ? 'Kerjakan' : 'Lihat periode' }}</a>
+    </div>
 
     <div class="kpi">
-        <div><span>Data mustahik</span><strong>{{ $jumlahMustahik }}</strong></div>
-        <div><span>Penerima ditetapkan</span><strong>{{ $penerima->count() }}</strong></div>
-        <div><span>Sudah disalurkan</span><strong>{{ $tersalur }}</strong></div>
-        <div><span>Dana tersedia</span><strong>{{ $p?->dana_tersedia === null ? '-' : 'Rp'.number_format($p->dana_tersedia, 0, ',', '.') }}</strong></div>
+        <div><span>Data mustahik</span><strong>{{ $jumlahMustahik }}</strong><small>{{ $belumLengkap ? $belumLengkap.' berkas belum lengkap' : 'Berkas lengkap semua' }}</small></div>
+        <div><span>Penerima ditetapkan</span><strong>{{ $penerima->count() }}</strong><small>Kuota: {{ $p?->kuotaPenerima() ?? '-' }}</small></div>
+        <div><span>Sudah disalurkan</span><strong>{{ $tersalur }}</strong><small>{{ $rp($penerima->sum('jumlah_disalurkan')) }}</small></div>
+        <div><span>Dana tersedia</span><strong>{{ $rp($p?->dana_tersedia) }}</strong><small>Sisa: {{ $rp($sisa) }}</small></div>
+    </div>
+
+    <div class="info">
+        <section class="card">
+            <h2>Zakat yang disalurkan</h2>
+            <dl>
+                <dt>Zakat fitrah</dt>
+                <dd>Zakat wajib setiap jiwa muslim pada bulan Ramadan, ditunaikan sebelum salat Idulfitri berupa beras atau uang.</dd>
+                <dt>Zakat maal</dt>
+                <dd>Zakat atas harta yang sudah mencapai batas wajib (nisab), misalnya simpanan, emas, atau hasil usaha.</dd>
+            </dl>
+        </section>
+        <section class="card">
+            <h2>Siapa yang berhak</h2>
+            <dl>
+                <dt>Fakir</dt>
+                <dd>Tidak memiliki harta dan penghasilan yang layak untuk kebutuhan pokok.</dd>
+                <dt>Miskin</dt>
+                <dd>Memiliki harta atau penghasilan, tetapi tidak mencukupi kebutuhan pokok.</dd>
+            </dl>
+        </section>
+        <section class="card">
+            <h2>Syarat dan penilaian</h2>
+            <dl>
+                <dt>Syarat berkas</dt>
+                <dd>Terdata resmi di masjid, KTP, Kartu Keluarga, dan SKTM.</dd>
+                <dt>Yang dinilai</dt>
+                <dd>Penghasilan, jumlah tanggungan, kondisi tempat tinggal, dan kondisi kesehatan.</dd>
+            </dl>
+        </section>
     </div>
 
     <div class="dash">
