@@ -37,6 +37,13 @@
                     <label><input type="checkbox" name="{{ $kolom }}" value="1" @checked(old('_token') ? old($kolom) : $mustahik->$kolom)><span><b>{{ $nama }}</b></span></label>
                 @endforeach
             </div>
+            @if($mustahik->exists && ($unggahan = $mustahik->berkasAda()))
+                <p class="actions unggahan">Berkas yang diunggah:
+                    @foreach($unggahan as $jenis)
+                        <a class="btn secondary" href="{{ url('/mustahik/'.$mustahik->id.'/berkas/'.$jenis) }}" target="_blank" rel="noopener">Lihat {{ \App\Models\Mustahik::BERKAS[$jenis] }}</a>
+                    @endforeach
+                </p>
+            @endif
         </section>
 
         <section class="bagian" aria-labelledby="b3">

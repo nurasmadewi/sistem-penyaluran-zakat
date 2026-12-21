@@ -4,7 +4,7 @@
     <div class="publik">
     <h1>Pendaftaran penerima zakat</h1>
     <p class="muted">Masjid Al Muhajirin Cibubur. Setelah mengirim, Anda mendapat kode untuk mengecek status. Pengurus akan memeriksa KTP dan Kartu Keluarga.</p>
-    <form method="POST" action="{{ url('/daftar') }}" class="stack isian">
+    <form method="POST" action="{{ url('/daftar') }}" class="stack isian" enctype="multipart/form-data">
         @csrf
         <section class="bagian" aria-labelledby="b1">
             <header><span aria-hidden="true">1</span><div><h2 id="b1">Data diri</h2></div></header>
@@ -33,8 +33,19 @@
                 </div>
             </div>
         </section>
+        <section class="bagian" aria-labelledby="bu">
+            <header><span aria-hidden="true">2</span><div><h2 id="bu">Unggah berkas</h2><p>Foto atau PDF, paling besar 5 MB per berkas. Hanya dibuka oleh pengurus.</p></div></header>
+            <div class="form-grid">
+                @foreach(\App\Models\Mustahik::BERKAS as $jenis => $nama)
+                    <div class="field">
+                        <label for="berkas_{{ $jenis }}">{{ $nama }}{{ $jenis === 'sktm' ? ' (bila ada)' : '' }}</label>
+                        <input type="file" id="berkas_{{ $jenis }}" name="berkas_{{ $jenis }}" accept=".jpg,.jpeg,.png,.pdf" @required($jenis !== 'sktm')>
+                    </div>
+                @endforeach
+            </div>
+        </section>
         <section class="bagian" aria-labelledby="b2">
-            <header><span aria-hidden="true">2</span><div><h2 id="b2">Rekening</h2><p>Untuk zakat berupa uang. Kosongkan bila ingin menerima tunai.</p></div></header>
+            <header><span aria-hidden="true">3</span><div><h2 id="b2">Rekening</h2><p>Untuk zakat berupa uang. Kosongkan bila ingin menerima tunai.</p></div></header>
             @include('mustahik._rekening', ['mustahik' => null])
         </section>
         <div class="simpan">

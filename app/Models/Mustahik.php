@@ -6,6 +6,7 @@ use Database\Factories\MustahikFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 #[Fillable(['nama', 'alamat', 'golongan', 'penghasilan', 'tanggungan', 'skor_tempat_tinggal', 'skor_kesehatan', 'penilaian_pengurus', 'catatan', 'terdata', 'ada_ktp', 'ada_kk', 'ada_sktm', 'hp', 'nama_bank', 'no_rekening', 'atas_nama'])]
@@ -19,8 +20,18 @@ class Mustahik extends Model
     /** Syarat dasar sebelum dinilai. SKTM hanya pelengkap. */
     public const SYARAT = ['terdata' => 'Diverifikasi pengurus', 'ada_ktp' => 'KTP', 'ada_kk' => 'Kartu Keluarga'];
 
+    /** Berkas yang bisa diunggah saat mendaftar. */
+    public const BERKAS = ['ktp' => 'KTP', 'kk' => 'Kartu Keluarga', 'sktm' => 'SKTM'];
+
+    /** @return list<string> jenis berkas yang sudah diunggah */
+    public function berkasAda(): array
+    {
+        return DB::table('berkas')->where('mustahik_id', $this->id)->pluck('jenis')->all();
+    }
+
     protected static function booted(): void
     {
+        static::deleted(fn (self $m) => DB::table('berkas')->where('mustahik_id', $m->id)->delete());
         // kode untuk cek status; acak agar tidak bisa ditebak
         static::creating(fn (self $m) => $m->kode ??= Str::upper(Str::random(8)));
     }

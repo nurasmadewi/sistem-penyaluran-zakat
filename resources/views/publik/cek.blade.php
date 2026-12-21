@@ -23,7 +23,7 @@
         <section class="bagian">
             <h2>{{ $m->nama }}</h2>
             @if(! $m->terdata)
-                <p>Status: <strong>Menunggu verifikasi pengurus.</strong> Siapkan KTP dan Kartu Keluarga.</p>
+                <p>Status: <strong>Menunggu verifikasi pengurus.</strong> Pengurus sedang memeriksa data dan berkas Anda.</p>
             @elseif($m->kurang())
                 <p>Status: <strong>Berkas belum lengkap.</strong> Kurang: {{ implode(', ', $m->kurang()) }}.</p>
             @elseif($penerimaan->isEmpty())

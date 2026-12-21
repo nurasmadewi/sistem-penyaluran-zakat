@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\MustahikRequest;
 use App\Models\Mustahik;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class MustahikController extends Controller
 {
@@ -44,6 +45,20 @@ class MustahikController extends Controller
         $mustahik->update($request->validated());
 
         return redirect('/mustahik')->with('status', 'Data mustahik diperbarui.');
+    }
+
+    public function berkas(Mustahik $mustahik, string $jenis)
+    {
+        $b = DB::table('berkas')->where('mustahik_id', $mustahik->id)->where('jenis', $jenis)->first();
+        abort_if($b === null, 404);
+        $akhiran = ['application/pdf' => 'pdf', 'image/png' => 'png'][$b->mime] ?? 'jpg';
+
+        return response($b->isi, 200, [
+            'Content-Type' => $b->mime,
+            'Content-Disposition' => 'inline; filename="'.$jenis.'.'.$akhiran.'"',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     public function destroy(Mustahik $mustahik)

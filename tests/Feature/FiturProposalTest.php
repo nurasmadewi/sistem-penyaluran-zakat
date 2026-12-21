@@ -9,6 +9,8 @@ use App\Models\Periode;
 use App\Models\User;
 use App\Services\PenilaianService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class FiturProposalTest extends TestCase
@@ -140,12 +142,26 @@ class FiturProposalTest extends TestCase
         $this->assertStringContainsString('1111111', $p->fresh()->tujuan($periode));
     }
 
+    public function test_pendaftaran_menolak_tanpa_berkas_atau_berkas_berbahaya(): void
+    {
+        User::factory()->create();
+        $data = ['nama' => 'Warga', 'alamat' => 'Jl. A', 'penghasilan' => 0, 'tanggungan' => 1];
+        $this->post('/daftar', $data)->assertSessionHasErrors(['berkas_ktp', 'berkas_kk']);
+        $this->post('/daftar', $data + [
+            'berkas_ktp' => UploadedFile::fake()->create('x.html', 1, 'text/html'),
+            'berkas_kk' => UploadedFile::fake()->create('kk.jpg', 6000, 'image/jpeg'),
+        ])->assertSessionHasErrors(['berkas_ktp', 'berkas_kk']);
+        $this->assertSame(0, Mustahik::count());
+    }
+
     public function test_pendaftaran_publik_menunggu_verifikasi_dan_bisa_dicek(): void
     {
         User::factory()->create();
         $this->get('/daftar')->assertOk();
         $this->post('/daftar', ['nama' => 'Warga', 'alamat' => 'Jl. A', 'penghasilan' => '500.000', 'tanggungan' => 2,
-            'nama_bank' => 'BSI', 'no_rekening' => '1234567890', 'terdata' => 1, 'skor_kesehatan' => 90])->assertRedirect('/cek');
+            'nama_bank' => 'BSI', 'no_rekening' => '1234567890', 'terdata' => 1,
+            'berkas_ktp' => UploadedFile::fake()->createWithContent('ktp.pdf', "%PDF-1.4\0\xff isi"),
+            'berkas_kk' => UploadedFile::fake()->create('kk.jpg', 10, 'image/jpeg'), 'skor_kesehatan' => 90])->assertRedirect('/cek');
 
         $m = Mustahik::where('nama', 'Warga')->firstOrFail();
         $this->assertFalse((bool) $m->terdata);
@@ -156,6 +172,14 @@ class FiturProposalTest extends TestCase
         $this->post('/cek', ['kode' => strtolower($m->kode)])->assertOk()->assertSee('Menunggu verifikasi')->assertDontSee('1234567890');
         $this->post('/cek', ['kode' => 'SALAH123'])->assertSee('Kode tidak ditemukan');
         $this->get('/mustahik')->assertRedirect('/login');
+        $this->get("/mustahik/{$m->id}/berkas/ktp")->assertRedirect('/login');
+
+        $this->sebagai('bendahara')->get("/mustahik/{$m->id}/berkas/ktp")->assertForbidden();
+        $this->sebagai('sekretaris')->get("/mustahik/{$m->id}/berkas/ktp")->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff')->assertContent("%PDF-1.4\0\xff isi");
+        $this->get("/mustahik/{$m->id}/edit")->assertSee('Lihat KTP');
+        $m->delete();
+        $this->assertSame(0, DB::table('berkas')->count());
     }
 
     public function test_periode_terkunci_dan_kuota(): void

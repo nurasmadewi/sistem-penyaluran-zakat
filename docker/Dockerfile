@@ -16,7 +16,8 @@ COPY docker/entrypoint.sh /usr/local/bin/zakat-entrypoint
 RUN chmod +x /usr/local/bin/zakat-entrypoint \
  && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache /data \
  && rm -f .env \
- && php artisan package:discover --ansi
+ && php artisan package:discover --ansi \
+ && printf 'upload_max_filesize=64M\npost_max_size=70M\n' > /usr/local/etc/php/conf.d/zakat.ini
 
 ENV APP_ENV=production \
     APP_DEBUG=false \
