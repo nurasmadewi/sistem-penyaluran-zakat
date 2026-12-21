@@ -23,82 +23,93 @@
             @endforeach
         </ol>
     </section>
-    <div class="toolbar">
-        <div class="toolbar-main">
-        @if(! $periode->terkunci())
-            @if(auth()->user()->hasRole('sekretaris'))
-            <form method="POST" action="{{ url('/periode/'.$periode->id.'/hitung') }}" class="inline">
-                @csrf <button class="btn" type="submit">Hitung prioritas</button>
-            </form>
-            @endif
-            @if($peringkat->isNotEmpty() && $periode->kuotaPenerima() !== null && auth()->user()->hasRole('sekretaris'))
-                <form method="POST" action="{{ url('/periode/'.$periode->id.'/tetapkan-otomatis') }}" class="inline">
-                    @csrf <button class="btn" type="submit">Tetapkan otomatis</button>
-                </form>
-            @endif
-            @if($peringkat->isNotEmpty() && auth()->user()->hasRole('sekretaris'))
-                <form method="POST" action="{{ url('/periode/'.$periode->id.'/kunci') }}" class="inline"
-                      data-confirm="Kunci periode ini? Penerima dan anggaran tidak bisa diubah lagi.">
-                    @csrf <button class="btn secondary" type="submit">Kunci periode</button>
-                </form>
-            @endif
-        @endif
-        </div>
-        <div class="toolbar-tools">
-        <a class="btn secondary" href="{{ url('/periode/'.$periode->id.'/penerima') }}">Daftar penerima</a>
-        <a class="btn secondary" href="{{ url('/periode/'.$periode->id.'/kesesuaian') }}">Laporan kesesuaian</a>
-        @if(auth()->user()->hasRole('sekretaris', 'bendahara'))
-        <a class="btn secondary" href="{{ url('/periode/'.$periode->id.'/cetak') }}" target="_blank" rel="noopener">Cetak peringkat</a>
-        <a class="btn secondary" href="{{ url('/periode/'.$periode->id.'/laporan') }}" target="_blank" rel="noopener">Laporan penyaluran</a>
-        <a class="btn secondary" href="{{ url('/periode/'.$periode->id.'/ekspor.csv') }}">Ekspor CSV</a>
-        @endif
-        </div>
-    </div>
-
     @php
         $kuota = $periode->kuotaPenerima();
-        $jumlahDitetapkan = $peringkat->where('ditetapkan', true)->count();
+        $jumlahDitetapkan = $penerimaSaja->count();
         $jumlahTersalurkan = $peringkat->filter(fn ($x) => $x->tersalurkan())->count();
+        $admin = auth()->user()->hasRole('sekretaris');
+        $bendahara = auth()->user()->hasRole('bendahara');
+        $url = url('/periode/'.$periode->id);
+        $pesan = match (true) {
+            $periode->terkunci() => 'Periode sudah dikunci. Hasilnya tidak berubah lagi.',
+            $periode->dana_tersedia === null => $bendahara ? 'Isi zakat yang tersedia di bawah ini.' : 'Menunggu Bendahara mengisi zakat yang tersedia.'.($peringkat->isEmpty() ? ' Prioritas sudah bisa dihitung.' : ''),
+            $peringkat->isEmpty() => 'Hitung prioritas untuk mengurutkan mustahik.',
+            $penerimaSaja->isEmpty() => 'Tetapkan penerima sesuai kuota.',
+            $berikut === 3 => 'Catat penyaluran di tabel, lalu kunci periode.',
+            default => 'Semua penerima sudah menerima. Kunci periode untuk menutupnya.',
+        };
     @endphp
-    <div class="panel" style="margin-bottom:1rem">
-        <h2 style="margin-top:0">Zakat dan kuota</h2>
-        @if(auth()->user()->hasRole('bendahara') && ! $periode->terkunci())
-        <form method="POST" action="{{ url('/periode/'.$periode->id.'/anggaran') }}" class="stack">
+    <section class="card lanjut">
+        <p><small>Langkah berikutnya</small><strong>{{ $pesan }}</strong></p>
+        <div class="actions">
+            @if($admin && ! $periode->terkunci())
+                <form method="POST" action="{{ $url }}/hitung">
+                    @csrf <button class="btn {{ $peringkat->isEmpty() ? '' : 'secondary' }}" type="submit">{{ $peringkat->isEmpty() ? 'Hitung prioritas' : 'Hitung ulang' }}</button>
+                </form>
+                @if($peringkat->isNotEmpty() && $kuota !== null && $jumlahDitetapkan < $kuota)
+                    <form method="POST" action="{{ $url }}/tetapkan-otomatis">
+                        @csrf <button class="btn {{ $penerimaSaja->isEmpty() ? '' : 'secondary' }}" type="submit">Tetapkan otomatis</button>
+                    </form>
+                @endif
+                @if($penerimaSaja->isNotEmpty())
+                    <form method="POST" action="{{ $url }}/kunci" data-confirm="Kunci periode ini? Penerima dan zakat tidak bisa diubah lagi.">
+                        @csrf <button class="btn secondary" type="submit">Kunci periode</button>
+                    </form>
+                @endif
+            @endif
+            @if($peringkat->isNotEmpty())
+                <details class="menu">
+                    <summary class="btn secondary">Laporan</summary>
+                    <div>
+                        <a href="{{ $url }}/penerima">Daftar penerima</a>
+                        <a href="{{ $url }}/kesesuaian">Laporan kesesuaian</a>
+                        @if($admin || $bendahara)
+                            <a href="{{ $url }}/laporan" target="_blank" rel="noopener">Laporan penyaluran</a>
+                            <a href="{{ $url }}/cetak" target="_blank" rel="noopener">Cetak peringkat</a>
+                            <a href="{{ $url }}/ekspor.csv">Ekspor CSV</a>
+                        @endif
+                    </div>
+                </details>
+            @endif
+        </div>
+    </section>
+
+    @if($bendahara && ! $periode->terkunci())
+    <section class="card">
+        <h2>Zakat tersedia</h2>
+        <form method="POST" action="{{ $url }}/anggaran" class="filter">
             @csrf
-            <div class="form-grid">
-                <div class="field wide" @if($periode->jenis) hidden @endif>
-                    <label for="jenis">Jenis zakat</label>
-                    <select id="jenis" name="jenis" required>
-                        <option value="">Pilih jenis</option>
-                        @foreach(\App\Models\Periode::JENIS as $k => $l)
-                            <option value="{{ $k }}" @selected(old('jenis', $periode->jenis) === $k)>{{ $l }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="field">
-                    <label for="dana_tersedia">Zakat tersedia ({{ $periode->satuan() }})</label>
-                    <input type="number" id="dana_tersedia" name="dana_tersedia" min="0" step="any" value="{{ old('dana_tersedia', $periode->dana_tersedia) }}" required placeholder="Contoh: {{ $periode->beras() ? 150 : 15000000 }}">
-                </div>
-                <div class="field">
-                    <label for="besaran_bantuan">Besaran per orang ({{ $periode->satuan() }})</label>
-                    <input type="number" id="besaran_bantuan" name="besaran_bantuan" min="0.1" step="any" value="{{ old('besaran_bantuan', $periode->besaran_bantuan) }}" required placeholder="Contoh: {{ $periode->beras() ? 5 : 500000 }}">
-                </div>
+            <div @if($periode->jenis) hidden @endif>
+                <label for="jenis">Jenis zakat</label>
+                <select id="jenis" name="jenis" required>
+                    <option value="">Pilih jenis</option>
+                    @foreach(\App\Models\Periode::JENIS as $k => $l)
+                        <option value="{{ $k }}" @selected(old('jenis', $periode->jenis) === $k)>{{ $l }}</option>
+                    @endforeach
+                </select>
             </div>
-            <div class="actions"><button class="btn secondary" type="submit">Simpan</button></div>
+            <div>
+                <label for="dana_tersedia">Total ({{ $periode->satuan() }})</label>
+                <input type="number" step="any" min="0" id="dana_tersedia" name="dana_tersedia" value="{{ old('dana_tersedia', $periode->dana_tersedia) }}" required placeholder="Contoh: {{ $periode->beras() ? 150 : 15000000 }}">
+            </div>
+            <div>
+                <label for="besaran_bantuan">Per orang ({{ $periode->satuan() }})</label>
+                <input type="number" step="any" min="0.1" id="besaran_bantuan" name="besaran_bantuan" value="{{ old('besaran_bantuan', $periode->besaran_bantuan) }}" required placeholder="Contoh: {{ $periode->beras() ? 5 : 500000 }}">
+            </div>
+            <button class="btn" type="submit">Simpan</button>
         </form>
-        @endif
-        @if($kuota !== null)
-            <dl class="angka">
-                <div><dt>Zakat tersedia</dt><dd>{{ $periode->format($periode->dana_tersedia) }}</dd></div>
-                <div><dt>Per orang</dt><dd>{{ $periode->format($periode->besaran_bantuan) }}</dd></div>
-                <div><dt>Kuota</dt><dd>{{ $kuota }} orang</dd></div>
-                <div><dt>Ditetapkan</dt><dd>{{ $jumlahDitetapkan }}</dd></div>
-                <div><dt>Tersalurkan</dt><dd>{{ $jumlahTersalurkan }}</dd></div>
-            </dl>
-        @else
-            <p class="muted" style="margin:0.5rem 0 0">Zakat tersedia dan besaran per orang belum diisi oleh Bendahara.</p>
-        @endif
-    </div>
+    </section>
+    @endif
+
+    @if($kuota !== null)
+        <dl class="angka">
+            <div><dt>Zakat tersedia</dt><dd>{{ $periode->format($periode->dana_tersedia) }}</dd></div>
+            <div><dt>Per orang</dt><dd>{{ $periode->format($periode->besaran_bantuan) }}</dd></div>
+            <div><dt>Kuota</dt><dd>{{ $kuota }} orang</dd></div>
+            <div><dt>Ditetapkan</dt><dd>{{ $jumlahDitetapkan }}</dd></div>
+            <div><dt>Tersalurkan</dt><dd>{{ $jumlahTersalurkan }}</dd></div>
+        </dl>
+    @endif
 
     @if($peringkat->isEmpty())
         <div class="alert warn">

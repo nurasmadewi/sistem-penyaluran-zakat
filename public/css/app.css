@@ -499,6 +499,19 @@ td.skor.hijau>i>i{background:#2b9a73}
 .alur.empat{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:620px){.alur.empat{grid-template-columns:1fr}}
 
+.lanjut{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem}
+.lanjut p{margin:0}
+.lanjut small{display:block;color:var(--muted)}
+.lanjut .actions{margin:0}
+.card+.angka,.card+h2{margin-top:1rem}
+.menu{position:relative}
+.menu summary{list-style:none;cursor:pointer}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary::after{content:"\25BE";margin-left:.4rem}
+.menu>div{position:absolute;right:0;top:calc(100% + .35rem);z-index:5;min-width:13rem;padding:.35rem;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0000001a}
+.menu>div a{display:block;padding:.5rem .75rem;border-radius:6px;text-decoration:none}
+.menu>div a:hover{background:var(--green-tint)}
+
 /* cetak */
 .cetak .container{max-width:1100px}
 .tanda-tangan{display:flex;justify-content:space-between;gap:2rem;margin-top:3rem;text-align:center}
