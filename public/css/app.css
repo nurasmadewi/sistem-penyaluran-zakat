@@ -541,8 +541,9 @@ td.skor.hijau>i>i{background:#2b9a73}
 .kelompok.ubah>summary{display:inline-flex;align-items:center;gap:.4rem;list-style:none;font-weight:400}
 .kelompok.ubah>summary::-webkit-details-marker{display:none}
 
-.pilihan .massal{display:none;margin:0 0 .75rem}
-.pilihan:has(tbody input:checked) .massal{display:block}
+.judul-tabel .alat{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.judul-tabel .alat form{margin:0}
+.auth-page .judul-tabel .alat .btn:disabled{background:#dfe1e4;border-color:#dfe1e4;color:#6b7076;cursor:not-allowed}
 .pilihan table input[type=checkbox]{width:1rem;height:1rem;min-height:0;vertical-align:middle;margin:0 .15rem 0 0;accent-color:var(--green)}
 
 /* cetak */

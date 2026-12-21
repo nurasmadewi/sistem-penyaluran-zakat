@@ -120,6 +120,10 @@
                 <h2>Urutan penerima</h2>
                 <p>Peringkat ini hanya saran; keputusan akhir ada pada pengurus.</p>
             </div>
+            <div class="alat">
+            @if($bendahara && ! $periode->terkunci())
+                <button class="btn" type="submit" form="massal" id="tetapkan-massal" disabled>Tetapkan yang dicentang</button>
+            @endif
             <form method="GET" action="{{ url('/periode/'.$periode->id) }}">
                 <select name="lihat" aria-label="Tampilkan" data-kirim>
                     @foreach(['' => 'Semua', 'penerima' => 'Sudah ditetapkan', 'belum' => 'Belum ditetapkan'] as $v => $l)
@@ -127,13 +131,12 @@
                     @endforeach
                 </select>
             </form>
+            </div>
         </div>
         @php $bisaPilih = $bendahara && ! $periode->terkunci(); @endphp
         <div class="pilihan">
         @if($bisaPilih)
-        <form id="massal" class="massal" method="POST" action="{{ $url }}/tetapkan">
-            @csrf <button class="btn" type="submit">Tetapkan yang dicentang</button>
-        </form>
+        <form id="massal" method="POST" action="{{ $url }}/tetapkan">@csrf</form>
         @endif
         <div class="table-wrap" tabindex="0">
             <table class="mustahik">

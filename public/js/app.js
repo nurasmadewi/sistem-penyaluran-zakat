@@ -16,6 +16,12 @@
     e.target.closest('table').querySelectorAll('tbody input[type=checkbox]').forEach(function (c) { c.checked = e.target.checked; });
   });
 
+  // tombol tetapkan hidup hanya bila ada baris yang dicentang (dijalankan setelah "centang semua")
+  document.addEventListener('change', function () {
+    var tombol = document.getElementById('tetapkan-massal');
+    if (tombol) { tombol.disabled = !document.querySelector('input[form="massal"]:checked'); }
+  });
+
   // satuan mengikuti bentuk zakat: <select data-jenis> dan <span data-satuan> dalam satu form
   function satuan(sel) {
     var teks = { fitrah: 'kg', maal: 'Rp' }[sel.value] || 'kg / Rp';
