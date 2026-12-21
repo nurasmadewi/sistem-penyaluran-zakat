@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\InvalidBackupException;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PDO;
@@ -52,6 +53,8 @@ class BackupService
                 : new InvalidBackupException('Pemulihan gagal; data semula dikembalikan.', 0, $e);
         }
         DB::reconnect();
+        // Cadangan lama belum punya kolom atau tabel yang ditambahkan sesudahnya.
+        Artisan::call('migrate', ['--force' => true]);
     }
 
     private function pathAktif(): string
