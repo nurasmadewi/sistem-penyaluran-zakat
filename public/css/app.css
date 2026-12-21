@@ -550,6 +550,8 @@ td.skor.hijau>i>i{background:#2b9a73}
 .auth-page table.mustahik.bercentang thead tr>:nth-child(3){z-index:2;background:#fafafa}
 .pilihan table.bercentang .cek input{margin:0}
 
+.auth-page table.mentah :is(th,td){white-space:nowrap}
+
 /* cetak */
 .cetak .container{max-width:1100px}
 .tanda-tangan{display:flex;justify-content:space-between;gap:2rem;margin-top:3rem;text-align:center}

@@ -15,4 +15,5 @@ fi
 export APP_KEY="$(cat /data/app.key)"
 
 php artisan migrate --force
-exec php artisan serve --host=0.0.0.0 --port=8000
+export PHP_CLI_SERVER_WORKERS=4
+exec php artisan serve --host=0.0.0.0 --port=8000 --no-reload

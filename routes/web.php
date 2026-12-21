@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AturanController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DatabaseController;
 use App\Http\Controllers\EksporController;
 use App\Http\Controllers\HimpunanController;
 use App\Http\Controllers\MustahikController;
@@ -63,6 +64,7 @@ Route::middleware('pengurus')->group(function () {
         Route::post('/pengguna', [PenggunaController::class, 'store']);
         Route::put('/pengguna/{user}', [PenggunaController::class, 'update']);
         Route::delete('/pengguna/{user}', [PenggunaController::class, 'destroy']);
+        Route::get('/database', [DatabaseController::class, 'index']);
         Route::get('/aturan', [AturanController::class, 'index']);
         Route::post('/aturan', [AturanController::class, 'update']);
         Route::post('/aturan/reset', [AturanController::class, 'reset']);
