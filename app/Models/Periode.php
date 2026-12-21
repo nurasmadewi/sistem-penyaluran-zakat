@@ -6,12 +6,24 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['nama', 'jenis', 'dana_tersedia', 'besaran_bantuan', 'dikunci_at'])]
+#[Fillable(['nama', 'jenis', 'bentuk', 'dana_tersedia', 'besaran_bantuan', 'dikunci_at'])]
 class Periode extends Model
 {
     protected $table = 'periodes';
 
     public const JENIS = ['fitrah' => 'Zakat fitrah', 'maal' => 'Zakat maal'];
+
+    public const BENTUK = ['beras' => 'Beras (kg)', 'uang' => 'Uang (Rp)'];
+
+    public function bentukZakat(): ?string
+    {
+        return $this->bentuk ?? (['fitrah' => 'beras', 'maal' => 'uang'][$this->jenis] ?? null);
+    }
+
+    public function bentukLabel(): string
+    {
+        return self::BENTUK[$this->bentukZakat()] ?? 'Bentuk belum diisi';
+    }
 
     public function jenisLabel(): string
     {
@@ -36,10 +48,10 @@ class Periode extends Model
         return (int) floor($this->dana_tersedia / $this->besaran_bantuan + 1e-9);
     }
 
-    /** Zakat fitrah disalurkan sebagai beras (kg), zakat maal sebagai uang. */
+    /** Bentuk dipilih terpisah dari jenis: fitrah pun boleh berupa uang. */
     public function beras(): bool
     {
-        return $this->jenis === 'fitrah';
+        return $this->bentukZakat() === 'beras';
     }
 
     public function satuan(): string

@@ -199,4 +199,13 @@ class PenilaianTest extends TestCase
         $this->get('/periode')->assertOk()->assertSee('Zakat fitrah');
         $this->assertSame(1, Periode::count());
     }
+
+    public function test_zakat_fitrah_boleh_berbentuk_uang(): void
+    {
+        $this->masuk('bendahara')->post('/periode', ['nama' => 'F', 'jenis' => 'fitrah', 'bentuk' => 'uang', 'dana_tersedia' => 1000000, 'besaran_bantuan' => 50000])->assertRedirect();
+        $p = Periode::latest('id')->first();
+
+        $this->assertFalse($p->beras());
+        $this->assertSame('Rp50.000', $p->format($p->besaran_bantuan));
+    }
 }

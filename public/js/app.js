@@ -22,14 +22,14 @@
     if (tombol) { tombol.disabled = !document.querySelector('input[form="massal"]:checked'); }
   });
 
-  // satuan mengikuti bentuk zakat: <select data-jenis> dan <span data-satuan> dalam satu form
+  // satuan mengikuti bentuk zakat: <select data-bentuk> dan <span data-satuan> dalam satu form
   function satuan(sel) {
-    var teks = { fitrah: 'kg', maal: 'Rp' }[sel.value] || 'kg / Rp';
+    var teks = { beras: 'kg', uang: 'Rp' }[sel.value] || 'kg / Rp';
     sel.form.querySelectorAll('[data-satuan]').forEach(function (el) { el.textContent = teks; });
   }
-  document.querySelectorAll('select[data-jenis]').forEach(satuan);
+  document.querySelectorAll('select[data-bentuk]').forEach(satuan);
   document.addEventListener('change', function (e) {
-    if (e.target.hasAttribute && e.target.hasAttribute('data-jenis')) { satuan(e.target); }
+    if (e.target.hasAttribute && e.target.hasAttribute('data-bentuk')) { satuan(e.target); }
   });
 
   // tampilkan / sembunyikan kata sandi (checkbox & tombol ikon mata)

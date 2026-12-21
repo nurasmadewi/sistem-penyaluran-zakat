@@ -3,16 +3,26 @@
 @section('content')
     @php $bendahara = auth()->user()->hasRole('bendahara'); @endphp
     <h1>{{ $bendahara ? 'Kelola periode' : 'Periode penyaluran' }}</h1>
-    <p class="muted">{{ $bendahara ? 'Buat periode, isi zakat, lalu buka periode untuk menyalurkan. Fitrah dihitung dalam kg beras, maal dalam rupiah. Jumlah boleh diisi belakangan.' : 'Periode dikelola Bendahara. Di sini hanya untuk melihat.' }}</p>
+    <p class="muted">{{ $bendahara ? 'Buat periode, isi zakat, lalu buka periode untuk menyalurkan. Pilih jenis (fitrah atau maal) dan bentuknya (beras atau uang). Jumlah boleh diisi belakangan.' : 'Periode dikelola Bendahara. Di sini hanya untuk melihat.' }}</p>
     @if($bendahara)
     <form method="POST" action="{{ url('/periode') }}" class="filter">
         @csrf
         <div>
-            <label for="jenis">Bentuk zakat</label>
-                <select id="jenis" name="jenis" data-jenis required>
-                    <option value="">Pilih beras atau uang</option>
-                    <option value="fitrah" @selected(old('jenis') === 'fitrah')>Beras (kg), zakat fitrah</option>
-                    <option value="maal" @selected(old('jenis') === 'maal')>Uang (Rp), zakat maal</option>
+            <label for="jenis">Jenis zakat</label>
+                <select id="jenis" name="jenis" required>
+                    <option value="">Pilih jenis</option>
+                    @foreach(\App\Models\Periode::JENIS as $k => $l)
+                        <option value="{{ $k }}" @selected(old('jenis') === $k)>{{ $l }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label for="bentuk">Bentuk zakat</label>
+                <select id="bentuk" name="bentuk" data-bentuk required>
+                    <option value="">Pilih bentuk</option>
+                    @foreach(\App\Models\Periode::BENTUK as $k => $l)
+                        <option value="{{ $k }}" @selected(old('bentuk') === $k)>{{ $l }}</option>
+                    @endforeach
                 </select>
         </div>
         <div>
@@ -45,7 +55,7 @@
                     <tr>
                         <td class="num">{{ $loop->iteration }}</td>
                         <td><strong>{{ $p->nama }}</strong><small>Dibuat {{ $p->created_at->format('d/m/Y') }}</small></td>
-                        <td><span class="badge {{ $p->jenis === 'maal' ? 'sedang' : ($p->jenis ? 'rendah' : '') }}">{{ $p->jenisLabel() }}</span></td>
+                        <td><span class="badge {{ $p->jenis === 'maal' ? 'sedang' : ($p->jenis ? 'rendah' : '') }}">{{ $p->jenisLabel() }}</span><small>{{ $p->bentukLabel() }}</small></td>
                         <td class="num">{{ $p->penerima_count }} / {{ $p->kuotaPenerima() ?? '-' }}</td>
                         <td class="num">{{ $p->format($p->dana_tersedia) }}</td>
                         <td class="num">{{ $p->format($p->disalurkan ?? 0) }}</td>

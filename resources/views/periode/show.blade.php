@@ -3,7 +3,7 @@
 @section('content')
     <p class="kembali"><a class="btn secondary" href="{{ url('/periode') }}">&larr; Kembali</a></p>
     <h1>{{ $periode->nama }}</h1>
-    <p><span class="badge rendah">{{ $periode->jenisLabel() }}</span>@if($periode->terkunci()) <span class="badge">Dikunci {{ $periode->dikunci_at->format('d/m/Y') }}</span>@endif</p>
+    <p><span class="badge rendah">{{ $periode->jenisLabel() }}</span> <span class="badge sedang">{{ $periode->bentukLabel() }}</span>@if($periode->terkunci()) <span class="badge">Dikunci {{ $periode->dikunci_at->format('d/m/Y') }}</span>@endif</p>
     @php
         $penerimaSaja = $peringkat->where('ditetapkan', true);
         $langkah = [
@@ -75,19 +75,29 @@
         <form method="POST" action="{{ $url }}/anggaran" class="filter">
             @csrf
             <div>
-                <label for="jenis">Bentuk zakat</label>
-                <select id="jenis" name="jenis" data-jenis required>
-                    <option value="">Pilih beras atau uang</option>
-                    <option value="fitrah" @selected(old('jenis', $periode->jenis) === 'fitrah')>Beras (kg), zakat fitrah</option>
-                    <option value="maal" @selected(old('jenis', $periode->jenis) === 'maal')>Uang (Rp), zakat maal</option>
+                <label for="jenis">Jenis zakat</label>
+                <select id="jenis" name="jenis" required>
+                    <option value="">Pilih jenis</option>
+                    @foreach(\App\Models\Periode::JENIS as $k => $l)
+                        <option value="{{ $k }}" @selected(old('jenis', $periode->jenis) === $k)>{{ $l }}</option>
+                    @endforeach
                 </select>
             </div>
             <div>
-                <label for="dana_tersedia">Total (<span data-satuan>{{ $periode->jenis ? $periode->satuan() : 'kg / Rp' }}</span>)</label>
+                <label for="bentuk">Bentuk zakat</label>
+                <select id="bentuk" name="bentuk" data-bentuk required>
+                    <option value="">Pilih bentuk</option>
+                    @foreach(\App\Models\Periode::BENTUK as $k => $l)
+                        <option value="{{ $k }}" @selected(old('bentuk', $periode->bentukZakat()) === $k)>{{ $l }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label for="dana_tersedia">Total (<span data-satuan>{{ $periode->bentukZakat() ? $periode->satuan() : 'kg / Rp' }}</span>)</label>
                 <input type="number" step="any" min="0" id="dana_tersedia" name="dana_tersedia" value="{{ old('dana_tersedia', $periode->dana_tersedia) }}" required placeholder="Contoh: {{ $periode->beras() ? 150 : 15000000 }}">
             </div>
             <div>
-                <label for="besaran_bantuan">Per orang (<span data-satuan>{{ $periode->jenis ? $periode->satuan() : 'kg / Rp' }}</span>)</label>
+                <label for="besaran_bantuan">Per orang (<span data-satuan>{{ $periode->bentukZakat() ? $periode->satuan() : 'kg / Rp' }}</span>)</label>
                 <input type="number" step="any" min="0.1" id="besaran_bantuan" name="besaran_bantuan" value="{{ old('besaran_bantuan', $periode->besaran_bantuan) }}" required placeholder="Contoh: {{ $periode->beras() ? 5 : 500000 }}">
             </div>
             <button class="btn" type="submit">Simpan</button>

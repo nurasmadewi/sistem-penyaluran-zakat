@@ -29,9 +29,10 @@ class PeriodeController extends Controller
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
             'jenis' => ['required', Rule::in(array_keys(Periode::JENIS))],
+            'bentuk' => ['sometimes', 'required', Rule::in(array_keys(Periode::BENTUK))],
             'dana_tersedia' => ['nullable', 'required_with:besaran_bantuan', 'numeric', 'min:0', 'max:100000000000'],
             'besaran_bantuan' => ['nullable', 'required_with:dana_tersedia', 'numeric', 'min:0.1', 'max:100000000000'],
-        ], [], ['nama' => 'Nama periode', 'jenis' => 'Jenis zakat', 'dana_tersedia' => 'Total zakat', 'besaran_bantuan' => 'Bagian per orang']);
+        ], [], ['nama' => 'Nama periode', 'jenis' => 'Jenis zakat', 'bentuk' => 'Bentuk zakat', 'dana_tersedia' => 'Total zakat', 'besaran_bantuan' => 'Bagian per orang']);
         $periode = Periode::create($data);
 
         return redirect('/periode/'.$periode->id)->with('status', 'Periode dibuat. Selanjutnya klik "Hitung prioritas".');
@@ -142,10 +143,12 @@ class PeriodeController extends Controller
         }
         $data = $request->validate([
             'jenis' => ['sometimes', 'required', Rule::in(array_keys(Periode::JENIS))],
+            'bentuk' => ['sometimes', 'required', Rule::in(array_keys(Periode::BENTUK))],
             'dana_tersedia' => ['required', 'numeric', 'min:0', 'max:100000000000'],
             'besaran_bantuan' => ['required', 'numeric', 'min:0.1', 'max:100000000000'],
         ], [], [
             'jenis' => 'Jenis zakat',
+            'bentuk' => 'Bentuk zakat',
             'dana_tersedia' => 'Zakat tersedia',
             'besaran_bantuan' => 'Besaran bantuan per penerima',
         ]);
@@ -158,6 +161,11 @@ class PeriodeController extends Controller
         if (isset($data['jenis']) && $periode->jenis !== null && $data['jenis'] !== $periode->jenis
             && $periode->penilaians()->whereNotNull('tersalurkan_at')->exists()) {
             return back()->withErrors(['jenis' => 'Jenis zakat tidak bisa diubah karena sudah ada yang disalurkan.']);
+        }
+
+        if (isset($data['bentuk']) && $periode->bentukZakat() !== null && $data['bentuk'] !== $periode->bentukZakat()
+            && $periode->penilaians()->whereNotNull('tersalurkan_at')->exists()) {
+            return back()->withErrors(['bentuk' => 'Bentuk zakat tidak bisa diubah karena sudah ada yang disalurkan.']);
         }
 
         $periode->update($data);
