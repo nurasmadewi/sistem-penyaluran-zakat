@@ -43,9 +43,9 @@
                 </div>
             </details>
         @endforeach
-        <div class="actions"><button class="btn" type="submit">Simpan aturan</button></div>
+        <div class="actions ujung"><button class="btn" type="submit">Simpan aturan</button><button class="btn secondary" type="submit" form="ulang">Kembalikan ke nilai proposal</button></div>
     </form>
-    <form method="POST" action="{{ url('/aturan/reset') }}" data-confirm="Kembalikan seluruh aturan ke pengaturan awal proposal?">
-        @csrf <button class="btn secondary" type="submit">Kembalikan ke nilai proposal</button>
+    <form id="ulang" method="POST" action="{{ url('/aturan/reset') }}" data-confirm="Kembalikan seluruh aturan ke pengaturan awal proposal?">
+        @csrf
     </form>
 @endsection

@@ -44,9 +44,9 @@
             </table></div>
         @endforeach
         <p class="hint">Periode yang sudah dihitung baru berubah setelah dihitung ulang.</p>
-        <div class="actions"><button class="btn" type="submit">Simpan himpunan</button></div>
+        <div class="actions ujung"><button class="btn" type="submit">Simpan himpunan</button><button class="btn secondary" type="submit" form="ulang">Kembalikan ke nilai proposal</button></div>
     </form>
-    <form method="POST" action="{{ url('/himpunan/reset') }}" data-confirm="Kembalikan semua himpunan ke nilai proposal?">
-        @csrf <button class="btn secondary" type="submit">Kembalikan ke nilai proposal</button>
+    <form id="ulang" method="POST" action="{{ url('/himpunan/reset') }}" data-confirm="Kembalikan semua himpunan ke nilai proposal?">
+        @csrf
     </form>
 @endsection
