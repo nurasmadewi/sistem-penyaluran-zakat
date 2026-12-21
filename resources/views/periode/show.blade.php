@@ -12,14 +12,18 @@
             ['Tetapkan penerima', 'Sekretaris', $penerimaSaja->isNotEmpty()],
             ['Salurkan', 'Sekretaris', $penerimaSaja->isNotEmpty() && $penerimaSaja->every(fn ($x) => $x->tersalurkan())],
         ];
+        // admin hanya melihat langkah yang ia kerjakan
+        if (! auth()->user()->hasRole('bendahara')) {
+            array_shift($langkah);
+        }
         $berikut = collect($langkah)->search(fn ($l) => ! $l[2]);
     @endphp
     <section class="card">
-        <ol class="alur empat">
+        <ol class="alur empat" style="grid-template-columns:repeat({{ count($langkah) }},minmax(0,1fr))">
             @foreach($langkah as $i => [$judul, $oleh, $selesai])
                 <li class="{{ $selesai ? 'selesai' : ($i === $berikut ? 'kini' : '') }}">
                     <span class="titik" aria-hidden="true">{{ $selesai ? '✓' : $i + 1 }}</span>
-                    <strong>{{ $judul }}</strong><small>{{ $oleh }}</small>
+                    <strong>{{ $judul }}</strong>
                 </li>
             @endforeach
         </ol>
@@ -33,10 +37,11 @@
         $url = url('/periode/'.$periode->id);
         $pesan = match (true) {
             $periode->terkunci() => 'Periode sudah dikunci. Hasilnya tidak berubah lagi.',
-            $periode->dana_tersedia === null => $bendahara ? 'Isi zakat yang tersedia di bawah ini.' : 'Menunggu Bendahara mengisi zakat yang tersedia.'.($peringkat->isEmpty() ? ' Prioritas sudah bisa dihitung.' : ''),
+            $bendahara && $periode->dana_tersedia === null => 'Isi zakat yang tersedia di bawah ini.',
             $peringkat->isEmpty() => 'Hitung prioritas untuk mengurutkan mustahik.',
+            $periode->dana_tersedia === null => 'Penerima bisa ditetapkan setelah zakat tersedia diisi.',
             $penerimaSaja->isEmpty() => 'Tetapkan penerima sesuai kuota.',
-            $berikut === 3 => 'Catat penyaluran di tabel, lalu kunci periode.',
+            $penerimaSaja->contains(fn ($x) => ! $x->tersalurkan()) => 'Catat penyaluran di tabel, lalu kunci periode.',
             default => 'Semua penerima sudah menerima. Kunci periode untuk menutupnya.',
         };
     @endphp
