@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title SPK Zakat Al Muhajirin (Docker)
+title Sistem Penyaluran Zakat Al Muhajirin (Docker)
 
 docker info >nul 2>&1
 if errorlevel 1 (
@@ -10,7 +10,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo Menyalakan SPK Zakat Al Muhajirin...
+echo Menyalakan Sistem Penyaluran Zakat Al Muhajirin...
 docker compose up -d --build
 if errorlevel 1 (
     echo.

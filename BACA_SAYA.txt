@@ -1,4 +1,4 @@
-SPK ZAKAT AL MUHAJIRIN - PETUNJUK PEMAKAIAN
+SISTEM PENYALURAN ZAKAT AL MUHAJIRIN - PETUNJUK PEMAKAIAN
 ===========================================
 
 Syarat: Docker Desktop terpasang dan sedang berjalan.

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Beranda') SPK Zakat Masjid Al Muhajirin</title>
+    <title>@yield('title', 'Beranda') Sistem Penyaluran Zakat Masjid Al Muhajirin</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <script src="{{ asset('js/app.js') }}" defer></script>
@@ -29,7 +29,7 @@
 <header class="topbar">
     <div class="topbar-in">
         <a class="brand" href="{{ url('/') }}">
-            <span>SPK Zakat<small>Al Muhajirin Cibubur</small></span>
+            <span>Sistem Penyaluran Zakat<small>Al Muhajirin Cibubur</small></span>
         </a>
         <nav class="nav" aria-label="Menu utama">
             @php $grup = null; @endphp
