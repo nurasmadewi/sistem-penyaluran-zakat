@@ -13,13 +13,14 @@
             <div><dt>Sudah disalurkan</dt><dd>{{ $penerima->filter->tersalurkan()->count() }} orang</dd></div>
         </dl>
         <div class="table-wrap" tabindex="0"><table>
-            <thead><tr><th class="num">No</th><th>Nama</th><th>Tujuan penyaluran</th><th>Status</th></tr></thead>
+            <thead><tr><th class="num">No</th><th>Nama</th><th>Tujuan penyaluran</th><th class="num">Diterima</th><th>Status</th></tr></thead>
             <tbody>
             @foreach($penerima as $i => $p)
                 <tr>
                     <td class="num">{{ $i + 1 }}</td>
                     <td><strong>{{ $p->nama }}</strong></td>
                     <td>{{ $p->tujuan($periode) }}</td>
+                    <td class="num">{{ $periode->format($p->tersalurkan() ? $p->jumlah_disalurkan : $periode->besaran_bantuan) }}</td>
                     <td><span class="badge {{ $p->tersalurkan() ? 'rendah' : 'sedang' }}">{{ $p->tersalurkan() ? 'Disalurkan '.$p->tersalurkan_at->format('d/m/Y') : 'Belum' }}</span></td>
                 </tr>
             @endforeach

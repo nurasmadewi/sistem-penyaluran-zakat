@@ -137,7 +137,7 @@
                 <thead><tr>
                     <th class="num">No</th><th>Nama</th>
                     <th class="num">Penghasilan</th><th class="num">Tanggungan</th><th class="num">Rumah</th><th class="num">Kesehatan</th>
-                    <th class="num">Skor</th><th>Prioritas</th><th>Tindakan</th>
+                    <th class="num">Skor</th><th>Prioritas</th><th>Penetapan</th><th class="num">Diterima</th><th>Tindakan</th>
                 </tr></thead>
                 <tbody>
                 @foreach($daftar as $i => $p)
@@ -153,24 +153,30 @@
                         <td class="num">{{ \App\Models\Mustahik::level($p->skor_kesehatan) }}</td>
                         <td class="num">{{ number_format($p->z, 2, ',', '.') }}</td>
                         <td><span class="badge {{ $p->kategori }}">{{ ucfirst($p->kategori) }}</span></td>
+                        <td><span class="badge {{ $p->ditetapkan ? 'rendah' : '' }}">{{ $p->ditetapkan ? 'Ditetapkan' : 'Belum' }}</span></td>
+                        <td class="num">
+                            @if($p->tersalurkan())
+                                <strong>{{ $periode->format($p->jumlah_disalurkan) }}</strong><small>{{ $p->tersalurkan_at->format('d/m/Y') }}</small>
+                            @elseif($p->ditetapkan && $periode->besaran_bantuan !== null)
+                                {{ $periode->format($periode->besaran_bantuan) }}<small>belum disalurkan</small>
+                            @else
+                                -
+                            @endif
+                        </td>
                         <td class="aksi">
                             <div class="cell-actions">
                                 <a class="btn secondary" href="{{ url('/penilaian/'.$p->id) }}">Rincian</a>
                                 @if($bendahara && ! $periode->terkunci())
                                 <form method="POST" action="{{ url('/penilaian/'.$p->id.'/tetapkan') }}" class="table-form">
                                     @csrf
-                                    <button class="btn {{ $p->ditetapkan ? '' : 'secondary' }}" type="submit">{{ $p->ditetapkan ? '✔ Penerima' : 'Tetapkan' }}</button>
+                                    <button class="btn secondary" type="submit">{{ $p->ditetapkan ? 'Batalkan' : 'Tetapkan' }}</button>
                                 </form>
-                                @elseif($p->ditetapkan)
-                                    <span class="badge rendah">✔ Penerima</span>
                                 @endif
-                                @if($p->ditetapkan && $bendahara && ! ($periode->terkunci() && $p->tersalurkan()))
+                                @if($bendahara && $p->ditetapkan && ! ($periode->terkunci() && $p->tersalurkan()))
                                 <form method="POST" action="{{ url('/penilaian/'.$p->id.'/salurkan') }}" class="table-form">
                                     @csrf
-                                    <button class="btn {{ $p->tersalurkan() ? '' : 'secondary' }}" type="submit">{{ $p->tersalurkan() ? '✔ Tersalurkan' : 'Catat salurkan' }}</button>
+                                    <button class="btn {{ $p->tersalurkan() ? 'secondary' : '' }}" type="submit">{{ $p->tersalurkan() ? 'Batal salur' : 'Salurkan' }}</button>
                                 </form>
-                                @elseif($p->tersalurkan())
-                                    <span class="badge rendah">✔ Tersalurkan</span>
                                 @endif
                             </div>
                         </td>
