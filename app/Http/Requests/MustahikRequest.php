@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Mustahik;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
 
 class MustahikRequest extends FormRequest
 {
@@ -37,13 +38,27 @@ class MustahikRequest extends FormRequest
         return data_get($data, $key, $default);
     }
 
+    /** Saat verifikasi hanya penilaian pengurus yang disimpan; isian warga tidak bisa diubah. */
     public function rules(): array
+    {
+        $aturan = $this->semuaAturan();
+        $mustahik = $this->route('mustahik');
+        if ($mustahik && ! $mustahik->terdata) {
+            $aturan = Arr::only($aturan, ['golongan', 'status_rumah', 'skor_tempat_tinggal', 'skor_kesehatan', 'penilaian_pengurus', 'catatan']);
+            $aturan['status_rumah'][0] = 'required';
+        }
+
+        return $aturan;
+    }
+
+    private function semuaAturan(): array
     {
         return [
             'nama' => ['required', 'string', 'max:150'],
             'alamat' => ['nullable', 'string', 'max:500'],
             'tanggal_lahir' => ['nullable', 'date_format:Y-m-d', 'before:today', 'after:1900-01-01'],
             'golongan' => ['required', 'in:fakir,miskin'],
+            'status_rumah' => ['nullable', 'in:'.implode(',', array_keys(Mustahik::STATUS_RUMAH))],
             'penghasilan' => ['required', 'integer', 'min:0', 'max:1000000000'],
             'tanggungan' => ['required', 'integer', 'min:0', 'max:50'],
             'skor_tempat_tinggal' => ['required', 'integer', 'min:0', 'max:100'],
@@ -71,6 +86,7 @@ class MustahikRequest extends FormRequest
             'alamat' => 'Alamat',
             'tanggal_lahir' => 'Tanggal lahir',
             'golongan' => 'Golongan',
+            'status_rumah' => 'Status rumah',
             'penghasilan' => 'Penghasilan',
             'tanggungan' => 'Jumlah tanggungan',
             'skor_tempat_tinggal' => 'Skor tempat tinggal',

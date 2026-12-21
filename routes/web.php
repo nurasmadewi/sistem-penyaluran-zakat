@@ -31,7 +31,7 @@ Route::middleware('pengurus')->group(function () {
     ]));
 
     Route::middleware('peran:sekretaris')->group(function () {
-        Route::resource('mustahik', MustahikController::class)->except('show');
+        Route::resource('mustahik', MustahikController::class)->only('index', 'edit', 'update', 'destroy'); // data baru hanya lewat /daftar
         Route::get('/mustahik/{mustahik}/berkas/{jenis}', [MustahikController::class, 'berkas']);
         Route::post('/periode', [PeriodeController::class, 'store']);
         Route::post('/periode/{periode}/hitung', [PeriodeController::class, 'hitung']);

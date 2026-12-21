@@ -40,21 +40,9 @@ class MustahikController extends Controller
         ]);
     }
 
-    public function create()
-    {
-        return view('mustahik.form', ['mustahik' => new Mustahik(['golongan' => 'miskin'])]);
-    }
-
-    public function store(MustahikRequest $request)
-    {
-        Mustahik::create($request->validated());
-
-        return redirect('/mustahik')->with('status', 'Data mustahik ditambahkan.');
-    }
-
     public function edit(Mustahik $mustahik)
     {
-        return view('mustahik.form', ['mustahik' => $mustahik]);
+        return view($mustahik->terdata ? 'mustahik.form' : 'mustahik.verifikasi', ['mustahik' => $mustahik]);
     }
 
     public function update(MustahikRequest $request, Mustahik $mustahik)

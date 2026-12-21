@@ -34,6 +34,20 @@ class MustahikTest extends TestCase
         ], $override);
     }
 
+    public function test_saat_verifikasi_data_pendaftar_tidak_bisa_diubah(): void
+    {
+        $m = Mustahik::factory()->create(['nama' => 'Asli', 'penghasilan' => 500000, 'tanggungan' => 3, 'terdata' => false]);
+        $this->masuk()->get("/mustahik/{$m->id}/edit")->assertSee('Data pendaftar')->assertDontSee('name="nama"', false);
+        $this->put("/mustahik/{$m->id}", ['nama' => 'Palsu', 'penghasilan' => 0, 'tanggungan' => 9, 'golongan' => 'fakir',
+            'status_rumah' => 'kontrak', 'skor_tempat_tinggal' => 25, 'skor_kesehatan' => 50, 'ada_ktp' => 1, 'ada_kk' => 1, 'terdata' => 1])
+            ->assertSessionHasNoErrors();
+
+        $m->refresh();
+        $this->assertSame(['Asli', 500000, 3], [$m->nama, $m->penghasilan, $m->tanggungan]);
+        $this->assertSame(['fakir', 'kontrak', 25], [$m->golongan, $m->status_rumah, $m->skor_tempat_tinggal]);
+        $this->assertSame([], $m->kurang());
+    }
+
     public function test_tabel_dibagi_halaman_dan_bisa_difilter(): void
     {
         Mustahik::factory()->count(12)->create(['golongan' => 'miskin', 'terdata' => true, 'ada_ktp' => true, 'ada_kk' => true]);
@@ -50,27 +64,26 @@ class MustahikTest extends TestCase
         $this->get('/mustahik')->assertRedirect('/login');
     }
 
-    public function test_tambah_data_valid_tersimpan(): void
+    public function test_admin_tidak_bisa_menambah_mustahik(): void
     {
-        $this->masuk()->post('/mustahik', $this->data())->assertRedirect('/mustahik');
-        $this->assertDatabaseHas('mustahiks', [
-            'nama' => 'Budi Santoso', 'penghasilan' => 1000000, 'tanggungan' => 4,
-            'skor_tempat_tinggal' => 40, 'golongan' => 'miskin', 'penilaian_pengurus' => null,
-        ]);
+        $this->masuk()->post('/mustahik', $this->data())->assertStatus(405);
+        $this->assertSame(0, Mustahik::count());
     }
 
     public function test_nilai_nol_adalah_data_sah(): void
     {
-        $this->masuk()->post('/mustahik', $this->data(['penghasilan' => 0, 'tanggungan' => 0, 'skor_tempat_tinggal' => 0]))
+        $m = Mustahik::factory()->create();
+        $this->masuk()->put("/mustahik/{$m->id}", $this->data(['penghasilan' => 0, 'tanggungan' => 0, 'skor_tempat_tinggal' => 0]))
             ->assertSessionHasNoErrors();
-        $this->assertSame(1, Mustahik::count());
+        $this->assertSame(0, $m->fresh()->penghasilan);
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('dataTidakValid')]
     public function test_validasi_menolak(array $override, string $kolom): void
     {
-        $this->masuk()->post('/mustahik', $this->data($override))->assertSessionHasErrors($kolom);
-        $this->assertSame(0, Mustahik::count());
+        $m = Mustahik::factory()->create(['nama' => 'Tetap']);
+        $this->masuk()->put("/mustahik/{$m->id}", $this->data($override))->assertSessionHasErrors($kolom);
+        $this->assertSame('Tetap', $m->fresh()->nama);
     }
 
     public static function dataTidakValid(): array

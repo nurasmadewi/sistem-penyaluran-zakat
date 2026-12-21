@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
-#[Fillable(['nama', 'alamat', 'golongan', 'penghasilan', 'tanggungan', 'skor_tempat_tinggal', 'skor_kesehatan', 'penilaian_pengurus', 'catatan', 'terdata', 'ada_ktp', 'ada_kk', 'ada_sktm', 'hp', 'nama_bank', 'no_rekening', 'atas_nama', 'tanggal_lahir'])]
+#[Fillable(['nama', 'alamat', 'golongan', 'penghasilan', 'tanggungan', 'skor_tempat_tinggal', 'skor_kesehatan', 'penilaian_pengurus', 'catatan', 'terdata', 'ada_ktp', 'ada_kk', 'ada_sktm', 'hp', 'nama_bank', 'no_rekening', 'atas_nama', 'tanggal_lahir', 'status_rumah'])]
 class Mustahik extends Model
 {
     /** @use HasFactory<MustahikFactory> */
@@ -28,14 +28,17 @@ class Mustahik extends Model
         return DB::table('berkas')->where('mustahik_id', $this->id)->pluck('jenis')->all();
     }
 
+    /** Catatan kepemilikan; tidak masuk hitungan. */
+    public const STATUS_RUMAH = ['menumpang' => 'Menumpang', 'kontrak' => 'Mengontrak', 'milik' => 'Milik sendiri'];
+
     /** Skala Likert 1-5. Disimpan sebagai 0, 25, 50, 75, 100 agar himpunan fuzzy tidak berubah. */
     public const SKALA = [
         'skor_tempat_tinggal' => [
             1 => ['Sangat buruk', 'Tidak layak huni, atap atau dinding rusak parah'],
-            2 => ['Buruk', 'Banyak kerusakan atau menumpang'],
-            3 => ['Cukup', 'Sederhana, mengontrak'],
+            2 => ['Buruk', 'Banyak kerusakan'],
+            3 => ['Cukup', 'Sederhana, rusak ringan'],
             4 => ['Baik', 'Layak, sedikit kekurangan'],
-            5 => ['Sangat baik', 'Layak dan milik sendiri'],
+            5 => ['Sangat baik', 'Layak dan terawat'],
         ],
         'skor_kesehatan' => [
             1 => ['Sakit berat', 'Tidak dapat bekerja'],

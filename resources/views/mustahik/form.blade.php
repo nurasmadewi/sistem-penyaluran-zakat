@@ -1,12 +1,12 @@
 @extends('layouts.app')
-@section('title', ! $mustahik->exists ? 'Tambah Mustahik' : ($mustahik->terdata ? 'Ubah Mustahik' : 'Verifikasi Mustahik'))
+@section('title', 'Ubah Mustahik')
 @section('content')
-    <h1>{{ ! $mustahik->exists ? 'Tambah mustahik' : ($mustahik->terdata ? 'Ubah data '.$mustahik->nama : 'Verifikasi: '.$mustahik->nama) }}</h1>
-    <p class="muted">{{ $mustahik->exists && ! $mustahik->terdata ? 'Periksa berkas, isi penilaian, centang "Data sudah diperiksa", lalu simpan.' : 'Bagian 4 boleh dikosongkan.' }}</p>
+    <h1>Ubah data {{ $mustahik->nama }}</h1>
+    <p class="muted">Bagian 4 boleh dikosongkan.</p>
     @php $unggahan = $mustahik->exists ? $mustahik->berkasAda() : []; @endphp
-    <form method="POST" action="{{ $mustahik->exists ? url('/mustahik/'.$mustahik->id) : url('/mustahik') }}" class="stack isian">
+    <form method="POST" action="{{ url('/mustahik/'.$mustahik->id) }}" class="stack isian">
         @csrf
-        @if($mustahik->exists) @method('PUT') @endif
+        @method('PUT')
 
         <section class="bagian" aria-labelledby="b1">
             <header><span aria-hidden="true">1</span><div><h2 id="b1">Identitas</h2><p>Siapa calon penerimanya.</p></div></header>
@@ -71,20 +71,7 @@
                 </div>
             </div>
 
-            @foreach(['skor_tempat_tinggal' => 'Kondisi rumah', 'skor_kesehatan' => 'Kesehatan'] as $kolom => $judul)
-                @php
-                    $pilih = old($kolom, $mustahik->$kolom === null || ($mustahik->exists && ! $mustahik->terdata && ! $mustahik->skor_tempat_tinggal && ! $mustahik->skor_kesehatan)
-                        ? null : (\App\Models\Mustahik::level($mustahik->$kolom) - 1) * 25);
-                @endphp
-                <fieldset class="field likert">
-                    <legend>{{ $judul }}</legend>
-                    <div class="pilih lima">
-                        @foreach(\App\Models\Mustahik::SKALA[$kolom] as $n => [$kata, $ket])
-                            <label><input type="radio" name="{{ $kolom }}" value="{{ ($n - 1) * 25 }}" required @checked($pilih !== null && (int) $pilih === ($n - 1) * 25)><span><b>{{ $n }}. {{ $kata }}</b><small>{{ $ket }}</small></span></label>
-                        @endforeach
-                    </div>
-                </fieldset>
-            @endforeach
+            @include('mustahik._skala')
         </section>
 
         <section class="bagian" aria-labelledby="b4">
@@ -114,7 +101,7 @@
 
         <div class="simpan">
             <a class="btn secondary" href="{{ url('/mustahik') }}">Batal</a>
-            <button class="btn" type="submit">{{ $mustahik->exists && ! $mustahik->terdata ? 'Simpan verifikasi' : 'Simpan data' }}</button>
+            <button class="btn" type="submit">Simpan data</button>
         </div>
     </form>
 @endsection

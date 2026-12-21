@@ -106,7 +106,7 @@
 
     @if($peringkat->isEmpty())
         <div class="alert warn">
-            {{ $adaMustahik ? 'Belum dihitung. Klik "Hitung prioritas".' : 'Belum ada mustahik untuk dinilai. Tambahkan data di menu Mustahik.' }}
+            {{ $adaMustahik ? 'Belum dihitung. Klik "Hitung prioritas".' : 'Belum ada mustahik untuk dinilai. Mustahik mendaftar lewat formulir pendaftaran.' }}
         </div>
     @else
         <h2>Cara membaca tabel</h2>

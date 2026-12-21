@@ -50,7 +50,7 @@ class PeriodeController extends Controller
             return back()->withErrors(['periode' => $e->getMessage()]);
         }
         $pesan = $jumlah === 0
-            ? 'Belum ada mustahik untuk dinilai. Tambahkan data di menu Mustahik.'
+            ? 'Belum ada mustahik untuk dinilai. Mustahik mendaftar lewat formulir pendaftaran.'
             : "Prioritas {$jumlah} mustahik berhasil dihitung.";
         $ditahan = Mustahik::all()->filter->kurang()->count();
         if ($ditahan > 0) {
