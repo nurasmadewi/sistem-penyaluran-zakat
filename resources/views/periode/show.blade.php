@@ -8,14 +8,10 @@
         $penerimaSaja = $peringkat->where('ditetapkan', true);
         $langkah = [
             ['Isi zakat', 'Bendahara', $periode->dana_tersedia !== null],
-            ['Hitung prioritas', 'Sekretaris', $peringkat->isNotEmpty()],
-            ['Tetapkan penerima', 'Sekretaris', $penerimaSaja->isNotEmpty()],
-            ['Salurkan', 'Sekretaris', $penerimaSaja->isNotEmpty() && $penerimaSaja->every(fn ($x) => $x->tersalurkan())],
+            ['Hitung prioritas', 'Bendahara', $peringkat->isNotEmpty()],
+            ['Tetapkan penerima', 'Bendahara', $penerimaSaja->isNotEmpty()],
+            ['Salurkan', 'Bendahara', $penerimaSaja->isNotEmpty() && $penerimaSaja->every(fn ($x) => $x->tersalurkan())],
         ];
-        // admin hanya melihat langkah yang ia kerjakan
-        if (! auth()->user()->hasRole('bendahara')) {
-            array_shift($langkah);
-        }
         $berikut = collect($langkah)->search(fn ($l) => ! $l[2]);
     @endphp
     <section class="card">
@@ -37,6 +33,7 @@
         $url = url('/periode/'.$periode->id);
         $pesan = match (true) {
             $periode->terkunci() => 'Periode sudah dikunci. Hasilnya tidak berubah lagi.',
+            ! $bendahara => 'Periode ini dikelola Bendahara.',
             $bendahara && $periode->dana_tersedia === null => 'Isi zakat yang tersedia di bawah ini.',
             $peringkat->isEmpty() => 'Hitung prioritas untuk mengurutkan mustahik.',
             $periode->dana_tersedia === null => 'Penerima bisa ditetapkan setelah zakat tersedia diisi.',
@@ -46,9 +43,9 @@
         };
     @endphp
     <section class="card lanjut">
-        <p><small>Langkah berikutnya</small><strong>{{ $pesan }}</strong></p>
+        <p><small>{{ $bendahara ? 'Langkah berikutnya' : 'Keterangan' }}</small><strong>{{ $pesan }}</strong></p>
         <div class="actions">
-            @if($admin && ! $periode->terkunci())
+            @if($bendahara && ! $periode->terkunci())
                 <form method="POST" action="{{ $url }}/hitung">
                     @csrf <button class="btn {{ $peringkat->isEmpty() ? '' : 'secondary' }}" type="submit">{{ $peringkat->isEmpty() ? 'Hitung prioritas' : 'Hitung ulang' }}</button>
                 </form>
@@ -119,7 +116,7 @@
 
     @if($peringkat->isEmpty())
         <div class="alert warn">
-            {{ $adaMustahik ? 'Belum dihitung. Klik "Hitung prioritas".' : 'Belum ada mustahik untuk dinilai. Mustahik mendaftar lewat formulir pendaftaran.' }}
+            {{ $adaMustahik ? ($bendahara ? 'Belum dihitung. Klik "Hitung prioritas".' : 'Belum dihitung.') : 'Belum ada mustahik untuk dinilai. Mustahik mendaftar lewat formulir pendaftaran.' }}
         </div>
     @else
         <div class="judul-tabel">
@@ -159,7 +156,7 @@
                         <td class="aksi">
                             <div class="cell-actions">
                                 <a class="btn secondary" href="{{ url('/penilaian/'.$p->id) }}">Rincian</a>
-                                @if(auth()->user()->hasRole('sekretaris') && ! $periode->terkunci())
+                                @if($bendahara && ! $periode->terkunci())
                                 <form method="POST" action="{{ url('/penilaian/'.$p->id.'/tetapkan') }}" class="table-form">
                                     @csrf
                                     <button class="btn {{ $p->ditetapkan ? '' : 'secondary' }}" type="submit">{{ $p->ditetapkan ? '✔ Penerima' : 'Tetapkan' }}</button>
@@ -167,7 +164,7 @@
                                 @elseif($p->ditetapkan)
                                     <span class="badge rendah">✔ Penerima</span>
                                 @endif
-                                @if($p->ditetapkan && auth()->user()->hasRole('sekretaris', 'bendahara') && ! ($periode->terkunci() && $p->tersalurkan()))
+                                @if($p->ditetapkan && $bendahara && ! ($periode->terkunci() && $p->tersalurkan()))
                                 <form method="POST" action="{{ url('/penilaian/'.$p->id.'/salurkan') }}" class="table-form">
                                     @csrf
                                     <button class="btn {{ $p->tersalurkan() ? '' : 'secondary' }}" type="submit">{{ $p->tersalurkan() ? '✔ Tersalurkan' : 'Catat salurkan' }}</button>

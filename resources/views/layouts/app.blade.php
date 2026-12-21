@@ -19,7 +19,7 @@
     $menu = [
         ['Beranda', '/', '/', null, '<path d="M3 11 12 4l9 7M5 10v10h14V10"/>'],
         ['Mustahik', '/mustahik', 'mustahik*', ['sekretaris'], '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3 3 0 0 1 0 6M17 14c2.4.6 4 2.8 4 6"/>'],
-        [$u->hasRole('bendahara') ? 'Zakat Masuk' : 'Periode', '/periode', ['periode*', 'penilaian*'], null, '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'],
+        ['Periode', '/periode', ['periode*', 'penilaian*'], null, '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'],
         ['Laporan', '/laporan', 'laporan', ['bendahara'], '<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/>'],
         ['Aturan Fuzzy', '/aturan', 'aturan*', ['sekretaris'], '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'],
         ['Himpunan Fuzzy', '/himpunan', 'himpunan*', ['sekretaris'], '<path d="M3 19h18M3 17 8 7l4 10 4-10 5 10"/>'],

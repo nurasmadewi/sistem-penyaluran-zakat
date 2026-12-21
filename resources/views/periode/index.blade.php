@@ -2,8 +2,8 @@
 @section('title', 'Periode')
 @section('content')
     @php $bendahara = auth()->user()->hasRole('bendahara'); @endphp
-    <h1>{{ $bendahara ? 'Zakat masuk' : 'Periode penyaluran' }}</h1>
-    <p class="muted">{{ $bendahara ? 'Buat periode dan isi zakat yang terkumpul. Fitrah dihitung dalam kg beras, maal dalam rupiah. Jumlah boleh diisi belakangan.' : 'Periode dan jumlah zakat diisi Bendahara. Buka periode untuk menentukan penerima.' }}</p>
+    <h1>{{ $bendahara ? 'Kelola periode' : 'Periode penyaluran' }}</h1>
+    <p class="muted">{{ $bendahara ? 'Buat periode, isi zakat, lalu buka periode untuk menyalurkan. Fitrah dihitung dalam kg beras, maal dalam rupiah. Jumlah boleh diisi belakangan.' : 'Periode dikelola Bendahara. Di sini hanya untuk melihat.' }}</p>
     @if($bendahara)
     <form method="POST" action="{{ url('/periode') }}" class="filter">
         @csrf
@@ -52,7 +52,7 @@
                         <td class="num">{{ $p->format($p->disalurkan ?? 0) }}</td>
                         @if($bendahara)<td class="num">{{ $p->dana_tersedia === null ? '-' : $p->format($p->dana_tersedia - ($p->disalurkan ?? 0)) }}</td>@endif
                         <td><span class="badge {{ $p->terkunci() ? '' : 'rendah' }}">{{ $p->terkunci() ? 'Dikunci' : 'Terbuka' }}</span></td>
-                        <td class="aksi-col"><a class="btn secondary" href="{{ url('/periode/'.$p->id) }}">{{ $bendahara && ! $p->terkunci() ? ($p->dana_tersedia === null ? 'Isi zakat' : 'Ubah zakat') : 'Buka' }}</a></td>
+                        <td class="aksi-col"><a class="btn secondary" href="{{ url('/periode/'.$p->id) }}">{{ $bendahara && ! $p->terkunci() ? ($p->dana_tersedia === null ? 'Isi zakat' : 'Kelola') : 'Lihat' }}</a></td>
                     </tr>
                 @endforeach
                 </tbody>

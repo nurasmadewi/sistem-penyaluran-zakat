@@ -32,15 +32,18 @@ Route::middleware('pengurus')->group(function () {
     Route::middleware('peran:sekretaris')->group(function () {
         Route::resource('mustahik', MustahikController::class)->only('index', 'show', 'edit', 'update', 'destroy'); // data baru hanya lewat /daftar
         Route::get('/mustahik/{mustahik}/berkas/{jenis}', [MustahikController::class, 'berkas']);
+    });
+
+    // periode dikelola bendahara; sekretaris hanya melihat
+    Route::middleware('peran:bendahara')->group(function () {
+        Route::post('/periode', [PeriodeController::class, 'store']);
+        Route::post('/periode/{periode}/anggaran', [PeriodeController::class, 'anggaran']);
         Route::post('/periode/{periode}/hitung', [PeriodeController::class, 'hitung']);
         Route::post('/periode/{periode}/tetapkan-otomatis', [PeriodeController::class, 'tetapkanOtomatis']);
         Route::post('/periode/{periode}/kunci', [PeriodeController::class, 'kunci']);
         Route::post('/penilaian/{penilaian}/tetapkan', [PenilaianController::class, 'tetapkan']);
+        Route::post('/penilaian/{penilaian}/salurkan', [PenilaianController::class, 'salurkan']);
     });
-
-    Route::post('/periode', [PeriodeController::class, 'store'])->middleware('peran:bendahara');
-    Route::post('/periode/{periode}/anggaran', [PeriodeController::class, 'anggaran'])->middleware('peran:bendahara');
-    Route::post('/penilaian/{penilaian}/salurkan', [PenilaianController::class, 'salurkan'])->middleware('peran:sekretaris,bendahara');
 
     Route::view('/laporan', 'laporan')->middleware('peran:bendahara');
     Route::get('/periode', [PeriodeController::class, 'index']);

@@ -104,10 +104,10 @@ class FiturProposalTest extends TestCase
         app(PenilaianService::class)->hitung($periode);
         $id = $periode->penilaians()->first()->id;
 
-        $this->sebagai('bendahara')->post("/penilaian/$id/tetapkan")->assertForbidden();
+        $this->sebagai('sekretaris')->post("/penilaian/$id/tetapkan")->assertForbidden();
         $this->post("/periode/{$periode->id}/tetapkan-otomatis")->assertForbidden();
         $this->post("/periode/{$periode->id}/hitung")->assertForbidden();
-        $this->get('/mustahik')->assertForbidden();
+        $this->sebagai('bendahara')->get('/mustahik')->assertForbidden();
         $this->get('/himpunan')->assertForbidden();
         $this->get("/periode/{$periode->id}/laporan")->assertOk();
         $this->sebagai('sekretaris')->post("/periode/{$periode->id}/anggaran")->assertForbidden();
@@ -124,7 +124,7 @@ class FiturProposalTest extends TestCase
         app(PenilaianService::class)->hitung($periode);
 
         $this->assertSame(2, $periode->kuotaPenerima());
-        $this->sebagai('sekretaris')->post("/periode/{$periode->id}/tetapkan-otomatis")->assertSessionHasNoErrors();
+        $this->sebagai('bendahara')->post("/periode/{$periode->id}/tetapkan-otomatis")->assertSessionHasNoErrors();
         $this->assertEqualsCanonicalizing(['A', 'B'], $periode->penilaians()->where('ditetapkan', true)->pluck('nama')->all());
         $this->assertSame('2,5 kg', $periode->format(2.5));
     }
@@ -136,7 +136,7 @@ class FiturProposalTest extends TestCase
         app(PenilaianService::class)->hitung($periode);
         $p = $periode->penilaians()->first();
         $p->update(['ditetapkan' => true]);
-        $this->sebagai('sekretaris')->post("/periode/{$periode->id}/kunci");
+        $this->sebagai('bendahara')->post("/periode/{$periode->id}/kunci");
         $m->update(['no_rekening' => '9999999']);
 
         $this->assertStringContainsString('1111111', $p->fresh()->tujuan($periode));
@@ -191,7 +191,7 @@ class FiturProposalTest extends TestCase
         app(PenilaianService::class)->hitung($periode);
         $p = $periode->penilaians()->first();
 
-        $this->sebagai('sekretaris')->post("/penilaian/{$p->id}/tetapkan");
+        $this->sebagai('bendahara')->post("/penilaian/{$p->id}/tetapkan");
         $this->assertStringContainsString('melebihi kuota', session('status'));
         $p->update(['tersalurkan_at' => now()]);
         $this->post("/penilaian/{$p->id}/tetapkan")->assertSessionHasErrors();
@@ -200,7 +200,7 @@ class FiturProposalTest extends TestCase
         $periode->update(['dikunci_at' => now()]);
         $this->sebagai('bendahara')->post("/periode/{$periode->id}/anggaran", ['dana_tersedia' => 1, 'besaran_bantuan' => 1])
             ->assertSessionHasErrors();
-        $this->sebagai('sekretaris')->post("/penilaian/{$p->id}/salurkan")->assertSessionHasErrors();
+        $this->sebagai('bendahara')->post("/penilaian/{$p->id}/salurkan")->assertSessionHasErrors();
         $this->assertTrue($p->fresh()->tersalurkan());
     }
 
@@ -212,10 +212,10 @@ class FiturProposalTest extends TestCase
         $p = $periode->penilaians()->first();
 
         $m->update(['ada_kk' => false]);
-        $this->sebagai('sekretaris')->post("/penilaian/{$p->id}/tetapkan")->assertSessionHasErrors();
+        $this->sebagai('bendahara')->post("/penilaian/{$p->id}/tetapkan")->assertSessionHasErrors();
         $m->update(['ada_kk' => true]);
         $this->post("/penilaian/{$p->id}/tetapkan");
-        $this->sebagai('sekretaris')->post("/penilaian/{$p->id}/salurkan");
+        $this->sebagai('bendahara')->post("/penilaian/{$p->id}/salurkan");
         $this->assertSame(400000, (int) $p->fresh()->jumlah_disalurkan);
 
         $this->sebagai('bendahara')->post("/periode/{$periode->id}/anggaran", ['dana_tersedia' => 1000000, 'besaran_bantuan' => 999])

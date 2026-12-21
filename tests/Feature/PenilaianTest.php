@@ -109,7 +109,7 @@ class PenilaianTest extends TestCase
         $periode = Periode::create(['nama' => 'Kosong']);
         $this->masuk()->get("/periode/{$periode->id}")
             ->assertOk()->assertSee('Belum ada mustahik untuk dinilai');
-        $this->post("/periode/{$periode->id}/hitung")->assertRedirect("/periode/{$periode->id}");
+        $this->masuk('bendahara')->post("/periode/{$periode->id}/hitung")->assertRedirect("/periode/{$periode->id}");
         $this->assertSame(0, $periode->penilaians()->count());
         $this->get('/periode')->assertOk()->assertSee('Kosong');
     }
@@ -134,7 +134,7 @@ class PenilaianTest extends TestCase
         $p = $periode->penilaians()->first();
         $this->assertSame('tinggi', $p->penilaian_pengurus);
 
-        $this->masuk('sekretaris')->post("/penilaian/{$p->id}/tetapkan")->assertRedirect();
+        $this->masuk('bendahara')->post("/penilaian/{$p->id}/tetapkan")->assertRedirect();
         $this->assertTrue($p->fresh()->ditetapkan);
 
         $this->layanan()->hitung($periode);
@@ -151,10 +151,10 @@ class PenilaianTest extends TestCase
         $periode = Periode::create(['nama' => 'P']);
         $this->layanan()->hitung($periode);
 
-        $this->masuk('sekretaris')->post("/periode/{$periode->id}/kunci")->assertRedirect("/periode/{$periode->id}");
+        $this->masuk('bendahara')->post("/periode/{$periode->id}/kunci")->assertRedirect("/periode/{$periode->id}");
         $this->assertNotNull($periode->fresh()->dikunci_at);
 
-        $this->masuk()->post("/periode/{$periode->id}/hitung")->assertSessionHasErrors();
+        $this->masuk('bendahara')->post("/periode/{$periode->id}/hitung")->assertSessionHasErrors();
         $this->expectException(LogicException::class);
         try {
             $this->layanan()->hitung($periode->fresh());

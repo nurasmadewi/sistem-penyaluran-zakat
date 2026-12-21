@@ -34,7 +34,7 @@ class PeriodeController extends Controller
         ], [], ['nama' => 'Nama periode', 'jenis' => 'Jenis zakat', 'dana_tersedia' => 'Total zakat', 'besaran_bantuan' => 'Bagian per orang']);
         $periode = Periode::create($data);
 
-        return redirect('/periode/'.$periode->id)->with('status', 'Periode dibuat. Selanjutnya Sekretaris menghitung prioritas.');
+        return redirect('/periode/'.$periode->id)->with('status', 'Periode dibuat. Selanjutnya klik "Hitung prioritas".');
     }
 
     public function show(Request $request, Periode $periode, PenilaianService $layanan)

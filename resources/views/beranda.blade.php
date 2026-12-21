@@ -23,9 +23,9 @@
         $langkah = [
             ['Verifikasi mustahik', $jumlahMustahik.' orang terdaftar', 'sekretaris', $jumlahMustahik > 0 && $menunggu->isEmpty(), $admin ? '/mustahik' : null],
             ['Zakat tersedia', $p?->dana_tersedia === null ? 'Belum diisi' : $p->format($p->dana_tersedia), 'bendahara', $p?->dana_tersedia !== null, $halaman],
-            ['Hitung prioritas', $penilaian->count().' mustahik dinilai', 'sekretaris', $penilaian->isNotEmpty(), $halaman],
-            ['Tetapkan penerima', $penerima->count().' penerima', 'sekretaris', $penerima->isNotEmpty(), $halaman],
-            ['Penyaluran', $tersalur.' dari '.$penerima->count().' tersalurkan', 'sekretaris', $penerima->isNotEmpty() && $tersalur === $penerima->count(), $halaman],
+            ['Hitung prioritas', $penilaian->count().' mustahik dinilai', 'bendahara', $penilaian->isNotEmpty(), $halaman],
+            ['Tetapkan penerima', $penerima->count().' penerima', 'bendahara', $penerima->isNotEmpty(), $halaman],
+            ['Penyaluran', $tersalur.' dari '.$penerima->count().' tersalurkan', 'bendahara', $penerima->isNotEmpty() && $tersalur === $penerima->count(), $halaman],
         ];
         $berikut = collect($langkah)->first(fn ($l) => ! $l[3]);
         $peran = ['sekretaris' => 'Sekretaris', 'bendahara' => 'Bendahara'];
