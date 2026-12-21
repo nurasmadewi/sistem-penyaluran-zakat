@@ -211,69 +211,91 @@ td.aksi{white-space:nowrap}
 .cell-actions form{margin:0}
 .cell-actions .btn{white-space:nowrap}
 
-/* ==== Tema aplikasi (setelah masuk, halaman cetak, buat kata sandi). Halaman masuk tidak terpengaruh. ==== */
-@font-face{font-family:"Plus Jakarta Sans";src:url("../fonts/plus-jakarta-sans.woff2") format("woff2");font-weight:200 800;font-display:swap}
+/* ==== Tema aplikasi mengikuti gaya Figma "CMS Homepage": sidebar hitam, isi putih datar, tombol bulat.
+   Berlaku setelah masuk, halaman cetak, dan buat kata sandi. Halaman masuk tidak terpengaruh. ==== */
+@font-face{font-family:"Open Sans";src:url("../fonts/open-sans.woff2") format("woff2");font-weight:300 800;font-display:swap}
 
 body.auth-page,body.cetak,body.guest-page:has(.narrow){
-  --ink:#132520; --muted:#52635d; --bg:#f4f6f5; --line:#b9c6c0; --line-soft:#e1e8e5;
-  --green:#0f6a52; --green-dark:#0a4a39; --green-tint:#e6f2ed; --side:#0d2b25; --gold:#b7862b;
-  --radius:10px; --tap:2.75rem;
-  --shadow:0 1px 2px rgba(16,40,33,.05),0 4px 16px rgba(16,40,33,.05);
-  font-family:"Plus Jakarta Sans","Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);
+  --ink:#1c1c1b; --muted:#666; --bg:#fff; --paper:#fff; --line:#e0e0e0; --line-soft:#e0e0e0;
+  --green:#1c1c1e; --green-dark:#000; --green-tint:#f5f5f5; --side:#212121;
+  --fs-sm:.8125rem; --fs-h2:1rem; --fs-h1:1.25rem; --radius:8px; --tap:2.5rem;
+  font-family:"Open Sans","Segoe UI",Roboto,Arial,sans-serif;font-size:.875rem;background:var(--bg);color:var(--ink);
   font-variant-numeric:tabular-nums}
 
-:is(.auth-page,.cetak,.guest-page:has(.narrow)) h1{font-size:1.75rem;font-weight:800;letter-spacing:-.022em;margin-bottom:.5rem}
-:is(.auth-page,.cetak) h2{font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
-:is(.auth-page,.guest-page:has(.narrow)) .btn{border-width:1px;box-shadow:none;font-weight:700;font-size:.93rem;transform:none}
-:is(.auth-page,.guest-page:has(.narrow)) .btn:hover{box-shadow:none;transform:none}
-.auth-page .btn.secondary{background:#fff;color:var(--ink);border-color:var(--line);box-shadow:none}
-.auth-page .btn.secondary:hover{background:var(--green-tint);border-color:var(--green);color:var(--green-dark)}
-.auth-page .btn.danger{background:#fff;color:var(--danger);border-color:#e7b4b4;box-shadow:none}
-.auth-page .btn.danger:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
-.auth-page :is(input[type=text],input[type=email],input[type=number],input[type=password],select,textarea,input[type=file]){border-width:1px;background:#fff}
+:is(.auth-page,.cetak,.guest-page:has(.narrow)) h1{font-size:var(--fs-h1);font-weight:700;margin-bottom:.5rem}
+:is(.auth-page,.cetak) h2{font-size:var(--fs-h2);font-weight:700}
 
-.auth-page .container{max-width:1240px;margin:0 auto;padding:2.25rem 2rem}
-.auth-page .panel{border-radius:14px;padding:1.5rem;box-shadow:var(--shadow);margin-bottom:1.25rem}
-.auth-page .foot{padding:1rem 2rem 2rem}
-.auth-page .alert{border-width:1px 1px 1px 5px}
+/* tombol: pil, utama hitam, kedua bergaris */
+:is(.auth-page,.guest-page:has(.narrow)) .btn{min-height:var(--tap);padding:.5rem 1rem;border-width:1px;border-radius:27px;box-shadow:none;font-weight:400;font-size:.875rem;transform:none}
+:is(.auth-page,.guest-page:has(.narrow)) .btn:hover{box-shadow:none;transform:none}
+.auth-page .btn.secondary{background:#fff;color:var(--green);border-color:var(--green);box-shadow:none}
+.auth-page .btn.secondary:hover{background:var(--green-tint)}
+.auth-page .btn.danger{background:#fff;color:var(--danger);border-color:var(--danger)}
+.auth-page .btn.danger:hover{background:var(--danger);color:#fff}
+
+/* isian */
+:is(.auth-page,.guest-page:has(.narrow)) :is(input[type=text],input[type=email],input[type=number],input[type=password],select,textarea,input[type=file]){border-width:1px;border-radius:4px;background:#fff}
+:is(.auth-page,.guest-page:has(.narrow)) :is(input,select,textarea):focus{box-shadow:0 0 0 3px rgba(28,28,30,.14)}
+.auth-page .check input{width:1.15rem;height:1.15rem}
+.auth-page form.stack label{font-weight:400}
+
+.auth-page .container{max-width:1240px;margin:0 auto;padding:2rem 2rem 0}
+.auth-page .panel{border:0;border-radius:0;box-shadow:none;padding:0;margin-bottom:2rem}
+.auth-page .foot{padding:1.5rem 2rem;text-align:left}
+.auth-page .alert{border-width:1px}
+.auth-page .alert.ok{background:#edf7ef;border-color:#2e7d32}
 
 /* sidebar */
-.auth-page .has-side .topbar{width:264px;background:var(--side);border:0;color:#fff}
-.auth-page .has-side .topbar-in{display:flex;flex-direction:column;min-height:100%;padding:1.25rem .9rem}
-.auth-page .brand{color:#fff;font-size:1rem;line-height:1.3;gap:.7rem;padding:0 .4rem}
-.brand svg{width:2.4rem;height:2.4rem;padding:.4rem;border-radius:10px;background:var(--green);color:#fff}
-.brand small{display:block;font-weight:500;font-size:.78rem;color:#9fc3b7}
-.auth-page .has-side .nav{flex:1;gap:.2rem;margin-top:1.5rem}
-.auth-page .has-side .nav .btn.secondary{border:0;border-radius:10px;background:transparent;color:#cfe2dc;font-weight:600;gap:.75rem;padding:.55rem .8rem}
-.auth-page .has-side .nav .btn.secondary:hover{background:rgba(255,255,255,.08);color:#fff}
-.auth-page .has-side .nav .btn.secondary[aria-current="page"]{background:var(--green);color:#fff;font-weight:700}
-.nav svg{flex:none;width:1.2rem;height:1.2rem}
-.side-user{margin-top:1.25rem;padding:.9rem .4rem 0;border-top:1px solid rgba(255,255,255,.14);font-size:.88rem}
-.side-user strong{display:block}
-.side-user span{color:#9fc3b7}
-.side-user .links{display:flex;gap:.5rem;margin-top:.7rem}
+.auth-page .has-side .topbar{width:250px;background:var(--side);border:0;color:#f9f9f9}
+.auth-page .has-side .topbar-in{display:flex;flex-direction:column;min-height:100%;padding:0}
+.auth-page .brand{color:#fff;font-size:.95rem;line-height:1.3;gap:.7rem;padding:1.25rem 1.5rem;border-bottom:1px solid #333}
+.brand svg{width:2rem;height:2rem;color:#fff}
+.brand small{display:block;font-weight:400;font-size:.75rem;color:#b6b6b6}
+.auth-page .has-side .nav{flex:1;gap:4px;margin:0;padding:1.5rem 1rem}
+.auth-page .has-side .nav .btn.secondary{border:0;border-radius:8px;background:transparent;color:#f9f9f9;font-weight:400;gap:.5rem;min-height:40px;padding:.5rem 1rem}
+.auth-page .has-side .nav .btn.secondary:hover{background:#333}
+.auth-page .has-side .nav .btn.secondary[aria-current="page"]{background:#fff;color:#202020}
+.nav svg{flex:none;width:20px;height:20px}
+.side-user{padding:1.25rem 1.5rem;border-top:1px solid #333;font-size:.75rem;color:#b6b6b6}
+.side-user strong,.side-user span{display:block}
+.side-user .links{display:flex;gap:.5rem;margin-top:.75rem}
 .side-user form{margin:0}
-.auth-page .has-side .side-user .btn{min-height:2.25rem;padding:.2rem .75rem;font-size:.85rem;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}
-.auth-page .has-side .side-user .btn:hover{background:rgba(255,255,255,.1)}
+.auth-page .has-side .side-user .btn{min-height:2rem;padding:.2rem .85rem;font-size:.75rem;background:transparent;color:#f9f9f9;border:1px solid #555}
+.auth-page .has-side .side-user .btn:hover{background:#333}
 
 /* tabel */
-.auth-page .table-wrap{border:1px solid var(--line-soft);border-radius:14px;box-shadow:var(--shadow)}
-.auth-page :is(th,td){border-bottom:1px solid var(--line-soft);padding:.8rem 1rem}
-.auth-page th{background:#f8faf9;color:var(--muted);font-size:.85rem;font-weight:700}
+.auth-page .table-wrap{border:1px solid var(--line);border-radius:8px}
+.auth-page :is(th,td){border-bottom:1px solid var(--line);padding:.75rem .7rem}
+.auth-page th{background:#fafafa;font-weight:700}
 .auth-page tbody tr:nth-child(even){background:transparent}
 .auth-page tbody tr:hover{background:var(--green-tint)}
-.auth-page .badge{border-width:1px;font-size:.8rem}
+.auth-page .toolbar{border-width:1px}
+.auth-page .badge{border-width:1px;font-size:.75rem}
+.auth-page .badge.rendah{background:#edf7ef;border-color:#2e7d32;color:#1b5e20}
 .auth-page table.sets input{min-width:6rem}
+.auth-page .chart{border-width:1px}
 
 /* beranda */
-.auth-page .stat{border:1px solid var(--line-soft);border-radius:14px;padding:1.1rem 1.25rem;box-shadow:var(--shadow)}
-.auth-page .stat-val{font-size:1.75rem;font-weight:800;color:var(--ink);letter-spacing:-.02em}
-.auth-page .stat-label{font-weight:600}
-.auth-page .tile{border-radius:14px;box-shadow:var(--shadow);padding:1.35rem}
-.auth-page .tile:hover{background:#fff;transform:none;box-shadow:0 8px 24px rgba(16,40,33,.1)}
-.auth-page .tile strong{color:var(--ink);font-size:1.05rem}
-.auth-page .steps li::before{background:var(--green-tint);color:var(--green-dark)}
-.auth-page .mform legend{color:var(--ink);font-size:1.05rem}
+.auth-page :is(.stat,.tile){border:1px solid var(--line);border-radius:8px;box-shadow:none;padding:1rem 1.25rem}
+.auth-page .stat-val{font-size:1.5rem;color:var(--ink)}
+.auth-page .stat-label{font-weight:400}
+.auth-page .tile:hover{background:var(--green-tint);border-color:var(--green);transform:none;box-shadow:none}
+.auth-page .tile strong{color:var(--ink);font-size:.875rem}
+.auth-page .steps li::before{width:1.9rem;height:1.9rem}
+
+/* formulir bergaya pengaturan: judul bagian + garis, keterangan kiri, isian kanan, bilah tombol di bawah */
+.auth-page .mform fieldset{margin:0 0 1rem}
+.auth-page .mform legend{float:left;width:100%;margin:0 0 1rem;padding:0 0 .75rem;border-bottom:1px solid #c3c3c3;color:var(--ink);font-size:.875rem}
+.auth-page .mform legend + *{clear:both}
+.auth-page .mform .form-grid{grid-template-columns:1fr;gap:1.25rem}
+.auth-page .mform .field{display:grid;grid-template-columns:280px minmax(0,512px);column-gap:32px;align-content:start}
+.auth-page .mform .field>label{grid-column:1;grid-row:1;margin:0}
+.auth-page .mform .field>.hint{grid-column:1;grid-row:2;margin:0}
+.auth-page .mform .field>:is(input,select,textarea,.affix){grid-column:2;grid-row:1/span 2;align-self:start}
+.auth-page .mform .field>.calc{grid-column:1/-1}
+.auth-page .affix span{border-width:1px;font-weight:400;color:var(--muted)}
+.auth-page .calc{border:1px solid var(--line);background:#fafafa}
+.auth-page .mform>.actions{position:sticky;bottom:0;flex-direction:row-reverse;justify-content:space-between;background:#fff;margin:0 -2rem;padding:1.25rem 2rem;border-radius:16px 16px 0 0;box-shadow:0 -2px 4px #0000000d}
 .checks{display:flex;flex-wrap:wrap;gap:0 2rem}
 
 /* cetak */
@@ -281,21 +303,23 @@ body.auth-page,body.cetak,body.guest-page:has(.narrow){
 .tanda-tangan{display:flex;justify-content:space-between;gap:2rem;margin-top:3rem;text-align:center}
 td.ttd{min-width:9rem}
 
+/* tabel peringkat muat di layar */
+.auth-page td.aksi .cell-actions{flex-direction:column;align-items:stretch;gap:.35rem}
+.auth-page td.aksi .btn{width:100%;min-height:2rem;padding:.2rem .7rem;font-size:.75rem}
+.auth-page td.nama{min-width:10rem}
+.auth-page .nav{scrollbar-width:none}
+
+@media (max-width:1100px){
+  .auth-page .mform .field{display:block}
+  .auth-page .mform .field>label{display:block;margin-bottom:.35rem}
+}
 @media (max-width:760px){
   .auth-page .has-side .topbar{width:auto}
-  .auth-page .has-side .nav{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;margin-top:1rem;padding-bottom:.3rem}
+  .auth-page .has-side .nav{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:.75rem 1rem}
   .auth-page .has-side .nav .btn{width:auto;white-space:nowrap}
-  .auth-page .container{padding:1.25rem 1rem}
+  .auth-page .container{padding:1.25rem 1rem 0}
+  .auth-page .mform>.actions{margin:0 -1rem;padding:1rem}
   .side-user{display:flex;align-items:center;justify-content:space-between;gap:1rem}
   .side-user .links{margin-top:0}
 }
 @media print{.topbar,.foot,.actions,.no-print{display:none!important}.cetak .container{max-width:none;padding:0}}
-
-/* rapikan: tabel peringkat muat di layar, judul fieldset di dalam kotak, menu HP tanpa bilah gulir */
-.auth-page td.aksi .cell-actions{flex-direction:column;align-items:stretch;gap:.35rem}
-.auth-page td.aksi .btn{width:100%;min-height:2.25rem;padding:.25rem .7rem;font-size:.85rem}
-.auth-page td.nama{min-width:10rem}
-.auth-page :is(th,td){padding-left:.7rem;padding-right:.7rem}
-.auth-page .mform legend{float:left;width:100%;margin:0 0 .25rem;padding:0}
-.auth-page .mform legend + *{clear:both}
-.auth-page .nav{scrollbar-width:none}
