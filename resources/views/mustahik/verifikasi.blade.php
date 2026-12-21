@@ -41,7 +41,17 @@
         </section>
 
         <section class="bagian" aria-labelledby="b3">
-            <header><span aria-hidden="true">3</span><div><h2 id="b3">Penilaian pengurus</h2></div></header>
+            <header><span aria-hidden="true">3</span><div><h2 id="b3">Yang dinilai</h2><p>Hanya 4 hal ini yang menentukan urutan penerima.</p></div></header>
+            <dl class="data">
+                <div><dt>1. Penghasilan (dari pendaftar)</dt><dd>Rp{{ number_format($mustahik->penghasilan, 0, ',', '.') }}</dd></div>
+                <div><dt>2. Tanggungan (dari pendaftar)</dt><dd>{{ $mustahik->tanggungan }} orang</dd></div>
+            </dl>
+            <p class="muted likert">3 dan 4 diisi pengurus. Makin kecil angkanya, makin didahulukan.</p>
+            @include('mustahik._skala')
+        </section>
+
+        <section class="bagian" aria-labelledby="b4">
+            <header><span aria-hidden="true">4</span><div><h2 id="b4">Hanya dicatat</h2><p>Tidak memengaruhi urutan.</p></div></header>
             <fieldset class="field">
                 <legend>Golongan</legend>
                 <div class="pilih">
@@ -50,7 +60,7 @@
                     @endforeach
                 </div>
             </fieldset>
-            @include('mustahik._skala')
+            @include('mustahik._status_rumah')
             <div class="form-grid likert">
                 <div class="field">
                     <label for="penilaian_pengurus">Tingkat prioritas menurut pengurus (boleh kosong)</label>

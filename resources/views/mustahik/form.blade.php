@@ -71,6 +71,7 @@
                 </div>
             </div>
 
+            @include('mustahik._status_rumah')
             @include('mustahik._skala')
         </section>
 
