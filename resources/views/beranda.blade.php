@@ -1,42 +1,73 @@
 @extends('layouts.app')
 @section('title', 'Beranda')
 @section('content')
-    <h1>Selamat datang, {{ auth()->user()->name }}</h1>
-    <p>Aplikasi ini membantu pengurus menentukan prioritas penyaluran zakat menggunakan metode <strong>Fuzzy Mamdani</strong>. Hasil perhitungan berupa saran peringkat; keputusan akhir tetap pada pengurus.</p>
-
     @php
-        $penerima = $periodeTerakhir ? $periodeTerakhir->penilaians()->where('ditetapkan', true)->get() : collect();
-        $dana = $periodeTerakhir?->dana_tersedia;
+        $u = auth()->user();
+        $p = $periodeTerakhir;
+        $penilaian = $p ? $p->penilaians()->orderByDesc('z')->get() : collect();
+        $penerima = $penilaian->where('ditetapkan', true);
+        $tersalur = $penerima->filter->tersalurkan()->count();
+        $halaman = $p ? '/periode/'.$p->id : '/periode';
+        // [judul, keterangan, peran, sudah selesai, tujuan]
+        $langkah = [
+            ['Data mustahik', $jumlahMustahik.' orang terdata', 'bidang_sosial', $jumlahMustahik > 0, $u->hasRole('bidang_sosial') ? '/mustahik' : null],
+            ['Dana zakat', $p?->dana_tersedia === null ? 'Belum diisi' : 'Rp'.number_format($p->dana_tersedia, 0, ',', '.'), 'bendahara', $p?->dana_tersedia !== null, $halaman],
+            ['Hitung prioritas', $penilaian->count().' mustahik dinilai', 'bidang_sosial', $penilaian->isNotEmpty(), $halaman],
+            ['Tetapkan penerima', $penerima->count().' penerima', 'ketua', $penerima->isNotEmpty(), $halaman],
+            ['Penyaluran', $tersalur.' dari '.$penerima->count().' tersalurkan', 'bidang_sosial', $penerima->isNotEmpty() && $tersalur === $penerima->count(), $halaman],
+        ];
+        $berikut = collect($langkah)->first(fn ($l) => ! $l[3]);
+        $peran = ['bidang_sosial' => 'Bidang Sosial', 'bendahara' => 'Bendahara', 'ketua' => 'Ketua'];
     @endphp
-    <div class="stats">
-        <div class="stat"><div class="stat-label">Data mustahik</div><div class="stat-val">{{ $jumlahMustahik }}</div></div>
-        <div class="stat"><div class="stat-label">Penerima ditetapkan</div><div class="stat-val">{{ $penerima->count() }}</div></div>
-        <div class="stat"><div class="stat-label">Sudah disalurkan</div><div class="stat-val">{{ $penerima->filter->tersalurkan()->count() }}</div></div>
-        <div class="stat"><div class="stat-label">Dana tersedia</div><div class="stat-val">{{ $dana === null ? '-' : 'Rp'.number_format($dana, 0, ',', '.') }}</div></div>
-    </div>
-    <p class="muted">{{ $periodeTerakhir ? 'Angka penerima dan dana dari periode '.$periodeTerakhir->nama.'.' : 'Belum ada periode penilaian.' }}</p>
 
-    <div class="tiles">
-        @if(auth()->user()->hasRole('bidang_sosial'))
-            <a class="tile" href="{{ url('/mustahik') }}"><strong>Data mustahik</strong>Tambah, ubah, atau cari data calon penerima zakat.</a>
-        @endif
-        <a class="tile" href="{{ url('/periode') }}"><strong>Periode dan peringkat</strong>Hitung prioritas, atur dana, dan tetapkan penerima.</a>
-        @if(auth()->user()->hasRole('sekretaris'))
-            <a class="tile" href="{{ url('/aturan') }}"><strong>Aturan Fuzzy (81)</strong>Lihat atau sesuaikan basis aturan Mamdani.</a>
-            <a class="tile" href="{{ url('/himpunan') }}"><strong>Himpunan fuzzy</strong>Ubah batas nilai tiap kriteria.</a>
-            <a class="tile" href="{{ url('/pengguna') }}"><strong>Kelola pengguna</strong>Tambah atau atur akun pengurus per peran.</a>
-            <a class="tile" href="{{ url('/cadangan') }}"><strong>Cadangan data</strong>Simpan salinan data atau pulihkan.</a>
-        @endif
+    <section class="hero">
+        <div>
+            <h1>Selamat datang, {{ $u->name }}</h1>
+            <p>{{ $p ? 'Periode berjalan: '.$p->nama : 'Belum ada periode penilaian.' }}</p>
+            <p class="hero-next">
+                @if(! $berikut) Seluruh penyaluran periode ini sudah selesai.
+                @elseif($u->hasRole($berikut[2])) Langkah Anda berikutnya: {{ $berikut[0] }}.
+                @else Menunggu {{ $peran[$berikut[2]] }}: {{ $berikut[0] }}.
+                @endif
+            </p>
+        </div>
+        <a class="hero-btn" href="{{ url($berikut && $u->hasRole($berikut[2]) && $berikut[4] ? $berikut[4] : $halaman) }}">{{ $berikut && $u->hasRole($berikut[2]) ? 'Kerjakan sekarang' : 'Lihat periode' }}</a>
+    </section>
+
+    <div class="kpi">
+        <div><span>Data mustahik</span><strong>{{ $jumlahMustahik }}</strong></div>
+        <div><span>Penerima ditetapkan</span><strong>{{ $penerima->count() }}</strong></div>
+        <div><span>Sudah disalurkan</span><strong>{{ $tersalur }}</strong></div>
+        <div><span>Dana tersedia</span><strong>{{ $p?->dana_tersedia === null ? '-' : 'Rp'.number_format($p->dana_tersedia, 0, ',', '.') }}</strong></div>
     </div>
 
-    <div class="panel">
-        <h2 style="margin-top:0">Alur penyaluran</h2>
-        <ol class="steps">
-            <li><b>Bidang Sosial mendata mustahik</b>Lengkapi syarat berkas dan empat kriteria.</li>
-            <li><b>Bendahara mengisi dana</b>Di dalam periode, isi dana tersedia dan besaran bantuan.</li>
-            <li><b>Bidang Sosial menghitung prioritas</b>Buat periode, lalu tekan "Hitung prioritas".</li>
-            <li><b>Ketua menetapkan penerima</b>Tinjau urutan dan rincian perhitungan.</li>
-            <li><b>Penyaluran dan laporan</b>Bidang Sosial mencatat penyaluran, lalu laporan dicetak.</li>
-        </ol>
+    <div class="dash">
+        <section class="card">
+            <div class="card-head">
+                <h2>Prioritas teratas</h2>
+                @if($penilaian->isNotEmpty())<a href="{{ url($halaman) }}">Lihat semua</a>@endif
+            </div>
+            @forelse($penilaian->take(5) as $i => $x)
+                <a class="rank" href="{{ url('/penilaian/'.$x->id) }}">
+                    <span class="rank-no">{{ $i + 1 }}</span>
+                    <span class="rank-nama"><strong>{{ $x->nama }}</strong><small>Skor {{ number_format($x->z, 2, ',', '.') }}</small></span>
+                    <span class="badge {{ $x->kategori }}">{{ ucfirst($x->kategori) }}</span>
+                </a>
+            @empty
+                <p class="muted">Peringkat muncul setelah prioritas dihitung.</p>
+            @endforelse
+        </section>
+
+        <section class="card">
+            <div class="card-head"><h2>Alur penyaluran</h2></div>
+            <ol class="alur">
+                @foreach($langkah as $i => [$judul, $ket, $oleh, $selesai, $tujuan])
+                    <li class="{{ $selesai ? 'selesai' : ($berikut && $berikut[0] === $judul ? 'kini' : '') }}">
+                        <span class="titik" aria-hidden="true">{{ $selesai ? '✓' : $i + 1 }}</span>
+                        <div><strong>{{ $judul }}</strong><small>{{ $ket }}, oleh {{ $peran[$oleh] }}</small></div>
+                    </li>
+                @endforeach
+            </ol>
+        </section>
     </div>
 @endsection
