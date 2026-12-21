@@ -282,8 +282,9 @@ h1 + p.muted{font-size:.75rem}
 .auth-page .badge.rendah{background:#edf7ef;border-color:#2e7d32;color:#1b5e20}
 .auth-page .cell-actions{justify-content:flex-start;gap:.35rem}
 .auth-page td .btn.btn{min-height:2rem;padding:.25rem .7rem;font-size:.75rem;white-space:nowrap}
-.auth-page table.sets{table-layout:fixed;min-width:36rem}
-.auth-page table.sets th:nth-child(-n+2){width:8rem}
+.auth-page table.sets{table-layout:fixed;min-width:48rem}
+.auth-page table.sets th:first-child{width:8rem}
+.auth-page table.sets th:last-child{width:19rem}
 .auth-page table.sets input{width:100%;min-width:0;max-width:9rem;min-height:2rem;padding:.25rem .6rem}
 .cetak .btn.secondary{background:#fff;color:var(--green);border-color:var(--green)}
 .auth-page td .inline-form{flex-wrap:nowrap;gap:.5rem}
