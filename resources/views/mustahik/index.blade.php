@@ -41,7 +41,7 @@
                 @foreach($daftar as $m)
                     <tr>
                         <td class="num">{{ $daftar->firstItem() + $loop->index }}</td>
-                        <td class="nama"><strong>{{ $m->nama }}</strong></td>
+                        <td class="nama"><a href="{{ url('/mustahik/'.$m->id) }}"><strong>{{ $m->nama }}</strong></a></td>
                         <td>@if($m->tanggal_lahir){{ $m->tanggal_lahir->format('d/m/Y') }}<small>{{ $m->tanggal_lahir->age }} tahun</small>@else<span class="muted">Belum diisi</span>@endif</td>
                         <td class="alamat">{{ $m->alamat ?: '-' }}</td>
                         <td>{{ ucfirst($m->golongan) }}</td>
@@ -68,8 +68,6 @@
                             <div class="cell-actions">
                                 @if(! $m->terdata)
                                     <a class="btn" href="{{ url('/mustahik/'.$m->id.'/edit') }}" aria-label="Verifikasi {{ $m->nama }}">Verifikasi</a>
-                                @else
-                                    <a class="btn secondary ikon-saja" href="{{ url('/mustahik/'.$m->id.'/edit') }}" title="Ubah" aria-label="Ubah {{ $m->nama }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg></a>
                                 @endif
                                 <form method="POST" action="{{ url('/mustahik/'.$m->id) }}" class="table-form" data-confirm="Hapus data {{ $m->nama }}?">
                                     @csrf @method('DELETE')

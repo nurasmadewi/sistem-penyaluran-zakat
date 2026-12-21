@@ -64,6 +64,13 @@ class MustahikTest extends TestCase
         $this->get('/mustahik')->assertRedirect('/login');
     }
 
+    public function test_data_terverifikasi_dibaca_saja_tanpa_tombol_ubah(): void
+    {
+        $m = Mustahik::factory()->create(['nama' => 'Sudah', 'terdata' => true]);
+        $this->masuk()->get('/mustahik')->assertDontSee('aria-label="Ubah', false)->assertSee('/mustahik/'.$m->id, false);
+        $this->get("/mustahik/{$m->id}")->assertOk()->assertDontSee('name="nama"', false)->assertSee('Perbaiki data');
+    }
+
     public function test_admin_tidak_bisa_menambah_mustahik(): void
     {
         $this->masuk()->post('/mustahik', $this->data())->assertStatus(405);

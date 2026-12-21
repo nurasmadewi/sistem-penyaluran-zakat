@@ -40,6 +40,13 @@ class MustahikController extends Controller
         ]);
     }
 
+    public function show(Mustahik $mustahik)
+    {
+        return $mustahik->terdata
+            ? view('mustahik.show', ['mustahik' => $mustahik])
+            : redirect('/mustahik/'.$mustahik->id.'/edit');
+    }
+
     public function edit(Mustahik $mustahik)
     {
         return view($mustahik->terdata ? 'mustahik.form' : 'mustahik.verifikasi', ['mustahik' => $mustahik]);
