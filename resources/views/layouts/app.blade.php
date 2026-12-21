@@ -23,7 +23,6 @@
         ['Laporan', '/laporan', 'laporan', null, '<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/>'],
         ['Aturan Fuzzy', '/aturan', 'aturan*', ['sekretaris'], '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'],
         ['Himpunan Fuzzy', '/himpunan', 'himpunan*', ['sekretaris'], '<path d="M3 19h18M3 17 8 7l4 10 4-10 5 10"/>'],
-        ['Database', '/database', 'database', null, '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'],
         ['Pengguna', '/pengguna', 'pengguna*', ['sekretaris'], '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'],
     ];
 @endphp

@@ -22,7 +22,6 @@ AKUN DAN TUGASNYA
 - Sekretaris (admin): verifikasi mustahik, aturan dan himpunan fuzzy, pengguna, laporan.
 - Bendahara: membuat periode, mengisi zakat, menghitung, menetapkan, menyalurkan, mengunci, laporan.
 - Mustahik tanpa akun: mendaftar di /daftar dan cek status di /cek.
-- Menu "Database" menampilkan isi tabel (hanya baca).
 
 MENYIMPAN CADANGAN (WAJIB DILAKUKAN BERKALA)
 Di folder "docker", ketik di Command Prompt:
