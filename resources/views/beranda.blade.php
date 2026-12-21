@@ -23,6 +23,7 @@
     <section class="hero">
         <div>
             <h1>Selamat datang, {{ $u->name }}</h1>
+            <p>{{ config('zakat.cakupan') }}.</p>
             <p>{{ $p ? 'Periode berjalan: '.$p->nama : 'Belum ada periode penilaian.' }}</p>
             <p class="hero-next">
                 @if(! $berikut) Seluruh penyaluran periode ini sudah selesai.

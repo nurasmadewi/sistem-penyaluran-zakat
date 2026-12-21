@@ -2,6 +2,7 @@
 @section('title', 'Daftar penerima '.$periode->nama)
 @section('content')
     <h1>Daftar penerima: {{ $periode->nama }}</h1>
+    <p class="muted">{{ config('zakat.cakupan') }}.</p>
     <div class="actions"><a class="btn secondary" href="{{ url('/periode/'.$periode->id) }}">Kembali ke peringkat</a></div>
     @if($penerima->isEmpty())
         <div class="alert warn">Belum ada penerima. Ketua menetapkan penerima di halaman peringkat.</div>

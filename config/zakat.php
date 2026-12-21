@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Zakat yang disalurkan lewat sistem ini. Tampil di halaman masuk, beranda, dan laporan.
+    'cakupan' => 'Zakat fitrah dan zakat maal untuk mustahik fakir dan miskin',
+
     // Folder cadangan otomatis (dibuat sebelum memulihkan data). Berisi data pribadi: jangan dibagikan.
     'backup_dir' => env('ZAKAT_BACKUP_DIR', storage_path('backup')),
 

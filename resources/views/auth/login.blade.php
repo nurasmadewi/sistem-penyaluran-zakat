@@ -6,7 +6,7 @@
             <div class="auth-header">
                 <p class="auth-kicker">Masjid Al Muhajirin Cibubur</p>
                 <h1>Selamat datang</h1>
-                <p class="auth-sub">Masuk menggunakan akun pengurus untuk mengelola prioritas penyaluran zakat.</p>
+                <p class="auth-sub">{{ config('zakat.cakupan') }}. Masuk dengan akun pengurus.</p>
             </div>
             <form method="POST" action="{{ url('/login') }}" class="auth-form" data-login-form novalidate>
                 @csrf

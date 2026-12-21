@@ -12,6 +12,7 @@
         <a class="btn secondary" href="{{ url('/periode/'.$periode->id) }}">Kembali</a>
     </p>
     <h1>Peringkat Prioritas Penyaluran Zakat</h1>
+    <p>{{ config('zakat.cakupan') }}.</p>
     <p>Masjid Al Muhajirin Cibubur · Periode: <strong>{{ $periode->nama }}</strong> · Dicetak {{ now()->format('d/m/Y') }}</p>
     <p class="muted">Peringkat ini hanya saran; keputusan akhir ada pada pengurus.</p>
     @if($peringkat->isEmpty())
