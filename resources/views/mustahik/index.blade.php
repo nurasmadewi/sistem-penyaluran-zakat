@@ -21,7 +21,8 @@
                 <tbody>
                 @foreach($daftar as $m)
                     <tr>
-                        <td class="nama"><strong>{{ $m->nama }}</strong>@if($m->alamat)<small>{{ $m->alamat }}</small>@endif</td>
+                        <td class="nama"><strong>{{ $m->nama }}</strong>@if($m->alamat)<small>{{ $m->alamat }}</small>@endif
+                            @if($m->kurang())<span class="badge sedang">Belum lengkap: {{ implode(', ', $m->kurang()) }}</span>@endif</td>
                         <td>{{ ucfirst($m->golongan) }}</td>
                         <td class="num">{{ number_format($m->penghasilan, 0, ',', '.') }}</td>
                         <td class="num">{{ $m->tanggungan }}</td>

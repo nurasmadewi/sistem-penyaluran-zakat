@@ -29,6 +29,16 @@
         </fieldset>
 
         <fieldset class="panel">
+            <legend>Syarat dasar penerima zakat</legend>
+            <p class="hint">Mustahik baru ikut dihitung setelah keempatnya terpenuhi.</p>
+            <div class="checks">
+                @foreach(\App\Models\Mustahik::SYARAT as $kolom => $nama)
+                    <label class="check"><input type="checkbox" name="{{ $kolom }}" value="1" @checked(old('_token') ? old($kolom) : $mustahik->$kolom)> {{ $nama }}</label>
+                @endforeach
+            </div>
+        </fieldset>
+
+        <fieldset class="panel">
             <legend>Data untuk perhitungan prioritas</legend>
             <div class="form-grid three">
                 <div class="field">

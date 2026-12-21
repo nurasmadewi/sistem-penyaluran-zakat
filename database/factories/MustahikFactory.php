@@ -22,6 +22,10 @@ class MustahikFactory extends Factory
             'skor_kesehatan' => fake()->numberBetween(0, 100),
             'penilaian_pengurus' => null,
             'catatan' => null,
+            'terdata' => true,
+            'ada_ktp' => true,
+            'ada_kk' => true,
+            'ada_sktm' => true,
         ];
     }
 }

@@ -4,6 +4,7 @@ use App\Http\Controllers\AturanController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CadanganController;
 use App\Http\Controllers\EksporController;
+use App\Http\Controllers\HimpunanController;
 use App\Http\Controllers\MustahikController;
 use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\PenilaianController;
@@ -37,11 +38,13 @@ Route::middleware('pengurus')->group(function () {
     Route::get('/periode/{periode}', [PeriodeController::class, 'show']);
     Route::get('/periode/{periode}/kesesuaian', [PeriodeController::class, 'kesesuaian']);
     Route::get('/penilaian/{penilaian}', [PenilaianController::class, 'show']);
+    Route::get('/periode/{periode}/penerima', [PeriodeController::class, 'penerima']);
 
     Route::middleware('peran:sekretaris,ketua')->group(function () {
         Route::post('/periode/{periode}/kunci', [PeriodeController::class, 'kunci']);
         Route::post('/penilaian/{penilaian}/tetapkan', [PenilaianController::class, 'tetapkan']);
         Route::get('/periode/{periode}/cetak', [EksporController::class, 'cetak']);
+        Route::get('/periode/{periode}/laporan', [PeriodeController::class, 'laporan']);
         Route::get('/periode/{periode}/ekspor.csv', [EksporController::class, 'csv']);
     });
 
@@ -53,6 +56,9 @@ Route::middleware('pengurus')->group(function () {
         Route::get('/aturan', [AturanController::class, 'index']);
         Route::post('/aturan', [AturanController::class, 'update']);
         Route::post('/aturan/reset', [AturanController::class, 'reset']);
+        Route::get('/himpunan', [HimpunanController::class, 'index']);
+        Route::post('/himpunan', [HimpunanController::class, 'update']);
+        Route::post('/himpunan/reset', [HimpunanController::class, 'reset']);
         Route::get('/cadangan', [CadanganController::class, 'index']);
         Route::get('/cadangan/unduh', [CadanganController::class, 'unduh']);
         Route::post('/cadangan/pulihkan', [CadanganController::class, 'pulihkan']);

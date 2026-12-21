@@ -45,8 +45,28 @@ class PeriodeController extends Controller
         $pesan = $jumlah === 0
             ? 'Belum ada mustahik untuk dinilai. Tambahkan data di menu Mustahik.'
             : "Prioritas {$jumlah} mustahik berhasil dihitung.";
+        $ditahan = Mustahik::all()->filter->kurang()->count();
+        if ($ditahan > 0) {
+            $pesan .= " {$ditahan} mustahik tidak ikut dihitung karena syarat belum lengkap.";
+        }
 
         return redirect('/periode/'.$periode->id)->with('status', $pesan);
+    }
+
+    public function penerima(Periode $periode, PenilaianService $layanan)
+    {
+        return view('periode.penerima', [
+            'periode' => $periode,
+            'penerima' => $layanan->peringkat($periode)->where('ditetapkan', true)->values(),
+        ]);
+    }
+
+    public function laporan(Periode $periode, PenilaianService $layanan)
+    {
+        return view('periode.laporan', [
+            'periode' => $periode,
+            'penerima' => $layanan->peringkat($periode)->where('ditetapkan', true)->values(),
+        ]);
     }
 
     public function kunci(Periode $periode)

@@ -18,6 +18,7 @@ final readonly class FuzzyResult
         public array $agregasi,
         public float $z,
         public string $kategori,
+        public ?array $keluaran = null, // himpunan keluaran saat dihitung, agar riwayat tidak berubah
     ) {}
 
     public function toArray(): array
@@ -29,6 +30,7 @@ final readonly class FuzzyResult
             'agregasi' => $this->agregasi,
             'z' => $this->z,
             'kategori' => $this->kategori,
+            'himpunan_keluaran' => $this->keluaran,
         ];
     }
 
@@ -46,6 +48,7 @@ final readonly class FuzzyResult
             array_map('floatval', $d['agregasi']),
             (float) $d['z'],
             $d['kategori'],
+            $d['himpunan_keluaran'] ?? null,
         );
     }
 }

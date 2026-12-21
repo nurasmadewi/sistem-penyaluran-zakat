@@ -45,7 +45,7 @@ class Penilaian extends Model
         for ($z = 0; $z <= 100; $z++) {
             $mu = 0.0;
             foreach ($agregasi as $himpunan => $alpha) {
-                $mu = max($mu, min((float) $alpha, Variables::keluaran($himpunan, $z)));
+                $mu = max($mu, min((float) $alpha, Variables::keluaran($himpunan, $z, $this->detail['himpunan_keluaran'] ?? null)));
             }
             $titik[] = [$z, $mu];
         }

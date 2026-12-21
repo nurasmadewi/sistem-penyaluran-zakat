@@ -28,7 +28,13 @@ class PenilaianService
 
         return DB::transaction(function () use ($periode) {
             $jumlah = 0;
+            $ditahan = [];
             foreach (Mustahik::query()->orderBy('id')->get() as $m) {
+                if ($m->kurang()) {
+                    $ditahan[] = $m->id;
+
+                    continue;
+                }
                 $hasil = $this->engine->evaluate($m->penghasilan_ribu, $m->tanggungan, $m->skor_tempat_tinggal, $m->skor_kesehatan);
                 Penilaian::updateOrCreate(
                     ['periode_id' => $periode->id, 'mustahik_id' => $m->id],
@@ -48,6 +54,9 @@ class PenilaianService
                 );
                 $jumlah++;
             }
+
+            // yang syaratnya tidak lengkap dikeluarkan dari peringkat, kecuali sudah ditetapkan
+            Penilaian::where('periode_id', $periode->id)->whereIn('mustahik_id', $ditahan)->where('ditetapkan', false)->delete();
 
             return $jumlah;
         });

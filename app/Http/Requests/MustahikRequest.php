@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Mustahik;
 use Illuminate\Foundation\Http\FormRequest;
 
 class MustahikRequest extends FormRequest
@@ -21,6 +22,17 @@ class MustahikRequest extends FormRequest
         if ($this->input('penilaian_pengurus') === '') {
             $this->merge(['penilaian_pengurus' => null]);
         }
+    }
+
+    public function validated($key = null, $default = null)
+    {
+        // kotak centang yang tidak dicentang tidak terkirim: simpan sebagai false
+        $data = parent::validated();
+        foreach (array_keys(Mustahik::SYARAT) as $kolom) {
+            $data[$kolom] = $this->boolean($kolom);
+        }
+
+        return data_get($data, $key, $default);
     }
 
     public function rules(): array
