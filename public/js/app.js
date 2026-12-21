@@ -5,6 +5,11 @@
     if (pesan && !window.confirm(pesan)) { e.preventDefault(); }
   });
 
+  // pilihan yang langsung diterapkan: <select data-kirim>
+  document.addEventListener('change', function (e) {
+    if (e.target.hasAttribute && e.target.hasAttribute('data-kirim')) { e.target.form.submit(); }
+  });
+
   // tampilkan / sembunyikan kata sandi (checkbox & tombol ikon mata)
   document.querySelectorAll('[data-show-password]').forEach(function (cb) {
     cb.addEventListener('change', function () {

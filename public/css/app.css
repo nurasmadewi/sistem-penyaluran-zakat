@@ -512,6 +512,11 @@ td.skor.hijau>i>i{background:#2b9a73}
 .menu>div a{display:block;padding:.5rem .75rem;border-radius:6px;text-decoration:none}
 .menu>div a:hover{background:var(--green-tint)}
 
+.judul-tabel{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.75rem;margin:1.5rem 0 .75rem}
+.auth-page .judul-tabel h2{margin:0}
+.judul-tabel p{margin:.2rem 0 0;font-size:.8125rem;color:var(--muted)}
+.judul-tabel select{width:12rem;min-height:2.25rem}
+
 /* cetak */
 .cetak .container{max-width:1100px}
 .tanda-tangan{display:flex;justify-content:space-between;gap:2rem;margin-top:3rem;text-align:center}

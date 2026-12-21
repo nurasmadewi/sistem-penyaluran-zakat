@@ -122,20 +122,19 @@
             {{ $adaMustahik ? 'Belum dihitung. Klik "Hitung prioritas".' : 'Belum ada mustahik untuk dinilai. Mustahik mendaftar lewat formulir pendaftaran.' }}
         </div>
     @else
-        <h2>Urutan penerima</h2>
-        <p class="hint">Skor tertinggi didahulukan. Rumah dan kesehatan memakai skala 1 sampai 5.</p>
-        <p class="hint">Peringkat ini hanya saran; keputusan akhir ada pada pengurus.</p>
-        <form method="GET" action="{{ url('/periode/'.$periode->id) }}" class="filter">
+        <div class="judul-tabel">
             <div>
-                <label for="lihat">Tampilkan</label>
-                <select id="lihat" name="lihat">
+                <h2>Urutan penerima</h2>
+                <p>Peringkat ini hanya saran; keputusan akhir ada pada pengurus.</p>
+            </div>
+            <form method="GET" action="{{ url('/periode/'.$periode->id) }}">
+                <select name="lihat" aria-label="Tampilkan" data-kirim>
                     @foreach(['' => 'Semua', 'penerima' => 'Sudah ditetapkan', 'belum' => 'Belum ditetapkan'] as $v => $l)
                         <option value="{{ $v }}" @selected($lihat === $v)>{{ $l }}</option>
                     @endforeach
                 </select>
-            </div>
-            <button class="btn secondary" type="submit">Terapkan</button>
-        </form>
+            </form>
+        </div>
         <div class="table-wrap" tabindex="0">
             <table class="mustahik">
                 <thead><tr>
