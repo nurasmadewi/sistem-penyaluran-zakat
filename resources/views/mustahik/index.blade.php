@@ -27,7 +27,6 @@
         </div>
         <button class="btn secondary" type="submit">Terapkan</button>
         @if($q.$status.$golongan !== '')<a class="btn secondary" href="{{ url('/mustahik') }}">Reset</a>@endif
-        <a class="btn secondary tambah" href="{{ url('/daftar') }}" target="_blank" rel="noopener">Buka formulir pendaftaran</a>
     </form>
     @if($daftar->isEmpty())
         <div class="alert warn">{{ $q.$status.$golongan !== '' ? 'Tidak ada data yang cocok dengan filter.' : 'Belum ada data mustahik. Data masuk lewat formulir pendaftaran.' }}</div>

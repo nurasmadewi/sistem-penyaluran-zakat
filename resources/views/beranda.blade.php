@@ -67,7 +67,6 @@
     <section class="card">
         <div class="card-head">
             <h2>Pendaftar yang perlu diperiksa</h2>
-            <a href="{{ url('/daftar') }}" target="_blank" rel="noopener">Buka formulir pendaftaran</a>
         </div>
         @forelse($menunggu->take(5) as $m)
             @php $unggah = $m->berkasAda(); @endphp
