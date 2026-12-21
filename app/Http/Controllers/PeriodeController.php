@@ -77,19 +77,30 @@ class PeriodeController extends Controller
         return redirect('/periode/'.$periode->id)->with('status', $pesan);
     }
 
-    /** Tandai peringkat teratas sebagai penerima sampai kuota terisi; yang sudah ditetapkan tetap. */
-    public function tetapkanOtomatis(Periode $periode, PenilaianService $layanan)
+    /** Menetapkan beberapa mustahik yang dicentang sekaligus. */
+    public function tetapkanTerpilih(Request $request, Periode $periode)
     {
-        $kuota = $periode->kuotaPenerima();
-        if ($periode->terkunci() || $kuota === null) {
-            return back()->withErrors(['periode' => $periode->terkunci() ? 'Periode sudah dikunci.' : 'Bendahara belum mengisi zakat tersedia dan besaran per orang.']);
+        if ($periode->terkunci()) {
+            return back()->withErrors(['periode' => 'Periode sudah dikunci. Penerima tidak bisa diubah.']);
         }
-        $peringkat = $layanan->peringkat($periode);
-        $sisa = $kuota - $peringkat->where('ditetapkan', true)->count();
-        $baru = $peringkat->where('ditetapkan', false)->filter->memenuhiSyarat()->take(max(0, $sisa));
+        $data = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']], ['ids.required' => 'Centang mustahik lebih dulu.']);
+        // dibatasi pada periode ini; yang syaratnya tidak lengkap dilewati
+        $dipilih = $periode->penilaians()->whereKey($data['ids'])->where('ditetapkan', false)->get();
+        $baru = $dipilih->filter->memenuhiSyarat();
         $baru->each->update(['ditetapkan' => true]);
 
-        return back()->with('status', $baru->count().' penerima ditetapkan sesuai urutan dan kuota. Periksa, lalu kunci periode untuk mengesahkan.');
+        $pesan = $baru->count().' penerima ditetapkan.';
+        if ($dipilih->count() > $baru->count()) {
+            $pesan .= ' '.($dipilih->count() - $baru->count()).' dilewati karena syaratnya belum lengkap.';
+        }
+        // boleh melebihi kuota (keputusan pada pengurus), tetapi diberi tahu
+        $kuota = $periode->kuotaPenerima();
+        $jumlah = $periode->penilaians()->where('ditetapkan', true)->count();
+        if ($kuota !== null && $jumlah > $kuota) {
+            $pesan .= " Perhatian: jumlah penerima ({$jumlah}) melebihi kuota ({$kuota}).";
+        }
+
+        return back()->with('status', $pesan);
     }
 
     public function penerima(Periode $periode, PenilaianService $layanan)

@@ -10,6 +10,12 @@
     if (e.target.hasAttribute && e.target.hasAttribute('data-kirim')) { e.target.form.submit(); }
   });
 
+  // centang semua baris pada tabel: <input type="checkbox" data-semua>
+  document.addEventListener('change', function (e) {
+    if (!e.target.hasAttribute || !e.target.hasAttribute('data-semua')) { return; }
+    e.target.closest('table').querySelectorAll('tbody input[type=checkbox]').forEach(function (c) { c.checked = e.target.checked; });
+  });
+
   // tampilkan / sembunyikan kata sandi (checkbox & tombol ikon mata)
   document.querySelectorAll('[data-show-password]').forEach(function (cb) {
     cb.addEventListener('change', function () {

@@ -37,7 +37,7 @@
             $bendahara && $periode->dana_tersedia === null => 'Isi zakat yang tersedia di bawah ini.',
             $peringkat->isEmpty() => 'Hitung prioritas untuk mengurutkan mustahik.',
             $periode->dana_tersedia === null => 'Penerima bisa ditetapkan setelah zakat tersedia diisi.',
-            $penerimaSaja->isEmpty() => 'Tetapkan penerima sesuai kuota.',
+            $penerimaSaja->isEmpty() => 'Centang mustahik di tabel, lalu klik Tetapkan.',
             $penerimaSaja->contains(fn ($x) => ! $x->tersalurkan()) => 'Catat penyaluran di tabel, lalu kunci periode.',
             default => 'Semua penerima sudah menerima. Kunci periode untuk menutupnya.',
         };
@@ -49,11 +49,6 @@
                 <form method="POST" action="{{ $url }}/hitung">
                     @csrf <button class="btn {{ $peringkat->isEmpty() ? '' : 'secondary' }}" type="submit">{{ $peringkat->isEmpty() ? 'Hitung prioritas' : 'Hitung ulang' }}</button>
                 </form>
-                @if($peringkat->isNotEmpty() && $kuota !== null && $jumlahDitetapkan < $kuota)
-                    <form method="POST" action="{{ $url }}/tetapkan-otomatis">
-                        @csrf <button class="btn {{ $penerimaSaja->isEmpty() ? '' : 'secondary' }}" type="submit">Tetapkan otomatis</button>
-                    </form>
-                @endif
                 @if($penerimaSaja->isNotEmpty())
                     <form method="POST" action="{{ $url }}/kunci" data-confirm="Kunci periode ini? Penerima dan zakat tidak bisa diubah lagi.">
                         @csrf <button class="btn secondary" type="submit">Kunci periode</button>
@@ -134,17 +129,27 @@
                 </select>
             </form>
         </div>
+        @php $bisaPilih = $bendahara && ! $periode->terkunci(); @endphp
+        <div class="pilihan">
+        @if($bisaPilih)
+        <form id="massal" class="massal" method="POST" action="{{ $url }}/tetapkan">
+            @csrf <button class="btn" type="submit">Tetapkan yang dicentang</button>
+        </form>
+        @endif
         <div class="table-wrap" tabindex="0">
             <table class="mustahik">
                 <thead><tr>
-                    <th class="num">No</th><th>Nama</th>
+                    <th class="num">@if($bisaPilih)<input type="checkbox" data-semua aria-label="Centang semua di halaman ini"> @endif No</th><th>Nama</th>
                     <th class="num">Penghasilan</th><th class="num">Tanggungan</th><th class="num">Rumah</th><th class="num">Kesehatan</th>
                     <th class="num">Skor</th><th>Prioritas</th><th>Penetapan</th><th class="num">Diterima</th><th>Tindakan</th>
                 </tr></thead>
                 <tbody>
                 @foreach($daftar as $i => $p)
                     <tr>
-                        <td class="num">{{ $i + 1 }}</td>
+                        <td class="num">
+                            @if($bisaPilih && ! $p->ditetapkan)<input type="checkbox" name="ids[]" value="{{ $p->id }}" form="massal" aria-label="Pilih {{ $p->nama }}">@endif
+                            {{ $i + 1 }}
+                        </td>
                         <td class="nama">
                             <strong>{{ $p->nama }}</strong>
                                                         @if($kuota !== null && $i < $kuota)<span class="badge sedang">Masuk kuota</span>@endif
@@ -186,6 +191,7 @@
                 @endforeach
                 </tbody>
             </table>
+        </div>
         </div>
         @if($daftar->total())
             @include('_halaman')

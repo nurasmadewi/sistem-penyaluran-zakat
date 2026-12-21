@@ -105,7 +105,7 @@ class FiturProposalTest extends TestCase
         $id = $periode->penilaians()->first()->id;
 
         $this->sebagai('sekretaris')->post("/penilaian/$id/tetapkan")->assertForbidden();
-        $this->post("/periode/{$periode->id}/tetapkan-otomatis")->assertForbidden();
+        $this->post("/periode/{$periode->id}/tetapkan")->assertForbidden();
         $this->post("/periode/{$periode->id}/hitung")->assertForbidden();
         $this->sebagai('bendahara')->get('/mustahik')->assertForbidden();
         $this->get('/himpunan')->assertForbidden();
@@ -114,7 +114,7 @@ class FiturProposalTest extends TestCase
         $this->get('/mustahik')->assertOk();
     }
 
-    public function test_tetapkan_otomatis_mengisi_sampai_kuota(): void
+    public function test_tetapkan_banyak_sekaligus(): void
     {
         $this->contoh(['nama' => 'A', 'penghasilan' => 0]);
         $this->contoh(['nama' => 'B', 'penghasilan' => 500000]);
@@ -124,7 +124,9 @@ class FiturProposalTest extends TestCase
         app(PenilaianService::class)->hitung($periode);
 
         $this->assertSame(2, $periode->kuotaPenerima());
-        $this->sebagai('bendahara')->post("/periode/{$periode->id}/tetapkan-otomatis")->assertSessionHasNoErrors();
+        $this->sebagai('bendahara')->post("/periode/{$periode->id}/tetapkan")->assertSessionHasErrors('ids');
+        $ids = $periode->penilaians()->whereIn('nama', ['A', 'B'])->pluck('id')->all();
+        $this->post("/periode/{$periode->id}/tetapkan", ['ids' => $ids])->assertSessionHasNoErrors();
         $this->assertEqualsCanonicalizing(['A', 'B'], $periode->penilaians()->where('ditetapkan', true)->pluck('nama')->all());
         $this->assertSame('2,5 kg', $periode->format(2.5));
     }
