@@ -56,10 +56,10 @@
                         @endforeach
                         <td class="aksi">
                             <div class="cell-actions">
-                                <a class="btn secondary" href="{{ url('/mustahik/'.$m->id.'/edit') }}">Ubah</a>
+                                <a class="btn secondary ikon-saja" href="{{ url('/mustahik/'.$m->id.'/edit') }}" title="Ubah" aria-label="Ubah {{ $m->nama }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg></a>
                                 <form method="POST" action="{{ url('/mustahik/'.$m->id) }}" class="table-form" data-confirm="Hapus data {{ $m->nama }}?">
                                     @csrf @method('DELETE')
-                                    <button class="btn danger" type="submit">Hapus</button>
+                                    <button class="btn danger ikon-saja" type="submit" title="Hapus" aria-label="Hapus {{ $m->nama }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
                                 </form>
                             </div>
                         </td>
