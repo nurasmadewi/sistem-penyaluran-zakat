@@ -11,9 +11,9 @@ class MustahikController extends Controller
 {
     public function index(Request $request)
     {
-        $q = trim((string) $request->query('q', ''));
-        $status = (string) $request->query('status', '');
-        $golongan = (string) $request->query('golongan', '');
+        $q = trim(is_string($x = $request->query('q')) ? $x : '');
+        $status = (is_string($x = $request->query('status')) ? $x : '');
+        $golongan = (is_string($x = $request->query('golongan')) ? $x : '');
         $lengkap = fn ($w) => $w->where('ada_ktp', true)->where('ada_kk', true);
 
         $daftar = Mustahik::query()

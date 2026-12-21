@@ -49,7 +49,7 @@
                 <form method="POST" action="{{ $url }}/hitung">
                     @csrf <button class="btn {{ $peringkat->isEmpty() ? '' : 'secondary' }}" type="submit">{{ $peringkat->isEmpty() ? 'Hitung prioritas' : 'Hitung ulang' }}</button>
                 </form>
-                @if($penerimaSaja->isNotEmpty())
+                @if($penerimaSaja->isNotEmpty() && $periode->besaran_bantuan)
                     <form method="POST" action="{{ $url }}/kunci" data-confirm="Kunci periode ini? Penerima dan zakat tidak bisa diubah lagi.">
                         @csrf <button class="btn secondary" type="submit">Kunci periode</button>
                     </form>

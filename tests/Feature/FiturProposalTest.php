@@ -134,7 +134,7 @@ class FiturProposalTest extends TestCase
     public function test_tujuan_salur_tidak_berubah_setelah_periode_dikunci(): void
     {
         $m = $this->contoh(['nama_bank' => 'BSI', 'no_rekening' => '1111111']);
-        $periode = Periode::create(['nama' => 'P', 'jenis' => 'maal']);
+        $periode = Periode::create(['nama' => 'P', 'jenis' => 'maal', 'dana_tersedia' => 1000000, 'besaran_bantuan' => 500000]);
         app(PenilaianService::class)->hitung($periode);
         $p = $periode->penilaians()->first();
         $p->update(['ditetapkan' => true]);

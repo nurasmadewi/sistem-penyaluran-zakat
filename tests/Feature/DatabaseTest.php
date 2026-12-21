@@ -29,7 +29,7 @@ class DatabaseTest extends TestCase
     {
         $periode = \App\Models\Periode::create(['nama' => 'P']);
         $halaman = [
-            'sekretaris' => ['/', '/mustahik', '/periode', "/periode/{$periode->id}", '/laporan', '/database', '/aturan', '/himpunan', '/pengguna', '/profil'],
+            'sekretaris' => ['/', '/mustahik', '/periode', "/periode/{$periode->id}", '/laporan', '/database', '/mustahik?q[]=x&status[]=x&golongan[]=x', "/periode/{$periode->id}?lihat[]=x", '/aturan', '/himpunan', '/pengguna', '/profil'],
             'bendahara' => ['/', '/periode', "/periode/{$periode->id}", '/laporan', '/profil'],
         ];
         foreach (['penerima', 'kesesuaian', 'laporan', 'cetak'] as $l) {

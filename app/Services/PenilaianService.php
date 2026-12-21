@@ -35,7 +35,7 @@ class PenilaianService
 
                     continue;
                 }
-                // baris yang sudah ditetapkan Ketua tidak ditimpa; cabut dulu bila datanya perlu diperbarui
+                // baris yang sudah ditetapkan tidak ditimpa; cabut dulu bila datanya perlu diperbarui
                 if (Penilaian::where(['periode_id' => $periode->id, 'mustahik_id' => $m->id, 'ditetapkan' => true])->exists()) {
                     continue;
                 }

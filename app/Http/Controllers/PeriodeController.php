@@ -42,7 +42,7 @@ class PeriodeController extends Controller
     {
         $peringkat = $layanan->peringkat($periode);
         // kunci koleksi dipertahankan supaya nomor urut tetap nomor peringkat
-        $lihat = (string) $request->query('lihat', '');
+        $lihat = is_string($x = $request->query('lihat')) ? $x : '';
         $tampil = match ($lihat) {
             'penerima' => $peringkat->where('ditetapkan', true),
             'belum' => $peringkat->where('ditetapkan', false),
@@ -122,6 +122,10 @@ class PeriodeController extends Controller
 
     public function kunci(Periode $periode)
     {
+        // periode tanpa zakat yang dikunci tidak akan pernah bisa disalurkan
+        if (! $periode->terkunci() && ! $periode->besaran_bantuan) {
+            return back()->withErrors(['periode' => 'Isi zakat tersedia dan bagian per orang sebelum mengunci periode.']);
+        }
         if (! $periode->terkunci()) {
             $periode->penilaians()->where('ditetapkan', true)->get()
                 ->each(fn ($p) => $p->update(['tujuan_salur' => $p->tujuan($periode)]));

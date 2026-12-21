@@ -150,6 +150,8 @@ class PenilaianTest extends TestCase
         $this->contoh();
         $periode = Periode::create(['nama' => 'P']);
         $this->layanan()->hitung($periode);
+        $this->masuk('bendahara')->post("/periode/{$periode->id}/kunci")->assertSessionHasErrors('periode');
+        $periode->update(['dana_tersedia' => 1000000, 'besaran_bantuan' => 500000]);
 
         $this->masuk('bendahara')->post("/periode/{$periode->id}/kunci")->assertRedirect("/periode/{$periode->id}");
         $this->assertNotNull($periode->fresh()->dikunci_at);
