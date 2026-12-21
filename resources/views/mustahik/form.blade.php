@@ -76,7 +76,7 @@
         </section>
 
         <section class="bagian" aria-labelledby="b4">
-            <header><span aria-hidden="true">4</span><div><h2 id="b4">Kontak dan rekening</h2><p>Boleh dikosongkan. Tanpa rekening, zakat uang diterima tunai.</p></div></header>
+            <header><span aria-hidden="true">4</span><div><h2 id="b4">Kontak dan penerimaan uang</h2><p>Boleh dikosongkan.</p></div></header>
             <div class="field">
                 <label for="hp">Nomor HP</label>
                 <input type="text" inputmode="tel" id="hp" name="hp" value="{{ old('hp', $mustahik->hp) }}" maxlength="20">

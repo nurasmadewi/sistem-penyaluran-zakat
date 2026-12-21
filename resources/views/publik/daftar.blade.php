@@ -49,7 +49,7 @@
             </div>
         </section>
         <section class="bagian" aria-labelledby="b2">
-            <header><span aria-hidden="true">3</span><div><h2 id="b2">Rekening</h2><p>Untuk zakat berupa uang. Kosongkan bila ingin menerima tunai.</p></div></header>
+            <header><span aria-hidden="true">3</span><div><h2 id="b2">Penerimaan uang</h2><p>Untuk zakat maal. Zakat fitrah berupa beras diantar ke alamat.</p></div></header>
             @include('mustahik._rekening', ['mustahik' => null])
         </section>
         <div class="simpan">

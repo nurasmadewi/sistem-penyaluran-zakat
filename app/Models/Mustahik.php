@@ -28,6 +28,12 @@ class Mustahik extends Model
         return DB::table('berkas')->where('mustahik_id', $this->id)->pluck('jenis')->all();
     }
 
+    /** Pilihan penerimaan zakat uang; kosong berarti tunai. */
+    public const TUJUAN_UANG = [
+        'Rekening bank' => ['BSI', 'BCA', 'BRI', 'BNI', 'Mandiri', 'BTN', 'Muamalat', 'CIMB Niaga', 'Bank BJB'],
+        'E-wallet' => ['DANA', 'GoPay', 'OVO', 'ShopeePay', 'LinkAja'],
+    ];
+
     /** Catatan kepemilikan; tidak masuk hitungan. */
     public const STATUS_RUMAH = ['menumpang' => 'Menumpang', 'kontrak' => 'Mengontrak', 'milik' => 'Milik sendiri'];
 
@@ -56,6 +62,12 @@ class Mustahik extends Model
 
     protected static function booted(): void
     {
+        // tunai: nomor yang terlanjur diketik tidak disimpan
+        static::saving(function (self $m) {
+            if (! $m->nama_bank) {
+                $m->no_rekening = $m->atas_nama = null;
+            }
+        });
         static::deleted(fn (self $m) => DB::table('berkas')->where('mustahik_id', $m->id)->delete());
     }
 

@@ -73,8 +73,8 @@ class MustahikRequest extends FormRequest
     {
         return [
             'hp' => ['nullable', 'string', 'max:20'],
-            'nama_bank' => ['nullable', 'string', 'max:50', 'required_with:no_rekening'],
-            'no_rekening' => ['nullable', 'regex:/^[0-9 .-]{5,30}$/'],
+            'nama_bank' => ['nullable', 'string', 'max:50'],
+            'no_rekening' => ['nullable', 'required_with:nama_bank', 'regex:/^[0-9 .-]{5,30}$/'],
             'atas_nama' => ['nullable', 'string', 'max:150'],
         ];
     }
@@ -94,8 +94,8 @@ class MustahikRequest extends FormRequest
             'penilaian_pengurus' => 'Penilaian pengurus',
             'catatan' => 'Catatan',
             'hp' => 'Nomor HP',
-            'nama_bank' => 'Nama bank',
-            'no_rekening' => 'Nomor rekening',
+            'nama_bank' => 'Cara menerima uang',
+            'no_rekening' => 'Nomor rekening atau e-wallet',
             'atas_nama' => 'Atas nama',
         ];
     }

@@ -37,7 +37,7 @@
                     @if($p->tersalurkan())
                         sudah disalurkan {{ $p->periode->format($p->jumlah_disalurkan) }} pada {{ $p->tersalurkan_at->format('d/m/Y') }}.
                     @else
-                        ditetapkan sebagai penerima, menunggu {{ $p->periode->beras() ? 'beras diantar ke alamat Anda' : ($m->no_rekening ? 'transfer ke rekening Anda' : 'pengambilan tunai') }}.
+                        ditetapkan sebagai penerima, menunggu {{ $p->periode->beras() ? 'beras diantar ke alamat Anda' : ($m->nama_bank ? 'transfer ke '.$m->nama_bank.' Anda' : 'uang tunai diserahkan') }}.
                     @endif
                 </p>
             @endforeach

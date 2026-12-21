@@ -71,6 +71,15 @@ class MustahikTest extends TestCase
         $this->get("/mustahik/{$m->id}")->assertOk()->assertDontSee('name="nama"', false)->assertSee('Perbaiki data');
     }
 
+    public function test_tujuan_uang_bisa_tunai_bank_atau_ewallet(): void
+    {
+        $m = Mustahik::factory()->create(['nama' => 'Ani', 'nama_bank' => 'DANA', 'no_rekening' => '081234567']);
+        $this->assertSame('DANA 081234567 a.n. Ani', $m->rekening());
+        $this->masuk()->put("/mustahik/{$m->id}", $this->data(['nama_bank' => 'BSI', 'no_rekening' => '']))->assertSessionHasErrors('no_rekening');
+        $this->put("/mustahik/{$m->id}", $this->data(['nama_bank' => '', 'no_rekening' => '081234567']))->assertSessionHasNoErrors();
+        $this->assertSame('Tunai', $m->fresh()->rekening());
+    }
+
     public function test_admin_tidak_bisa_menambah_mustahik(): void
     {
         $this->masuk()->post('/mustahik', $this->data())->assertStatus(405);
