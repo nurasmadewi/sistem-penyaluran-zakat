@@ -16,6 +16,16 @@
     e.target.closest('table').querySelectorAll('tbody input[type=checkbox]').forEach(function (c) { c.checked = e.target.checked; });
   });
 
+  // satuan mengikuti bentuk zakat: <select data-jenis> dan <span data-satuan> dalam satu form
+  function satuan(sel) {
+    var teks = { fitrah: 'kg', maal: 'Rp' }[sel.value] || 'kg / Rp';
+    sel.form.querySelectorAll('[data-satuan]').forEach(function (el) { el.textContent = teks; });
+  }
+  document.querySelectorAll('select[data-jenis]').forEach(satuan);
+  document.addEventListener('change', function (e) {
+    if (e.target.hasAttribute && e.target.hasAttribute('data-jenis')) { satuan(e.target); }
+  });
+
   // tampilkan / sembunyikan kata sandi (checkbox & tombol ikon mata)
   document.querySelectorAll('[data-show-password]').forEach(function (cb) {
     cb.addEventListener('change', function () {

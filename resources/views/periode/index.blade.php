@@ -8,24 +8,23 @@
     <form method="POST" action="{{ url('/periode') }}" class="filter">
         @csrf
         <div>
-            <label for="jenis">Jenis zakat</label>
-            <select id="jenis" name="jenis" required>
-                <option value="">Pilih jenis</option>
-                @foreach(\App\Models\Periode::JENIS as $k => $l)
-                    <option value="{{ $k }}" @selected(old('jenis') === $k)>{{ $l }}</option>
-                @endforeach
-            </select>
+            <label for="jenis">Bentuk zakat</label>
+                <select id="jenis" name="jenis" data-jenis required>
+                    <option value="">Pilih beras atau uang</option>
+                    <option value="fitrah" @selected(old('jenis') === 'fitrah')>Beras (kg), zakat fitrah</option>
+                    <option value="maal" @selected(old('jenis') === 'maal')>Uang (Rp), zakat maal</option>
+                </select>
         </div>
         <div>
             <label for="nama">Nama periode</label>
             <input type="text" id="nama" name="nama" value="{{ old('nama') }}" required maxlength="100" placeholder="Contoh: Ramadan 1447 H">
         </div>
         <div>
-            <label for="dana_tersedia">Total zakat (kg atau Rp)</label>
+            <label for="dana_tersedia">Total zakat (<span data-satuan>kg / Rp</span>)</label>
             <input type="number" step="any" min="0" id="dana_tersedia" name="dana_tersedia" value="{{ old('dana_tersedia') }}">
         </div>
         <div>
-            <label for="besaran_bantuan">Per orang (kg atau Rp)</label>
+            <label for="besaran_bantuan">Per orang (<span data-satuan>kg / Rp</span>)</label>
             <input type="number" step="any" min="0.1" id="besaran_bantuan" name="besaran_bantuan" value="{{ old('besaran_bantuan') }}">
         </div>
         <button class="btn" type="submit">Buat periode</button>

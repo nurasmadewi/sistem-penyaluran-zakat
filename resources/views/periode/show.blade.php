@@ -88,21 +88,20 @@
         <div class="card">
         <form method="POST" action="{{ $url }}/anggaran" class="filter">
             @csrf
-            <div @if($periode->jenis) hidden @endif>
-                <label for="jenis">Jenis zakat</label>
-                <select id="jenis" name="jenis" required>
-                    <option value="">Pilih jenis</option>
-                    @foreach(\App\Models\Periode::JENIS as $k => $l)
-                        <option value="{{ $k }}" @selected(old('jenis', $periode->jenis) === $k)>{{ $l }}</option>
-                    @endforeach
+            <div>
+                <label for="jenis">Bentuk zakat</label>
+                <select id="jenis" name="jenis" data-jenis required>
+                    <option value="">Pilih beras atau uang</option>
+                    <option value="fitrah" @selected(old('jenis', $periode->jenis) === 'fitrah')>Beras (kg), zakat fitrah</option>
+                    <option value="maal" @selected(old('jenis', $periode->jenis) === 'maal')>Uang (Rp), zakat maal</option>
                 </select>
             </div>
             <div>
-                <label for="dana_tersedia">Total ({{ $periode->satuan() }})</label>
+                <label for="dana_tersedia">Total (<span data-satuan>{{ $periode->jenis ? $periode->satuan() : 'kg / Rp' }}</span>)</label>
                 <input type="number" step="any" min="0" id="dana_tersedia" name="dana_tersedia" value="{{ old('dana_tersedia', $periode->dana_tersedia) }}" required placeholder="Contoh: {{ $periode->beras() ? 150 : 15000000 }}">
             </div>
             <div>
-                <label for="besaran_bantuan">Per orang ({{ $periode->satuan() }})</label>
+                <label for="besaran_bantuan">Per orang (<span data-satuan>{{ $periode->jenis ? $periode->satuan() : 'kg / Rp' }}</span>)</label>
                 <input type="number" step="any" min="0.1" id="besaran_bantuan" name="besaran_bantuan" value="{{ old('besaran_bantuan', $periode->besaran_bantuan) }}" required placeholder="Contoh: {{ $periode->beras() ? 5 : 500000 }}">
             </div>
             <button class="btn" type="submit">Simpan</button>
