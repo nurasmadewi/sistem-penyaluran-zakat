@@ -125,7 +125,7 @@
         <form id="massal" method="POST" action="{{ $url }}/tetapkan">@csrf</form>
         @endif
         <div class="table-wrap" tabindex="0">
-            <table class="mustahik {{ $bisaPilih ? 'pilih' : '' }}">
+            <table class="mustahik {{ $bisaPilih ? 'bercentang' : '' }}">
                 <thead><tr>
                     @if($bisaPilih)<th class="cek"><input type="checkbox" data-semua aria-label="Centang semua di halaman ini"></th>@endif<th class="num">No</th><th>Nama</th>
                     <th class="num">Penghasilan</th><th class="num">Tanggungan</th><th class="num">Rumah</th><th class="num">Kesehatan</th>
