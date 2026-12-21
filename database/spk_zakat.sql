@@ -1,5 +1,5 @@
 -- Database Sistem Penyaluran Zakat (format SQLite). Hanya data contoh.
--- Akun: sekretaris@contoh.test dan bendahara@contoh.test, kata sandi ganti12345
+-- Tanpa akun: saat pertama dibuka, /setup meminta Anda membuat akun Sekretaris; akun Bendahara ditambah di menu Pengguna.
 BEGIN TRANSACTION;
 CREATE TABLE "berkas" ("id" integer primary key autoincrement not null, "mustahik_id" integer not null, "jenis" varchar not null, "mime" varchar not null, "isi" blob not null, "created_at" datetime, "updated_at" datetime);
 CREATE TABLE "cache" ("key" varchar not null, "value" text not null, "expiration" integer not null, primary key ("key"));
@@ -136,8 +136,6 @@ INSERT INTO "periodes" VALUES(2,'Ramadhan 1447 H','2026-12-21 18:38:36','2026-12
 INSERT INTO "periodes" VALUES(3,'Ramadhan 1446H',NULL,'2026-12-21 18:55:15','2026-12-21 19:01:45',50000000,500000,'maal',NULL);
 CREATE TABLE "sessions" ("id" varchar not null, "user_id" integer, "ip_address" varchar, "user_agent" text, "payload" text not null, "last_activity" integer not null, primary key ("id"));
 CREATE TABLE "users" ("id" integer primary key autoincrement not null, "name" varchar not null, "email" varchar not null, "email_verified_at" datetime, "password" varchar not null, "remember_token" varchar, "created_at" datetime, "updated_at" datetime, "role" varchar not null default 'sekretaris');
-INSERT INTO "users" VALUES(1,'Sekretaris','sekretaris@contoh.test',NULL,'$2y$12$mP.BPQ.8Z3YvpyLtQ4u7XeH9dXVLbWmdaAEiyLXWNTlGTTmeZcHRG',NULL,'2026-12-09 20:11:04','2026-12-21 12:54:47','sekretaris');
-INSERT INTO "users" VALUES(4,'Bendahara','bendahara@contoh.test',NULL,'$2y$12$mP.BPQ.8Z3YvpyLtQ4u7XeH9dXVLbWmdaAEiyLXWNTlGTTmeZcHRG',NULL,'2026-12-21 12:53:09','2026-12-21 12:54:47','bendahara');
 CREATE UNIQUE INDEX "users_email_unique" on "users" ("email");
 CREATE INDEX "sessions_user_id_index" on "sessions" ("user_id");
 CREATE INDEX "sessions_last_activity_index" on "sessions" ("last_activity");
