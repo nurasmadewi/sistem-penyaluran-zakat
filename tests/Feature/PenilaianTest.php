@@ -189,9 +189,12 @@ class PenilaianTest extends TestCase
 
     public function test_buat_periode_lewat_formulir_dan_validasi_nama(): void
     {
-        $this->masuk()->post('/periode', ['nama' => ''])->assertSessionHasErrors('nama');
+        $this->masuk('bendahara')->post('/periode', ['nama' => ''])->assertSessionHasErrors('nama');
         $this->post('/periode', ['nama' => 'Ramadan 1447 H'])->assertSessionHasErrors('jenis');
-        $this->post('/periode', ['nama' => 'Ramadan 1447 H', 'jenis' => 'fitrah'])->assertRedirect();
+        $this->post('/periode', ['nama' => 'Ramadan 1447 H', 'jenis' => 'fitrah', 'dana_tersedia' => 150])->assertSessionHasErrors('besaran_bantuan');
+        $this->post('/periode', ['nama' => 'Ramadan 1447 H', 'jenis' => 'fitrah', 'dana_tersedia' => 150, 'besaran_bantuan' => 2.5])->assertRedirect();
+        $this->assertSame(60, Periode::latest('id')->first()->kuotaPenerima());
+        $this->masuk()->post('/periode', ['nama' => 'X', 'jenis' => 'maal'])->assertForbidden();
         $this->assertSame('Zakat fitrah', Periode::latest('id')->first()->jenisLabel());
         $this->get('/periode')->assertOk()->assertSee('Zakat fitrah');
         $this->assertSame(1, Periode::count());

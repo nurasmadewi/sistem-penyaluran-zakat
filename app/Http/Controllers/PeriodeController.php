@@ -29,10 +29,12 @@ class PeriodeController extends Controller
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
             'jenis' => ['required', Rule::in(array_keys(Periode::JENIS))],
-        ], [], ['nama' => 'Nama periode', 'jenis' => 'Jenis zakat']);
+            'dana_tersedia' => ['nullable', 'required_with:besaran_bantuan', 'numeric', 'min:0', 'max:100000000000'],
+            'besaran_bantuan' => ['nullable', 'required_with:dana_tersedia', 'numeric', 'min:0.1', 'max:100000000000'],
+        ], [], ['nama' => 'Nama periode', 'jenis' => 'Jenis zakat', 'dana_tersedia' => 'Total zakat', 'besaran_bantuan' => 'Bagian per orang']);
         $periode = Periode::create($data);
 
-        return redirect('/periode/'.$periode->id)->with('status', 'Periode dibuat. Klik "Hitung prioritas" untuk menilai mustahik.');
+        return redirect('/periode/'.$periode->id)->with('status', 'Periode dibuat. Selanjutnya Sekretaris menghitung prioritas.');
     }
 
     public function show(Request $request, Periode $periode, PenilaianService $layanan)

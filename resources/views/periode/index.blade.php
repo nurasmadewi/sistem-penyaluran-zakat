@@ -3,8 +3,8 @@
 @section('content')
     @php $bendahara = auth()->user()->hasRole('bendahara'); @endphp
     <h1>{{ $bendahara ? 'Zakat masuk' : 'Periode penyaluran' }}</h1>
-    <p class="muted">{{ $bendahara ? 'Isi jumlah zakat yang terkumpul dan bagian per orang pada tiap periode.' : 'Zakat fitrah (beras) dan zakat maal (uang) dibuat sebagai periode terpisah.' }}</p>
-    @if(auth()->user()->hasRole('sekretaris'))
+    <p class="muted">{{ $bendahara ? 'Buat periode dan isi zakat yang terkumpul. Fitrah dihitung dalam kg beras, maal dalam rupiah. Jumlah boleh diisi belakangan.' : 'Periode dan jumlah zakat diisi Bendahara. Buka periode untuk menentukan penerima.' }}</p>
+    @if($bendahara)
     <form method="POST" action="{{ url('/periode') }}" class="filter">
         @csrf
         <div>
@@ -19,6 +19,14 @@
         <div>
             <label for="nama">Nama periode</label>
             <input type="text" id="nama" name="nama" value="{{ old('nama') }}" required maxlength="100" placeholder="Contoh: Ramadan 1447 H">
+        </div>
+        <div>
+            <label for="dana_tersedia">Total zakat (kg atau Rp)</label>
+            <input type="number" step="any" min="0" id="dana_tersedia" name="dana_tersedia" value="{{ old('dana_tersedia') }}">
+        </div>
+        <div>
+            <label for="besaran_bantuan">Per orang (kg atau Rp)</label>
+            <input type="number" step="any" min="0.1" id="besaran_bantuan" name="besaran_bantuan" value="{{ old('besaran_bantuan') }}">
         </div>
         <button class="btn" type="submit">Buat periode</button>
     </form>
