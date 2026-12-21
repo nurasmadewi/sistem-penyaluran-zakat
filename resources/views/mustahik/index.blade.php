@@ -3,31 +3,49 @@
 @section('content')
     <h1>Data mustahik</h1>
     <p class="muted">Mustahik adalah orang yang berhak menerima zakat.</p>
-    @php $menunggu = $daftar->where('terdata', false)->count(); @endphp
-    <nav class="tab" aria-label="Saring data">
-        <a href="{{ url('/mustahik') }}" @if(! request('menunggu')) aria-current="page" @endif>Semua</a>
-        <a href="{{ url('/mustahik?menunggu=1') }}" @if(request('menunggu')) aria-current="page" @endif>Perlu verifikasi ({{ \App\Models\Mustahik::where('terdata', false)->count() }})</a>
-    </nav>
-    <form method="GET" action="{{ url('/mustahik') }}" class="actions">
-        <label for="q" class="muted" style="margin:0">Cari:</label>
-        <input type="text" id="q" name="q" value="{{ $q }}" placeholder="Nama atau alamat" style="max-width:20rem">
-        <button class="btn secondary" type="submit">Cari</button>
-        <a class="btn" href="{{ url('/mustahik/create') }}">Tambah mustahik</a>
+    <form method="GET" action="{{ url('/mustahik') }}" class="filter">
+        <div>
+            <label for="q">Cari</label>
+            <input type="text" id="q" name="q" value="{{ $q }}" placeholder="Nama atau alamat">
+        </div>
+        <div>
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                <option value="">Semua status</option>
+                @foreach(['menunggu' => 'Perlu verifikasi ('.$menunggu.')', 'kurang' => 'Berkas kurang', 'terverifikasi' => 'Terverifikasi'] as $v => $l)
+                    <option value="{{ $v }}" @selected($status === $v)>{{ $l }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="golongan">Golongan</label>
+            <select id="golongan" name="golongan">
+                <option value="">Semua golongan</option>
+                <option value="fakir" @selected($golongan === 'fakir')>Fakir</option>
+                <option value="miskin" @selected($golongan === 'miskin')>Miskin</option>
+            </select>
+        </div>
+        <button class="btn secondary" type="submit">Terapkan</button>
+        @if($q.$status.$golongan !== '')<a class="btn secondary" href="{{ url('/mustahik') }}">Reset</a>@endif
+        <a class="btn tambah" href="{{ url('/mustahik/create') }}">Tambah mustahik</a>
     </form>
     @if($daftar->isEmpty())
-        <div class="alert warn">{{ $q !== '' ? 'Tidak ada data yang cocok dengan pencarian.' : (request('menunggu') ? 'Tidak ada yang perlu diverifikasi.' : 'Belum ada data mustahik. Klik "Tambah mustahik" untuk mulai.') }}</div>
+        <div class="alert warn">{{ $q.$status.$golongan !== '' ? 'Tidak ada data yang cocok dengan filter.' : 'Belum ada data mustahik. Klik "Tambah mustahik" untuk mulai.' }}</div>
     @else
         <div class="table-wrap" tabindex="0">
             <table class="mustahik">
                 <thead><tr>
-                    <th class="num">No</th><th>Nama</th><th class="num">Penghasilan per bulan</th><th class="num">Tanggungan</th>
+                    <th class="num">No</th><th>Nama</th><th>Tanggal lahir</th><th>Alamat</th><th>Golongan</th><th class="num">Penghasilan per bulan</th><th class="num">Tanggungan</th>
                     <th>Rumah (1-5)</th><th>Kesehatan (1-5)</th><th>Status</th><th>Tindakan</th>
                 </tr></thead>
                 <tbody>
                 @foreach($daftar as $m)
                     <tr>
-                        <td class="num">{{ $loop->iteration }}</td>
-                        <td class="nama"><strong>{{ $m->nama }}</strong>@if($m->alamat)<small>{{ $m->alamat }}</small>@endif<small>{{ ucfirst($m->golongan) }}@if($m->tanggal_lahir), {{ $m->tanggal_lahir->age }} tahun @endif</small></td>
+                        <td class="num">{{ $daftar->firstItem() + $loop->index }}</td>
+                        <td class="nama"><strong>{{ $m->nama }}</strong></td>
+                        <td>@if($m->tanggal_lahir){{ $m->tanggal_lahir->format('d/m/Y') }}<small>{{ $m->tanggal_lahir->age }} tahun</small>@else<span class="muted">Belum diisi</span>@endif</td>
+                        <td class="alamat">{{ $m->alamat ?: '-' }}</td>
+                        <td>{{ ucfirst($m->golongan) }}</td>
                         <td class="num">Rp{{ number_format($m->penghasilan, 0, ',', '.') }}</td>
                         <td class="num">{{ $m->tanggungan }} orang</td>
                         @foreach(['skor_tempat_tinggal', 'skor_kesehatan'] as $kolom)
@@ -65,5 +83,17 @@
                 </tbody>
             </table>
         </div>
+        <nav class="halaman" aria-label="Halaman tabel">
+            <span>{{ $daftar->firstItem() }}-{{ $daftar->lastItem() }} dari {{ $daftar->total() }} data</span>
+            @if($daftar->hasPages())
+                <ul>
+                    <li>@if($daftar->onFirstPage())<span class="mati">Sebelumnya</span>@else<a href="{{ $daftar->previousPageUrl() }}">Sebelumnya</a>@endif</li>
+                    @foreach($daftar->getUrlRange(1, $daftar->lastPage()) as $n => $url)
+                        <li><a href="{{ $url }}" @if($n === $daftar->currentPage()) aria-current="page" @endif>{{ $n }}</a></li>
+                    @endforeach
+                    <li>@if($daftar->hasMorePages())<a href="{{ $daftar->nextPageUrl() }}">Berikutnya</a>@else<span class="mati">Berikutnya</span>@endif</li>
+                </ul>
+            @endif
+        </nav>
     @endif
 @endsection

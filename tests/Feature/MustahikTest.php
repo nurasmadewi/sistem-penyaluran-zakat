@@ -34,6 +34,16 @@ class MustahikTest extends TestCase
         ], $override);
     }
 
+    public function test_tabel_dibagi_halaman_dan_bisa_difilter(): void
+    {
+        Mustahik::factory()->count(12)->create(['golongan' => 'miskin', 'terdata' => true, 'ada_ktp' => true, 'ada_kk' => true]);
+        Mustahik::factory()->create(['nama' => 'Menunggu Satu', 'golongan' => 'fakir', 'terdata' => false]);
+        $this->masuk()->get('/mustahik')->assertSee('1-10 dari 13 data');
+        $this->get('/mustahik?page=2')->assertSee('11-13 dari 13 data');
+        $this->get('/mustahik?status=menunggu')->assertSee('1-1 dari 1 data')->assertSee('Menunggu Satu');
+        $this->get('/mustahik?status=terverifikasi&golongan=miskin')->assertSee('1-10 dari 12 data')->assertDontSee('Menunggu Satu');
+    }
+
     public function test_tamu_tidak_bisa_membuka_daftar(): void
     {
         User::create(['name' => 'Pengurus', 'email' => 'pengurus@masjid.local', 'password' => 'rahasia123', 'role' => 'sekretaris']);

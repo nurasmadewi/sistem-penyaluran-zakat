@@ -12,17 +12,32 @@ class MustahikController extends Controller
     public function index(Request $request)
     {
         $q = trim((string) $request->query('q', ''));
+        $status = (string) $request->query('status', '');
+        $golongan = (string) $request->query('golongan', '');
+        $lengkap = fn ($w) => $w->where('ada_ktp', true)->where('ada_kk', true);
+
         $daftar = Mustahik::query()
             ->when($q !== '', function ($query) use ($q) {
                 $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%';
                 $query->where(fn ($w) => $w->where('nama', 'like', $like)->orWhere('alamat', 'like', $like));
             })
-            ->when($request->boolean('menunggu'), fn ($query) => $query->where('terdata', false))
+            ->when($status === 'menunggu', fn ($query) => $query->where('terdata', false))
+            ->when($status === 'kurang', fn ($query) => $query->where('terdata', true)->whereNot($lengkap))
+            ->when($status === 'terverifikasi', fn ($query) => $query->where('terdata', true)->where($lengkap))
+            ->when(in_array($golongan, ['fakir', 'miskin'], true), fn ($query) => $query->where('golongan', $golongan))
             ->orderBy('terdata')
             ->orderBy('nama')
-            ->get();
+            ->orderBy('id')
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('mustahik.index', ['daftar' => $daftar, 'q' => $q]);
+        return view('mustahik.index', [
+            'daftar' => $daftar,
+            'q' => $q,
+            'status' => $status,
+            'golongan' => $golongan,
+            'menunggu' => Mustahik::where('terdata', false)->count(),
+        ]);
     }
 
     public function create()
