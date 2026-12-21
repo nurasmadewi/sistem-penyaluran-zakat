@@ -535,6 +535,9 @@ td.skor.hijau>i>i{background:#2b9a73}
 .profil .card h2{margin:0}
 .profil input:not([type=checkbox]){width:100%}
 
+.kelompok>.card{margin:.5rem 0 0}
+.kelompok>.card .filter{margin:0}
+
 /* cetak */
 .cetak .container{max-width:1100px}
 .tanda-tangan{display:flex;justify-content:space-between;gap:2rem;margin-top:3rem;text-align:center}

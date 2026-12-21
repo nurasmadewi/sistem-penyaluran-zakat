@@ -77,9 +77,20 @@
         </div>
     </section>
 
+    @if($kuota !== null)
+        <dl class="angka">
+            <div><dt>Zakat tersedia</dt><dd>{{ $periode->format($periode->dana_tersedia) }}</dd></div>
+            <div><dt>Per orang</dt><dd>{{ $periode->format($periode->besaran_bantuan) }}</dd></div>
+            <div><dt>Kuota</dt><dd>{{ $kuota }} orang</dd></div>
+            <div><dt>Ditetapkan</dt><dd>{{ $jumlahDitetapkan }}</dd></div>
+            <div><dt>Tersalurkan</dt><dd>{{ $jumlahTersalurkan }}</dd></div>
+        </dl>
+    @endif
+
     @if($bendahara && ! $periode->terkunci())
-    <section class="card">
-        <h2>Zakat tersedia</h2>
+    <details class="kelompok" @if($kuota === null || $errors->any()) open @endif>
+        <summary>{{ $kuota === null ? 'Isi zakat' : 'Ubah zakat' }}</summary>
+        <div class="card">
         <form method="POST" action="{{ $url }}/anggaran" class="filter">
             @csrf
             <div @if($periode->jenis) hidden @endif>
@@ -101,23 +112,14 @@
             </div>
             <button class="btn" type="submit">Simpan</button>
         </form>
-    </section>
-    @endif
-
-    @if($kuota !== null)
-        <dl class="angka">
-            <div><dt>Zakat tersedia</dt><dd>{{ $periode->format($periode->dana_tersedia) }}</dd></div>
-            <div><dt>Per orang</dt><dd>{{ $periode->format($periode->besaran_bantuan) }}</dd></div>
-            <div><dt>Kuota</dt><dd>{{ $kuota }} orang</dd></div>
-            <div><dt>Ditetapkan</dt><dd>{{ $jumlahDitetapkan }}</dd></div>
-            <div><dt>Tersalurkan</dt><dd>{{ $jumlahTersalurkan }}</dd></div>
-        </dl>
+        </div>
+    </details>
     @endif
 
     @if($peringkat->isEmpty())
-        <div class="alert warn">
-            {{ $adaMustahik ? ($bendahara ? 'Belum dihitung. Klik "Hitung prioritas".' : 'Belum dihitung.') : 'Belum ada mustahik untuk dinilai. Mustahik mendaftar lewat formulir pendaftaran.' }}
-        </div>
+        @unless($adaMustahik)
+            <div class="alert warn">Belum ada mustahik untuk dinilai. Mustahik mendaftar lewat formulir pendaftaran.</div>
+        @endunless
     @else
         <div class="judul-tabel">
             <div>
