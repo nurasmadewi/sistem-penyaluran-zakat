@@ -3,7 +3,26 @@
 @section('content')
     <h1>Peringkat prioritas: {{ $periode->nama }}</h1>
     <p class="muted">Peringkat ini hanya saran; keputusan akhir ada pada pengurus.</p>
-    <p class="hint">Data penerima yang sudah ditetapkan tidak berubah saat dihitung ulang.</p>
+    @php
+        $penerimaSaja = $peringkat->where('ditetapkan', true);
+        $selesai = [
+            $periode->dana_tersedia !== null,
+            $peringkat->isNotEmpty(),
+            $penerimaSaja->isNotEmpty(),
+            $penerimaSaja->isNotEmpty() && $penerimaSaja->every(fn ($x) => $x->tersalurkan()),
+        ];
+        $berikut = array_search(false, $selesai, true);
+        $butir = [];
+        foreach ([
+            ['Isi dana', 'Bendahara mengisi dana tersedia dan besaran per orang.', 'bendahara'],
+            ['Hitung prioritas', 'Bidang Sosial menekan "Hitung prioritas". Penerima yang sudah ditetapkan tidak berubah.', 'bidang_sosial'],
+            ['Tetapkan penerima', 'Ketua memeriksa "Rincian", lalu menekan "Tetapkan".', 'ketua'],
+            ['Catat penyaluran', 'Bidang Sosial menekan "Catat salurkan" setelah zakat diterima.', 'bidang_sosial'],
+        ] as $i => [$j, $k, $peran]) {
+            $butir[] = [$j, $k, $selesai[$i] ? 'selesai' : ($i === $berikut && ! $periode->terkunci() && auth()->user()->hasRole($peran) ? 'kini' : '')];
+        }
+    @endphp
+    @include('periode._panduan', ['judul' => 'Langkah di periode ini', 'butir' => $butir])
     <div class="toolbar">
         <div class="toolbar-main">
         @if($periode->terkunci())
@@ -40,6 +59,7 @@
     @endphp
     <div class="panel" style="margin-bottom:1rem">
         <h2 style="margin-top:0">Dana zakat &amp; kuota penerima</h2>
+        <p class="hint">Kuota = dana tersedia dibagi besaran per penerima. Contoh: Rp15.000.000 dibagi Rp500.000 = 30 orang.</p>
         @if(auth()->user()->hasRole('bendahara') && ! $periode->terkunci())
         <form method="POST" action="{{ url('/periode/'.$periode->id.'/anggaran') }}" class="stack">
             @csrf
@@ -57,13 +77,13 @@
         </form>
         @endif
         @if($kuota !== null)
-            <p style="margin:0.75rem 0 0">
-                Dana tersedia: <strong>Rp{{ number_format($periode->dana_tersedia, 0, ',', '.') }}</strong> ·
-                Besaran/penerima: <strong>Rp{{ number_format($periode->besaran_bantuan, 0, ',', '.') }}</strong> ·
-                Kuota penerima: <strong>{{ $kuota }} orang</strong> ·
-                Ditetapkan: <strong>{{ $jumlahDitetapkan }}</strong> ·
-                Tersalurkan: <strong>{{ $jumlahTersalurkan }}</strong>
-            </p>
+            <dl class="angka">
+                <div><dt>Dana tersedia</dt><dd>Rp{{ number_format($periode->dana_tersedia, 0, ',', '.') }}</dd></div>
+                <div><dt>Per penerima</dt><dd>Rp{{ number_format($periode->besaran_bantuan, 0, ',', '.') }}</dd></div>
+                <div><dt>Kuota</dt><dd>{{ $kuota }} orang</dd></div>
+                <div><dt>Ditetapkan</dt><dd>{{ $jumlahDitetapkan }}</dd></div>
+                <div><dt>Tersalurkan</dt><dd>{{ $jumlahTersalurkan }}</dd></div>
+            </dl>
         @else
             <p class="muted" style="margin:0.5rem 0 0">Dana zakat tersedia dan besaran bantuan belum diisi oleh Bendahara.</p>
         @endif
@@ -74,7 +94,13 @@
             {{ $adaMustahik ? 'Belum dihitung. Klik "Hitung prioritas".' : 'Belum ada mustahik untuk dinilai. Tambahkan data di menu Mustahik.' }}
         </div>
     @else
-        <p class="hint">Penghasilan dalam Rupiah per bulan. Rumah &amp; Kesehatan = skor kondisi (0 sampai 100). Skor = skor prioritas (makin tinggi, makin didahulukan).</p>
+        <h2>Cara membaca tabel</h2>
+        <ul class="legenda">
+            <li><b>Penghasilan</b> rupiah per bulan</li>
+            <li><b>Rumah dan Kesehatan</b> skor 0 sampai 100, makin kecil makin buruk</li>
+            <li><b>Skor</b> makin tinggi makin didahulukan</li>
+            <li><b>Masuk kuota</b> urutan yang masih tercukupi dana</li>
+        </ul>
         <div class="table-wrap" tabindex="0">
             <table>
                 <thead><tr>

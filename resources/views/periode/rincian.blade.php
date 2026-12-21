@@ -12,6 +12,14 @@
     <p class="muted">Periode {{ $p->periode->nama }}. Halaman ini menunjukkan langkah perhitungan Fuzzy Mamdani dari awal sampai skor akhir.</p>
     <div class="actions"><a class="btn secondary" href="{{ url('/periode/'.$p->periode_id) }}">Kembali ke peringkat</a></div>
 
+    @include('periode._panduan', ['judul' => 'Cara membaca perhitungan', 'butir' => [
+        ['Masukan', 'Data mustahik yang dinilai.'],
+        ['Fuzzifikasi', 'Tiap data diubah menjadi derajat 0 sampai 1 pada tiap himpunan.'],
+        ['Aturan aktif', 'Aturan yang cocok, diambil nilai terkecilnya (Min).'],
+        ['Komposisi', 'Nilai terbesar tiap prioritas digabung (Max).'],
+        ['Skor akhir', 'Titik tengah daerah gabungan (centroid), 0 sampai 100.'],
+    ]])
+
     <h2>1. Masukan</h2>
     <div class="table-wrap" tabindex="0"><table>
         <tr><th>Penghasilan</th><td>Rp{{ number_format($p->penghasilan, 0, ',', '.') }} per bulan ({{ $bulat($d['input']['penghasilan']) }} ribu)</td></tr>

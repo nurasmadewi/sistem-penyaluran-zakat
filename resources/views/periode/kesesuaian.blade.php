@@ -3,6 +3,11 @@
 @section('content')
     <h1>Laporan kesesuaian: {{ $periode->nama }}</h1>
     <div class="actions"><a class="btn secondary" href="{{ url('/periode/'.$periode->id) }}">Kembali ke peringkat</a></div>
+    @include('periode._panduan', ['judul' => 'Cara memakai laporan ini', 'butir' => [
+        ['Isi penilaian pengurus', 'Di data mustahik, pilih prioritas menurut pengurus sebelum melihat hasil sistem.'],
+        ['Hitung periode', 'Sistem memberi kategori rendah, sedang, atau tinggi.'],
+        ['Bandingkan', 'Akurasi adalah persentase hasil sistem yang sama dengan penilaian pengurus.'],
+    ]])
     @if($laporan['total'] === 0)
         <div class="alert warn">Belum ada data uji. Isi kolom "Penilaian prioritas oleh pengurus" pada data mustahik, lalu hitung periode ini.</div>
     @else

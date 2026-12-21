@@ -4,6 +4,11 @@
     <h1>Daftar penerima: {{ $periode->nama }}</h1>
     <p class="muted">{{ config('zakat.cakupan') }}.</p>
     <div class="actions"><a class="btn secondary" href="{{ url('/periode/'.$periode->id) }}">Kembali ke peringkat</a></div>
+    @include('periode._panduan', ['judul' => 'Isi halaman ini', 'butir' => [
+        ['Daftar penerima', 'Mustahik yang sudah ditetapkan Ketua pada periode ini.'],
+        ['Siapkan zakat', 'Bendahara menyiapkan dana atau paket sesuai jumlah penerima.'],
+        ['Pantau penyaluran', 'Kolom "Penyaluran" menunjukkan siapa yang sudah menerima.'],
+    ]])
     @if($penerima->isEmpty())
         <div class="alert warn">Belum ada penerima. Ketua menetapkan penerima di halaman peringkat.</div>
     @else

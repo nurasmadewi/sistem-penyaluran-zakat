@@ -382,6 +382,24 @@ h1 + p.muted{font-size:.75rem}
   .rank .badge{display:none}
 }
 
+/* panduan halaman periode */
+.pandu{margin:1.25rem 0;padding:1.25rem 1.5rem;border-radius:14px;background:var(--green-tint)}
+.auth-page .pandu h2{margin:0 0 .875rem;font-size:1rem}
+.pandu ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.75rem;list-style:none;margin:0;padding:0}
+.pandu li{display:flex;gap:.75rem;padding:.875rem;border:1px solid transparent;border-radius:10px;background:#fff}
+.pandu li.kini{border-color:#e0a526;box-shadow:0 0 0 3px #fcf0d6}
+.pandu .no{flex:none;display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--green-tint);color:#0f5a45;font-weight:700}
+.pandu li.selesai .no{background:#17755a;color:#fff}
+.pandu strong{display:block;font-size:.875rem}
+.pandu em{margin-left:.35rem;padding:.05rem .45rem;border-radius:999px;background:#fcf0d6;color:#7a5208;font-style:normal;font-size:.6875rem}
+.pandu p{margin:.2rem 0 0;font-size:.8125rem;line-height:1.5;color:var(--muted)}
+.angka{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.75rem;margin:.875rem 0 0}
+.angka div{padding:.75rem 1rem;border:1px solid var(--line);border-radius:10px}
+.angka dt{font-size:.75rem;color:var(--muted)}
+.angka dd{margin:.15rem 0 0;font-size:1.0625rem;font-weight:700}
+.legenda{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;margin:0 0 .875rem;padding:0}
+.legenda li{padding:.35rem .75rem;border-radius:8px;background:var(--green-tint);font-size:.8125rem}
+
 /* cetak */
 .cetak .container{max-width:1100px}
 .tanda-tangan{display:flex;justify-content:space-between;gap:2rem;margin-top:3rem;text-align:center}
