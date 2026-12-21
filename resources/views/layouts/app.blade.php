@@ -32,8 +32,13 @@
             <span>SPK Zakat<small>Al Muhajirin Cibubur</small></span>
         </a>
         <nav class="nav" aria-label="Menu utama">
+            @php $grup = null; @endphp
             @foreach($menu as [$judul, $href, $pola, $peran, $ikon])
                 @if($peran === null || $u->hasRole(...$peran))
+                    @php $baru = in_array($href, ['/', '/mustahik', '/periode']) ? 'Menu utama' : 'Pengaturan'; @endphp
+                    @if($baru !== $grup)
+                        <p class="nav-grup">{{ $grup = $baru }}</p>
+                    @endif
                     <a class="btn secondary" href="{{ url($href) }}" @if(request()->is(...(array) $pola)) aria-current="page" @endif>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $ikon !!}</svg>
                         {{ $judul }}
@@ -42,12 +47,21 @@
             @endforeach
         </nav>
         <div class="side-user">
-            <div><strong>{{ $u->name }}</strong><span>{{ $u->roleLabel() }}</span></div>
+            <div class="side-who">
+                <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($u->name, 0, 1)) }}</span>
+                <div><strong>{{ $u->name }}</strong><span>{{ $u->roleLabel() }}</span></div>
+            </div>
             <div class="links">
-                <a class="btn secondary" href="{{ url('/kata-sandi') }}">Kata sandi</a>
+                <a class="side-link" href="{{ url('/kata-sandi') }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                    Kata sandi
+                </a>
                 <form method="POST" action="{{ url('/logout') }}">
                     @csrf
-                    <button type="submit" class="btn secondary">Keluar</button>
+                    <button type="submit" class="side-link">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5v16h4M15 8l4 4-4 4M19 12H9"/></svg>
+                        Keluar
+                    </button>
                 </form>
             </div>
         </div>

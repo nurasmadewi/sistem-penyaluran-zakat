@@ -251,21 +251,27 @@ h1 + p.muted{font-size:.75rem}
 .auth-page .alert.ok{background:#edf7ef;border-color:#2e7d32}
 
 /* sidebar */
-.auth-page .has-side .topbar{width:250px;background:var(--side);border:0;color:#f9f9f9}
-.auth-page .has-side .topbar-in{display:flex;flex-direction:column;min-height:100%;padding:0}
-.auth-page .brand{color:#fff;font-size:.875rem;line-height:1.3;gap:.7rem;padding:1.25rem 1.5rem;border-bottom:1px solid #333}
-.brand small{display:block;font-weight:400;font-size:.75rem;color:#b6b6b6}
-.auth-page .has-side .nav{flex:1;gap:4px;margin:0;padding:1.5rem 1rem}
-.auth-page .has-side .nav .btn.secondary{border:0;border-radius:8px;background:transparent;color:#f9f9f9;font-weight:400;gap:.5rem;min-height:40px;padding:.5rem 1rem}
-.auth-page .has-side .nav .btn.secondary:hover{background:#333}
-.auth-page .has-side .nav .btn.secondary[aria-current="page"]{background:#fff;color:#202020}
+.auth-page .has-side .topbar{width:264px;background:#1c1c1e;border:0;color:#f9f9f9}
+.auth-page .has-side .topbar-in{display:flex;flex-direction:column;min-height:100%;padding:0 .875rem .875rem}
+.auth-page .brand{display:block;color:#fff;font-size:1.0625rem;font-weight:700;line-height:1.3;padding:1.5rem .75rem 1.25rem;border-bottom:1px solid #303033}
+.brand small{display:block;margin-top:.15rem;font-weight:400;font-size:.75rem;color:#a1a1a8}
+.auth-page .has-side .nav{flex:1;display:flex;gap:2px;margin:0;padding:0}
+.nav-grup{margin:1.25rem .75rem .4rem;font-size:.75rem;font-weight:600;color:#8b8b93}
+.auth-page .has-side .nav .btn.secondary{border:0;border-radius:10px;background:transparent;color:#c9c9cf;font-weight:400;gap:.75rem;min-height:42px;padding:.55rem .75rem;transition:background-color .15s,color .15s}
+.auth-page .has-side .nav .btn.secondary:hover{background:#29292c;color:#fff}
+.auth-page .has-side .nav .btn.secondary[aria-current="page"]{background:#fff;color:#1c1c1e;font-weight:600}
 .nav svg{flex:none;width:20px;height:20px}
-.side-user{padding:1.25rem 1.5rem;border-top:1px solid #333;font-size:.75rem;color:#b6b6b6}
-.side-user strong,.side-user span{display:block}
-.side-user .links{display:flex;gap:.5rem;margin-top:.75rem}
+.side-user{margin-top:1.25rem;padding:.75rem;border-radius:14px;background:#29292c;font-size:.75rem;color:#a1a1a8}
+.side-who{display:flex;align-items:center;gap:.65rem;min-width:0}
+.side-who div{min-width:0}
+.side-who strong,.side-who div span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-who strong{font-size:.875rem;color:#fff}
+.avatar{flex:none;display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:50%;background:#fff;color:#1c1c1e;font-size:.875rem;font-weight:700}
+.side-user .links{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.75rem}
 .side-user form{margin:0}
-.auth-page .has-side .side-user .btn{min-height:2rem;padding:.2rem .85rem;font-size:.75rem;background:transparent;color:#f9f9f9;border:1px solid #555}
-.auth-page .has-side .side-user .btn:hover{background:#333}
+.side-link{display:flex;align-items:center;justify-content:center;gap:.4rem;width:100%;min-height:2.1rem;border:0;border-radius:8px;background:#38383c;color:#f9f9f9;font:inherit;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .15s}
+.side-link:hover{background:#4a4a50}
+.side-link svg{width:15px;height:15px}
 
 /* tabel: satu gaya untuk semua halaman */
 :is(.auth-page,.cetak) .table-wrap{border:1px solid var(--line);border-radius:8px;margin-bottom:1.5rem;background:#fff}
@@ -326,11 +332,15 @@ td.ttd{min-width:9rem}
 }
 @media (max-width:760px){
   .auth-page .has-side .topbar{width:auto}
-  .auth-page .has-side .nav{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:.75rem 1rem}
+  .auth-page .brand{padding:1rem .25rem .75rem}
+  .auth-page .has-side .nav{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:.75rem 0}
   .auth-page .has-side .nav .btn{width:auto;white-space:nowrap}
+  .nav-grup{display:none}
+  .side-user{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:0;padding:.5rem}
+  .side-user .links{display:flex;margin:0}
+  .side-link{padding:0 .6rem}
+  .side-link svg{display:none}
   .auth-page .container{padding:1.25rem 1rem 0}
   .auth-page .mform>.actions{margin:0 -1rem;padding:1rem}
-  .side-user{display:flex;align-items:center;justify-content:space-between;gap:1rem}
-  .side-user .links{margin-top:0}
 }
 @media print{.topbar,.foot,.actions,.no-print{display:none!important}.cetak .container{max-width:none;padding:0}}
