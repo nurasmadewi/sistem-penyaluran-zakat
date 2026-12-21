@@ -49,7 +49,7 @@
                 <div class="field">
                     <label for="skor_tempat_tinggal">Skor tempat tinggal</label>
                     <div class="affix">
-                        <input type="number" id="skor_tempat_tinggal" name="skor_tempat_tinggal" min="0" max="100" value="{{ old('skor_tempat_tinggal', $mustahik->skor_tempat_tinggal ?? 0) }}" required>
+                        <input type="number" id="skor_tempat_tinggal" name="skor_tempat_tinggal" min="0" max="100" value="{{ old('skor_tempat_tinggal', $mustahik->skor_tempat_tinggal) }}" required>
                         <span>dari 100</span>
                     </div>
                     <p class="hint">0 = sangat buruk, 100 = sangat baik. Dinilai dari kondisi bangunan, status kepemilikan, dan kelayakan.</p>
@@ -57,7 +57,7 @@
                 <div class="field">
                     <label for="skor_kesehatan">Skor kondisi kesehatan</label>
                     <div class="affix">
-                        <input type="number" id="skor_kesehatan" name="skor_kesehatan" min="0" max="100" value="{{ old('skor_kesehatan', $mustahik->skor_kesehatan ?? 100) }}" required>
+                        <input type="number" id="skor_kesehatan" name="skor_kesehatan" min="0" max="100" value="{{ old('skor_kesehatan', $mustahik->skor_kesehatan) }}" required>
                         <span>dari 100</span>
                     </div>
                     <p class="hint">0–25: sakit menahun/disabilitas tidak dapat bekerja; 26–50: sakit menahun masih bekerja; 51–75: sakit ringan sesekali; 76–100: sehat.</p>

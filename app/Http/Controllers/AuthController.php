@@ -31,8 +31,8 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
         $user = User::create([
-            'name' => $data['name'] ?: 'Sekretaris',
-            'email' => $data['email'] ?: self::EMAIL,
+            'name' => ($data['name'] ?? null) ?: 'Sekretaris',
+            'email' => ($data['email'] ?? null) ?: self::EMAIL,
             'role' => 'sekretaris',
             'password' => $data['password'],
         ]);

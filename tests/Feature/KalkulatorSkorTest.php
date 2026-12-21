@@ -43,7 +43,7 @@ class KalkulatorSkorTest extends TestCase
         // bangunan Cukup (50), mengontrak (50), kelayakan Buruk (0) = 37,5 -> 38 (kolom skor bilangan bulat)
         $this->post('/mustahik', [
             'nama' => 'Contoh', 'golongan' => 'miskin', 'penghasilan' => '1000000',
-            'tanggungan' => 4, 'skor_tempat_tinggal' => 38,
+            'tanggungan' => 4, 'skor_tempat_tinggal' => 38, 'skor_kesehatan' => 80,
         ])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('mustahiks', ['nama' => 'Contoh', 'skor_tempat_tinggal' => 38]);
     }

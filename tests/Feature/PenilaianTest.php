@@ -30,7 +30,7 @@ class PenilaianTest extends TestCase
     private function contoh(array $o = []): Mustahik
     {
         return Mustahik::factory()->create(array_merge(
-            ['nama' => 'Contoh', 'penghasilan' => 1000000, 'tanggungan' => 4, 'skor_tempat_tinggal' => 40], $o));
+            ['nama' => 'Contoh', 'penghasilan' => 1000000, 'tanggungan' => 4, 'skor_tempat_tinggal' => 40, 'skor_kesehatan' => 30], $o));
     }
 
     public function test_hitung_membuat_penilaian_sesuai_mesin_dan_contoh_proposal(): void
@@ -44,7 +44,7 @@ class PenilaianTest extends TestCase
         $this->assertEqualsWithDelta(63.85, (float) $p->z, 0.011);
         $this->assertSame('sedang', $p->kategori);
         $this->assertSame(1000000, $p->penghasilan);
-        $this->assertSame('R4', $p->detail['aturan_aktif'][0]['kode']);
+        $this->assertSame('R10', $p->detail['aturan_aktif'][0]['kode']);
     }
 
     public function test_peringkat_urut_dari_prioritas_tertinggi(): void
@@ -160,7 +160,7 @@ class PenilaianTest extends TestCase
         $this->masuk()->get("/penilaian/{$p->id}")
             ->assertOk()
             ->assertSee('Budi')
-            ->assertSee('R4')->assertSee('R17')
+            ->assertSee('R10')->assertSee('R50')
             ->assertSee('63,85')
             ->assertSee('Sedang');
     }

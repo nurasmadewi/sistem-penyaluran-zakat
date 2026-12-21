@@ -18,7 +18,7 @@ class LayoutTest extends TestCase
 
         $response->assertOk();
         $this->assertDoesNotMatchRegularExpression('#https?://(?!127\.0\.0\.1|localhost)#i', $response->getContent());
-        $response->assertSee('SPK Zakat Al Muhajirin');
+        $response->assertSee('Masjid Al Muhajirin Cibubur');
     }
 
     public function test_beranda_setelah_masuk_tanpa_aset_eksternal(): void
