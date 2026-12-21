@@ -55,20 +55,6 @@
                     </form>
                 @endif
             @endif
-            @if($peringkat->isNotEmpty())
-                <details class="menu">
-                    <summary class="btn secondary">Laporan</summary>
-                    <div>
-                        <a href="{{ $url }}/penerima">Daftar penerima</a>
-                        <a href="{{ $url }}/kesesuaian">Laporan kesesuaian</a>
-                        @if($admin || $bendahara)
-                            <a href="{{ $url }}/laporan" target="_blank" rel="noopener">Laporan penyaluran</a>
-                            <a href="{{ $url }}/cetak" target="_blank" rel="noopener">Cetak peringkat</a>
-                            <a href="{{ $url }}/ekspor.csv">Ekspor CSV</a>
-                        @endif
-                    </div>
-                </details>
-            @endif
         </div>
     </section>
 

@@ -13,7 +13,7 @@
 @endphp
 <main class="container">
     <p class="actions no-print">
-        <a class="btn secondary" href="{{ url('/periode/'.$periode->id) }}">&larr; Kembali</a>
+        <a class="btn secondary" href="{{ url('/laporan?periode='.$periode->id) }}">&larr; Kembali</a>
         <button class="btn" type="button" id="tombol-cetak">Cetak</button>
     </p>
     <h1>Laporan Penyaluran Zakat</h1>

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Daftar penerima '.$periode->nama)
 @section('content')
-    <p class="kembali"><a class="btn secondary" href="{{ url('/periode/'.$periode->id) }}">&larr; Kembali</a></p>
+    <p class="kembali"><a class="btn secondary" href="{{ url('/laporan?periode='.$periode->id) }}">&larr; Kembali</a></p>
     <h1>Daftar penerima</h1>
     <p class="muted">{{ $periode->nama }}, {{ $periode->jenisLabel() }}. {{ $periode->beras() ? 'Beras diantar ke alamat.' : 'Uang lewat rekening, e-wallet, atau tunai.' }}</p>
     @if($penerima->isEmpty())

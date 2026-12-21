@@ -45,7 +45,7 @@ Route::middleware('pengurus')->group(function () {
         Route::post('/penilaian/{penilaian}/salurkan', [PenilaianController::class, 'salurkan']);
     });
 
-    Route::view('/laporan', 'laporan')->middleware('peran:bendahara');
+    Route::view('/laporan', 'laporan')->middleware('peran:sekretaris,bendahara');
     Route::get('/periode', [PeriodeController::class, 'index']);
     Route::get('/periode/{periode}', [PeriodeController::class, 'show']);
     Route::get('/periode/{periode}/kesesuaian', [PeriodeController::class, 'kesesuaian']);
