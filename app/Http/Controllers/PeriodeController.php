@@ -96,6 +96,11 @@ class PeriodeController extends Controller
             'besaran_bantuan' => 'Besaran bantuan per penerima',
         ]);
 
+        if ((int) $data['besaran_bantuan'] !== (int) $periode->besaran_bantuan
+            && $periode->penilaians()->whereNotNull('tersalurkan_at')->exists()) {
+            return back()->withErrors(['besaran_bantuan' => 'Besaran tidak bisa diubah karena sudah ada zakat yang disalurkan.']);
+        }
+
         $periode->update($data);
 
         return redirect('/periode/'.$periode->id)->with('status', 'Dana zakat dan kuota penerima diperbarui.');

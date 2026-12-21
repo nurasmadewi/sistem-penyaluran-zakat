@@ -9,7 +9,7 @@
 @php
     $rp = fn ($x) => 'Rp'.number_format((int) $x, 0, ',', '.');
     $besaran = (int) $periode->besaran_bantuan;
-    $tersalur = $penerima->filter(fn ($p) => $p->tersalurkan())->count() * $besaran;
+    $tersalur = $penerima->sum('jumlah_disalurkan');
 @endphp
 <main class="container">
     <p class="actions no-print">
@@ -24,7 +24,7 @@
         @forelse($penerima as $i => $p)
             <tr>
                 <td class="num">{{ $i + 1 }}</td><td>{{ $p->nama }}</td><td>{{ $p->alamat }}</td>
-                <td class="num">{{ $besaran ? $rp($besaran) : '-' }}</td>
+                <td class="num">{{ $p->tersalurkan() ? $rp($p->jumlah_disalurkan) : ($besaran ? $rp($besaran) : '-') }}</td>
                 <td>{{ $p->tersalurkan() ? $p->tersalurkan_at->format('d/m/Y') : 'Belum' }}</td>
                 <td class="ttd"></td>
             </tr>

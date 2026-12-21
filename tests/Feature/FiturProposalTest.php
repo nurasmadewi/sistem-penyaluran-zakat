@@ -86,7 +86,7 @@ class FiturProposalTest extends TestCase
         $this->contoh();
         $periode = Periode::create(['nama' => 'P', 'dana_tersedia' => 1000000, 'besaran_bantuan' => 400000]);
         app(PenilaianService::class)->hitung($periode);
-        $periode->penilaians()->first()->update(['ditetapkan' => true, 'tersalurkan_at' => now()]);
+        $periode->penilaians()->first()->update(['ditetapkan' => true, 'tersalurkan_at' => now(), 'jumlah_disalurkan' => 400000]);
 
         $this->sebagai('bendahara')->get("/periode/{$periode->id}/penerima")->assertOk()->assertSee('Contoh');
         $this->sebagai('ketua')->get("/periode/{$periode->id}/laporan")->assertOk()
@@ -127,5 +127,37 @@ class FiturProposalTest extends TestCase
             ->assertSessionHasErrors();
         $this->sebagai('bidang_sosial')->post("/penilaian/{$p->id}/salurkan")->assertSessionHasErrors();
         $this->assertTrue($p->fresh()->tersalurkan());
+    }
+
+    public function test_syarat_diperiksa_ulang_dan_nominal_dicatat_saat_salur(): void
+    {
+        $m = $this->contoh();
+        $periode = Periode::create(['nama' => 'P', 'dana_tersedia' => 1000000, 'besaran_bantuan' => 400000]);
+        app(PenilaianService::class)->hitung($periode);
+        $p = $periode->penilaians()->first();
+
+        $m->update(['ada_kk' => false]);
+        $this->sebagai('ketua')->post("/penilaian/{$p->id}/tetapkan")->assertSessionHasErrors();
+        $m->update(['ada_kk' => true]);
+        $this->post("/penilaian/{$p->id}/tetapkan");
+        $this->sebagai('bidang_sosial')->post("/penilaian/{$p->id}/salurkan");
+        $this->assertSame(400000, (int) $p->fresh()->jumlah_disalurkan);
+
+        $this->sebagai('bendahara')->post("/periode/{$periode->id}/anggaran", ['dana_tersedia' => 1000000, 'besaran_bantuan' => 999])
+            ->assertSessionHasErrors('besaran_bantuan');
+    }
+
+    public function test_penerima_tidak_ditimpa_hitung_ulang_dan_sandi_tidak_disimpan(): void
+    {
+        $m = $this->contoh();
+        $periode = Periode::create(['nama' => 'P']);
+        app(PenilaianService::class)->hitung($periode);
+        $periode->penilaians()->first()->update(['ditetapkan' => true]);
+        $m->update(['nama' => 'Orang Lain', 'penghasilan' => 0]);
+        app(PenilaianService::class)->hitung($periode);
+        $this->assertSame('Contoh', $periode->penilaians()->first()->nama);
+
+        $this->post('/login', ['email' => User::factory()->create()->email, 'password' => 'salah-sekali']);
+        $this->assertNull(session()->getOldInput('password'));
     }
 }

@@ -20,6 +20,9 @@ class PenilaianController extends Controller
             return back()->withErrors(['penilaian' => 'Zakat sudah disalurkan. Batalkan catatan penyaluran lebih dulu.']);
         }
         $ditetapkan = ! $penilaian->ditetapkan;
+        if ($ditetapkan && ! $penilaian->memenuhiSyarat()) {
+            return back()->withErrors(['penilaian' => 'Syarat dasar mustahik ini belum lengkap atau datanya sudah dihapus.']);
+        }
         $penilaian->update(['ditetapkan' => $ditetapkan]);
 
         $pesan = $ditetapkan
@@ -45,9 +48,19 @@ class PenilaianController extends Controller
             return back()->withErrors(['penilaian' => 'Periode sudah dikunci. Catatan penyaluran tidak bisa dibatalkan.']);
         }
 
-        $penilaian->update([
-            'tersalurkan_at' => $penilaian->tersalurkan() ? null : now(),
-        ]);
+        $besaran = $penilaian->periode->besaran_bantuan;
+        if (! $penilaian->tersalurkan()) {
+            if (! $penilaian->memenuhiSyarat()) {
+                return back()->withErrors(['penilaian' => 'Syarat dasar mustahik ini belum lengkap atau datanya sudah dihapus.']);
+            }
+            if (! $besaran) {
+                return back()->withErrors(['penilaian' => 'Bendahara belum mengisi besaran bantuan periode ini.']);
+            }
+        }
+
+        $penilaian->update($penilaian->tersalurkan()
+            ? ['tersalurkan_at' => null, 'jumlah_disalurkan' => null]
+            : ['tersalurkan_at' => now(), 'jumlah_disalurkan' => $besaran]);
 
         return back()->with('status', $penilaian->tersalurkan()
             ? 'Penyaluran untuk '.$penilaian->nama.' dicatat.'

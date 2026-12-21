@@ -3,6 +3,7 @@
 @section('content')
     <h1>Peringkat prioritas: {{ $periode->nama }}</h1>
     <p class="muted">Peringkat ini hanya saran; keputusan akhir ada pada pengurus.</p>
+    <p class="hint">Data penerima yang sudah ditetapkan tidak berubah saat dihitung ulang.</p>
     <div class="toolbar">
         <div class="toolbar-main">
         @if($periode->terkunci())

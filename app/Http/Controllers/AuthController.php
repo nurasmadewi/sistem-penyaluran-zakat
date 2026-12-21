@@ -65,7 +65,7 @@ class AuthController extends Controller
         ]);
         if (! Auth::attempt($data)) {
             // satu pesan untuk email maupun sandi salah, agar email terdaftar tidak bisa ditebak
-            return back()->withErrors(['password' => 'Email atau kata sandi salah.'])->withInput();
+            return back()->withErrors(['password' => 'Email atau kata sandi salah.'])->onlyInput('email');
         }
         $request->session()->regenerate();
 

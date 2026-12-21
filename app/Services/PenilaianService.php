@@ -35,6 +35,10 @@ class PenilaianService
 
                     continue;
                 }
+                // baris yang sudah ditetapkan Ketua tidak ditimpa; cabut dulu bila datanya perlu diperbarui
+                if (Penilaian::where(['periode_id' => $periode->id, 'mustahik_id' => $m->id, 'ditetapkan' => true])->exists()) {
+                    continue;
+                }
                 $hasil = $this->engine->evaluate($m->penghasilan_ribu, $m->tanggungan, $m->skor_tempat_tinggal, $m->skor_kesehatan);
                 Penilaian::updateOrCreate(
                     ['periode_id' => $periode->id, 'mustahik_id' => $m->id],

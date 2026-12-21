@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable(['periode_id', 'mustahik_id', 'nama', 'alamat', 'golongan', 'penghasilan', 'tanggungan', 'skor_tempat_tinggal',
-    'skor_kesehatan', 'penilaian_pengurus', 'detail', 'z', 'kategori', 'ditetapkan', 'tersalurkan_at'])]
+    'skor_kesehatan', 'penilaian_pengurus', 'detail', 'z', 'kategori', 'ditetapkan', 'tersalurkan_at', 'jumlah_disalurkan'])]
 class Penilaian extends Model
 {
     protected $table = 'penilaians';
@@ -25,6 +25,14 @@ class Penilaian extends Model
             'ditetapkan' => 'boolean',
             'tersalurkan_at' => 'datetime',
         ];
+    }
+
+    /** Syarat dasar diperiksa ulang pada data mustahik saat ini. */
+    public function memenuhiSyarat(): bool
+    {
+        $m = Mustahik::find($this->mustahik_id);
+
+        return $m !== null && ! $m->kurang();
     }
 
     public function tersalurkan(): bool
