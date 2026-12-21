@@ -12,12 +12,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // sesi lain otomatis keluar setelah kata sandi berubah
+        $middleware->authenticateSessions();
         $middleware->alias([
             'pengurus' => \App\Http\Middleware\Pengurus::class,
             'peran' => \App\Http\Middleware\Peran::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['password_lama']);
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

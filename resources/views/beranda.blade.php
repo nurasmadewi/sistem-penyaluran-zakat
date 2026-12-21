@@ -55,7 +55,8 @@
             ['cek', 'biru', 'Penerima ditetapkan', $penerima->count(), 'Kuota: '.($p?->kuotaPenerima() ?? '-')],
             ['kirim', 'emas', 'Sudah disalurkan', $tersalur, $rp($penerima->sum('jumlah_disalurkan'))],
             ['dompet', 'ungu', 'Zakat tersedia', $rp($p?->dana_tersedia), 'Sisa: '.$rp($sisa)],
-        ] as [$i, $warna, $label, $nilai, $ket])
+        ] as $k => [$i, $warna, $label, $nilai, $ket])
+            @continue($k === 0 && ! $admin)
             <div>
                 <i class="ikon {{ $warna }}">{!! $svg($i) !!}</i>
                 <p><span>{{ $label }}</span><strong>{{ $nilai }}</strong><small>{{ $ket }}</small></p>

@@ -126,4 +126,12 @@ class AuthTest extends TestCase
         $this->assertSame(['Nama Baru', 'baru@contoh.test', 'bendahara'], [$user->name, $user->email, $user->role]);
         $this->assertTrue(\Illuminate\Support\Facades\Hash::check('rahasia123', $user->password));
     }
+
+    public function test_sesi_dengan_kata_sandi_lama_ditolak(): void
+    {
+        $user = \App\Models\User::factory()->create();
+
+        $this->actingAs($user)->withSession(['password_hash_web' => 'hash-lama'])
+            ->get('/profil')->assertRedirect('/login');
+    }
 }

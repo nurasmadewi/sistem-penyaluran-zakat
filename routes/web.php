@@ -42,6 +42,7 @@ Route::middleware('pengurus')->group(function () {
     Route::post('/periode/{periode}/anggaran', [PeriodeController::class, 'anggaran'])->middleware('peran:bendahara');
     Route::post('/penilaian/{penilaian}/salurkan', [PenilaianController::class, 'salurkan'])->middleware('peran:sekretaris,bendahara');
 
+    Route::view('/laporan', 'laporan')->middleware('peran:bendahara');
     Route::get('/periode', [PeriodeController::class, 'index']);
     Route::get('/periode/{periode}', [PeriodeController::class, 'show']);
     Route::get('/periode/{periode}/kesesuaian', [PeriodeController::class, 'kesesuaian']);
@@ -69,5 +70,5 @@ Route::middleware('pengurus')->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/profil', [AuthController::class, 'profilForm']);
-    Route::post('/profil', [AuthController::class, 'profil']);
+    Route::post('/profil', [AuthController::class, 'profil'])->middleware('throttle:5,1');
 });

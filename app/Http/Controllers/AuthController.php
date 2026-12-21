@@ -101,6 +101,11 @@ class AuthController extends Controller
         if ($perluBukti && ! Hash::check($data['password_lama'] ?? '', $user->password)) {
             return back()->withErrors(['password_lama' => 'Kata sandi lama salah.'])->onlyInput('name', 'email');
         }
+        if ($perluBukti) {
+            // hash diganti, sehingga sesi di perangkat lain tidak berlaku lagi
+            Auth::logoutOtherDevices($data['password_lama']);
+            $request->session()->regenerate();
+        }
         // peran sengaja tidak diambil dari formulir
         $user->update(array_filter([
             'name' => $data['name'],
